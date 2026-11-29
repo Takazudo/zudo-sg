@@ -19,20 +19,20 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("virtual:zudo-doc-route-context", () => ({ routeContext: {} }));
 vi.mock("virtual:zudo-doc-chrome-bindings", () => ({ chromeBindings: {} }));
 
-vi.mock("@takazudo/zudo-doc/route-context", () => ({
-  createRouteContext: () => ({
-    settings: { sidebarToggle: true, dynamicPageTransition: false, noindex: false },
-    defaultLocale: "en",
-  }),
-}));
-
 vi.mock("@takazudo/zudo-doc/chrome", () => ({
-  createChrome: () => ({
-    composeMetaTitle: (title: string) => `${title} | Test Site`,
-    HeadWithDefaults: () => <></>,
-    HeaderWithDefaults: () => <header data-header="">framework header</header>,
-    FooterWithDefaults: () => <footer data-footer="">framework footer</footer>,
-    BodyEndIslands: () => <div data-body-end-islands="" />,
+  createChromeLoader: () => async () => ({
+    routeCtx: {
+      settings: { sidebarToggle: true, dynamicPageTransition: false, noindex: false },
+      defaultLocale: "en",
+      themePackRegistry: null,
+    },
+    chrome: {
+      composeMetaTitle: (title: string) => `${title} | Test Site`,
+      HeadWithDefaults: () => <></>,
+      HeaderWithDefaults: () => <header data-header="">framework header</header>,
+      FooterWithDefaults: () => <footer data-footer="">framework footer</footer>,
+      BodyEndIslands: () => <div data-body-end-islands="" />,
+    },
   }),
 }));
 
@@ -56,7 +56,7 @@ function renderSlot(node: Child): string {
 describe("chromeProps engine-route marker (#815)", () => {
   it("emits data-sg-engine-route inside bodyEnd, not header", async () => {
     const { chromeProps } = await import("../_chrome.js");
-    const props = chromeProps({ pageTitle: "Components", path: "/components" });
+    const props = await chromeProps({} as never, { pageTitle: "Components", path: "/components" });
 
     const bodyEndHtml = renderSlot(props.bodyEnd);
     expect(bodyEndHtml).toContain("data-sg-engine-route");
@@ -67,7 +67,7 @@ describe("chromeProps engine-route marker (#815)", () => {
 
   it("keeps the marker hidden and attribute-only (no visible chrome added)", async () => {
     const { chromeProps } = await import("../_chrome.js");
-    const props = chromeProps({ pageTitle: "Tokens", path: "/tokens" });
+    const props = await chromeProps({} as never, { pageTitle: "Tokens", path: "/tokens" });
 
     const bodyEndHtml = renderSlot(props.bodyEnd);
     expect(bodyEndHtml).toMatch(/<div hidden data-sg-engine-route="true"><\/div>/);

@@ -11,25 +11,24 @@
 //   DocLayoutWithDefaults → page with no sidebar/TOC
 
 import { settings } from "@/config/settings";
-import { defaultLocale, t } from "@/config/i18n";
+import { t } from "@/config/i18n";
 import { withBase } from "@/utils/base";
 import { buildNavTree } from "@/utils/docs";
-import { resolveNavSource } from "./lib/_nav-source-docs";
 import { getCategoryGroups } from "@/styleguide/registry";
 import { collectTags } from "@/utils/tags";
 import { toRouteSlug } from "@/utils/slug";
 import { DocLayoutWithDefaults } from "@takazudo/zudo-doc/doclayout";
 import { CompactProse } from "@takazudo/zudo-doc/home-intro";
+import { resolveThemePackSsrSlug } from "@takazudo/zudo-doc/theme";
 import type { SidebarNavNode } from "@takazudo/zudo-doc/sidebar";
 import type { JSX } from "@takazudo/zfb/zudo-react/jsx-runtime";
+import type { PageContext } from "@takazudo/zfb/content";
 import { Island } from "@takazudo/zfb";
 import { SiteTreeNav } from "@takazudo/zudo-doc/site-tree-nav-island";
-import { routeContext } from "virtual:zudo-doc-route-context";
-import { FooterWithDefaults } from "./lib/_footer-with-defaults";
-import { HeaderWithDefaults } from "./lib/_header-with-defaults";
-import { HeadWithDefaults, themePackSsrSlug } from "./lib/_head-with-defaults";
+import type { DocsEntry } from "@/types/docs-entry";
 import { composeMetaTitle } from "./lib/_compose-meta-title";
 import { BodyEndIslands } from "./lib/_body-end-islands";
+import { loadPage } from "./lib/_page-chrome";
 // Islands seed shim kept for `@takazudo/zudo-sg/islands` API stability — a
 // no-op since zfb 2.18.0 (ADR finding 4 amendment). `_body-end-islands`
 // above is the real contract for the doc-chrome panels.
@@ -58,13 +57,26 @@ function logoMaskStyle(url: string): { "-webkit-mask": string; mask: string } {
 const chromeLink =
   "text-fg hover:text-accent hover:underline focus-visible:text-accent focus-visible:underline";
 
-export default function IndexPage(): JSX.Element {
-  const locale = defaultLocale;
+export default async function IndexPage(_props: unknown, { content }: PageContext): Promise<JSX.Element> {
+  const { routeCtx, chrome } = await loadPage(content);
+  const locale = routeCtx.defaultLocale;
+  const themePackSsrSlug = resolveThemePackSsrSlug(
+    routeCtx.themePackRegistry ?? null,
+    routeCtx.settings,
+  );
 
   // Identity-stable nav source (draft-filtered, unlisted retained). navDocs is
   // pre-filtered (isNavVisible) and shared with the nav-tree fast-path.
-  const { navDocs, categoryMeta } = resolveNavSource(locale, undefined);
-  const docsTree = buildNavTree(navDocs, locale, categoryMeta);
+  // `id` on the content view is the collection-relative path; the host tree
+  // keys on the index-stripped route slug.
+  const { navDocs, categoryMeta } = routeCtx.resolveNavSource(locale, undefined);
+  const docsForTree = navDocs.map((doc): DocsEntry => ({
+    id: toRouteSlug(doc.id),
+    slug: doc.id,
+    collection: doc.collection,
+    data: doc.data as DocsEntry["data"],
+  }));
+  const docsTree = buildNavTree(docsForTree, locale, categoryMeta);
   const componentCategories: SidebarNavNode[] = getCategoryGroups().map((group, categoryIndex) => ({
     slug: `category:${group.category}`,
     label: group.category,
@@ -107,13 +119,13 @@ export default function IndexPage(): JSX.Element {
   ];
 
   // The prepared Markdown belongs to this SSR module, not the sitemap island.
-  const intro = routeContext.homeIntros[locale] ?? null;
+  const intro = routeCtx.homeIntros[locale] ?? null;
   const hasIntro = Boolean(intro?.nodes.length);
 
   // Drop category_no_page index files so the count matches the number of tag
   // pages actually built (the tag routes exclude them too).
   const tagCount = collectTags(
-    navDocs.filter((d) => !d.data.category_no_page),
+    docsForTree.filter((d) => !d.data.category_no_page),
     (id, data) => data.slug ?? toRouteSlug(id),
   ).size;
 
@@ -124,7 +136,7 @@ export default function IndexPage(): JSX.Element {
     <DocLayoutWithDefaults
       title={composeMetaTitle(settings.siteName)}
       enableClientRouter={settings.dynamicPageTransition}
-      head={<HeadWithDefaults title={settings.siteName} />}
+      head={<chrome.HeadWithDefaults title={settings.siteName} />}
       dataThemePack={themePackSsrSlug}
       lang={locale}
       noindex={settings.noindex}
@@ -136,8 +148,8 @@ export default function IndexPage(): JSX.Element {
       // consumers (zfb#999) and zfb >= next.38 warns about it; the sidebar is
       // hidden on this page anyway (zudolab/zudo-doc#2057).
       sidebarOverride={<></>}
-      headerOverride={<HeaderWithDefaults lang={locale} currentPath={withBase("/")} />}
-      footerOverride={<FooterWithDefaults lang={locale} />}
+      headerOverride={<chrome.HeaderWithDefaults lang={locale} currentPath={withBase("/")} />}
+      footerOverride={<chrome.FooterWithDefaults lang={locale} />}
       bodyEndComponents={<BodyEndIslands basePath={settings.base ?? "/"} />}
     >
       {/* Hero: logo left, title+desc+links right, block centered.

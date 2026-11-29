@@ -11,7 +11,9 @@ import { SdgsHighlight, type SdgsInitiative } from "@zudo-sg/demo-ui/src/landing
 import { RecruitBand } from "@zudo-sg/demo-ui/src/landing/recruit-band/recruit-band.tsx";
 import { SectionNav, type SectionNavLink } from "@zudo-sg/demo-ui/src/landing/section-nav/section-nav.tsx";
 
-import { getNews } from "../lib/news";
+import type { PageContext } from "@takazudo/zfb/content";
+import { loadNews, selectNews } from "../lib/news";
+import { loadSiteTree } from "../lib/site-tree";
 import { BUSINESS_SEGMENTS } from "../config/segments";
 import { BUSINESS_LINE_LIST } from "../config/lines";
 
@@ -129,9 +131,10 @@ const SECTION_NAV_LINKS: SectionNavLink[] = [
  * derives from for the MDX-registered variants — so the landing page and the
  * content pages it links to can't drift apart on labels/hrefs.
  */
-export default function HomePage() {
-  const newsItems = getNews({ limit: 4 });
-  const irNewsItems = getNews({ category: "IR", limit: 3 });
+export default async function HomePage(_props: unknown, { content }: PageContext) {
+  const [tree, news] = await Promise.all([loadSiteTree(content), loadNews(content)]);
+  const newsItems = selectNews(news, { limit: 4 });
+  const irNewsItems = selectNews(news, { category: "IR", limit: 3 });
   const segments = BUSINESS_SEGMENTS.map((s) => ({ title: s.title, body: s.summary, href: s.href }));
   const lines = BUSINESS_LINE_LIST.map((line) => ({
     key: line.key,
@@ -141,7 +144,7 @@ export default function HomePage() {
   }));
 
   return (
-    <DefaultLayout>
+    <DefaultLayout sections={tree.sections}>
       <LandingHero
         eyebrow="Dummy Tagline"
         heading={

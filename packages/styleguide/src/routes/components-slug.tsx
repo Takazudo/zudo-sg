@@ -14,7 +14,7 @@
 import type { Description } from "@takazudo/zfb/zudo-react";
 import type { JSX } from "@takazudo/zfb/zudo-react/jsx-runtime";
 import { Island } from "@takazudo/zfb";
-import { getEntry } from "@takazudo/zfb/content";
+import type { PageContext, PreparedEntry, StaticPropsContext } from "@takazudo/zfb/content";
 import { makeAdmonition } from "@takazudo/zudo-doc/content-admonition";
 import { StyleguideLayout } from "../chrome/index.js";
 import { CodePanel, type CodePanelVariant } from "../code-panel/index.js";
@@ -29,6 +29,7 @@ export const frontmatter = { title: "Component" };
 
 interface SlugProps {
   slug: string;
+  prepared?: PreparedEntry;
 }
 
 /** Admonition tags emitted by `:::note` directives / github alerts inside component docs. */
@@ -46,14 +47,28 @@ export function paths(): Array<{ params: { slug: string }; props: SlugProps }> {
   return registry.getAllSlugs().map((slug) => ({ params: { slug }, props: { slug } }));
 }
 
-export default function ComponentsSlugRoute(props: SlugProps & { params: { slug: string } }): JSX.Element {
+export async function getStaticProps({ content, props }: StaticPropsContext) {
+  const slug = typeof props.slug === "string" ? props.slug : "";
+  const entry = registry.getStoryBySlug(slug);
+  const storyEntry = entry?.source === "module" ? entry.storyEntry : undefined;
+  const docRef = storyEntry ? resolveComponentDoc(storyEntry.path, ctx.componentDocs) : null;
+  if (!docRef) return { props: {} };
+  const meta = await content.get(docRef.collection, docRef.id);
+  if (!meta) return { props: {} };
+  return { props: { prepared: await content.prepare(meta.ref) } };
+}
+
+export default async function ComponentsSlugRoute(
+  props: SlugProps & { params: { slug: string } },
+  { content }: PageContext,
+): Promise<JSX.Element> {
   const slug = props.slug ?? props.params.slug;
   const entry = registry.getStoryBySlug(slug);
   // `externalPreviewUrl` (issue #884) replaces the in-engine preview route
   // when the host serves its own preview document — same-shape `previewUrl`
   // either way, so DetailWorkbench and the code panel need no branching.
   const previewUrl = withBase(ctx.externalPreviewUrl ?? ctx.routes.componentsPreview);
-  const chrome = chromeProps({
+  const chrome = await chromeProps(content, {
     pageTitle: entry ? entry.title : "Not found",
     path: componentHref(ctx.routes, slug),
     activeSlug: slug,
@@ -105,10 +120,8 @@ export default function ComponentsSlugRoute(props: SlugProps & { params: { slug:
     );
   }
 
-  // The collection of the components root this story's registry key belongs to
-  // (`./<keyPrefix>/<dir>/<name>.stories.tsx` → `<dir>/<name>`).
-  const docRef = storyEntry ? resolveComponentDoc(storyEntry.path, ctx.componentDocs) : null;
-  const doc = docRef ? getEntry(docRef.collection, docRef.slug) : undefined;
+  // Prepared in getStaticProps from the story's co-located MDX (`content.get` + `prepare`).
+  const prepared = props.prepared;
   const previewRoute = storyEntry?.meta.previewRoute;
 
   // `when: "load"`: the toolbar is the page's primary control surface; each
@@ -164,10 +177,10 @@ export default function ComponentsSlugRoute(props: SlugProps & { params: { slug:
 
         {workbench}
 
-        {doc && (
+        {prepared && (
           <section class="mt-vsp-xl border-t border-sg-border pt-vsp-xl">
             <div class="zd-content max-w-[56rem]">
-              <doc.Content components={componentDocMdxComponents} />
+              <prepared.Content components={componentDocMdxComponents} />
             </div>
           </section>
         )}

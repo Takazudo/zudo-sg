@@ -52,7 +52,7 @@ vi.mock("../_registry.js", () => ({
 }));
 
 vi.mock("../_chrome.js", () => ({
-  chromeProps: ({ pageTitle }: { pageTitle: string }) => ({ title: pageTitle }),
+  chromeProps: async (_content: unknown, { pageTitle }: { pageTitle: string }) => ({ title: pageTitle }),
 }));
 
 vi.mock("../../chrome/index.js", () => ({
@@ -69,7 +69,6 @@ vi.mock("../../registry/index.js", () => ({
   resolveComponentDoc: () => null,
 }));
 
-vi.mock("@takazudo/zfb/content", () => ({ getEntry: () => undefined }));
 vi.mock("@takazudo/zudo-doc/content-admonition", () => ({ makeAdmonition: () => () => null }));
 
 // Render each island as a marker carrying its props, so the toolbar/selection/
@@ -86,7 +85,7 @@ describe("components-slug route — DetailWorkbench toolbar wiring (module mode,
     previewTokenPanel.value = true;
     vi.resetModules();
     const { default: ComponentsSlugRoute } = await import("../components-slug.js");
-    const html = render(<ComponentsSlugRoute slug="button" params={{ slug: "button" }} />);
+    const html = render(await ComponentsSlugRoute({ slug: "button", params: { slug: "button" } }, { content: {} } as never));
 
     expect(html).toContain('data-island="DetailWorkbench"');
     expect(html).toContain('&quot;toolbar&quot;:{&quot;codePanel&quot;:true,&quot;tokenPanel&quot;:true}');
@@ -98,7 +97,7 @@ describe("components-slug route — DetailWorkbench toolbar wiring (module mode,
     previewTokenPanel.value = false;
     vi.resetModules();
     const { default: ComponentsSlugRoute } = await import("../components-slug.js");
-    const html = render(<ComponentsSlugRoute slug="button" params={{ slug: "button" }} />);
+    const html = render(await ComponentsSlugRoute({ slug: "button", params: { slug: "button" } }, { content: {} } as never));
 
     expect(html).toContain('&quot;toolbar&quot;:{&quot;codePanel&quot;:true,&quot;tokenPanel&quot;:false}');
   });

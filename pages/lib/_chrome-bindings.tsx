@@ -28,8 +28,7 @@
 // client islands reached ONLY through this virtual re-export are NOT guaranteed
 // to register on injected routes. That is fine here — the SAME island chains
 // (`_body-end-islands.tsx`, and the `SidebarToggle` / `ThemeToggle` modules the
-// package header renders, which `_header-with-defaults.tsx` imports from the
-// same subpaths) are statically imported by the retained host pages
+// package header renders) are statically imported by the retained host pages
 // (pages/index.tsx, pages/docs/versions.tsx), so their constructors are
 // registered globally and the injected routes' SSR markers hydrate against
 // those registry entries. If those pages ever stop importing these chains, add
@@ -37,7 +36,17 @@
 
 import { defineChromeBindings } from "@takazudo/zudo-doc/chrome-bindings";
 import type { BodyEndIslandsSlotProps } from "@takazudo/zudo-doc/chrome-bindings";
+import type { DocsBridge } from "@takazudo/zudo-doc/route-context";
+import type { DocPageEntry } from "@takazudo/zudo-doc/doc-page-props";
+import { memoizeDerived } from "@takazudo/zudo-doc/nav-source-cache";
+import { mergeLocaleDocs } from "@takazudo/zudo-doc/locale-merge";
+import { toRouteSlug } from "@takazudo/zudo-doc/slug";
 import { settings } from "@/config/settings";
+import { defaultLocale } from "@/config/i18n";
+import { tagVocabulary } from "@/config/tag-vocabulary";
+import { collectTags } from "@/utils/tags";
+import { isDefaultLocaleOnlyPath } from "@/utils/base";
+import type { DocsEntry } from "@/types/docs-entry";
 import { BodyEndIslands } from "./_body-end-islands";
 import { docHistoryMeta } from "virtual:zudo-sg-doc-history-meta";
 
@@ -48,7 +57,41 @@ import { docHistoryMeta } from "virtual:zudo-sg-doc-history-meta";
 const BodyEndIslandsBound = (props: BodyEndIslandsSlotProps) =>
   BodyEndIslands({ ...props, basePath: settings.base ?? "/" });
 
+function loadTagsForLocale(lang: string, stableDocs: DocsBridge) {
+  if (lang === defaultLocale) {
+    const baseDocs = stableDocs("docs");
+    return memoizeDerived([baseDocs], "footerTaglist;default", () => {
+      const docs = baseDocs.filter(
+        (d) => !d.data.draft && !d.data.unlisted && !d.data.category_no_page,
+      );
+      const tagMap = collectTags(
+        docs as unknown as DocsEntry[],
+        (entryId, data) => data.slug ?? toRouteSlug(entryId),
+      );
+      return [...tagMap.values()].sort((a, b) => a.tag.localeCompare(b.tag, lang));
+    });
+  }
+  const baseDocs = stableDocs("docs");
+  const localeDocs = stableDocs(`docs-${lang}`);
+  return memoizeDerived([baseDocs, localeDocs], `footerTaglist;${lang}`, () => {
+    const result = mergeLocaleDocs<DocPageEntry>({
+      baseDocs: baseDocs.filter((d) => !d.data.draft),
+      localeDocs: localeDocs.filter((d) => !d.data.draft),
+      applyDefaultLocaleOnlyFilter: true,
+      isDefaultLocaleOnlyPath,
+    });
+    const docs = result.docs.filter((d) => !d.data.category_no_page);
+    const tagMap = collectTags(
+      docs as unknown as DocsEntry[],
+      (entryId, data) => data.slug ?? toRouteSlug(entryId),
+    );
+    return [...tagMap.values()].sort((a, b) => a.tag.localeCompare(b.tag, lang));
+  });
+}
+
 export const chromeBindings = defineChromeBindings({
   BodyEndIslands: BodyEndIslandsBound,
   docHistoryMeta,
+  tagVocabulary,
+  loadTagsForLocale,
 });

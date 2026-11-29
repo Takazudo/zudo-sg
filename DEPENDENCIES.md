@@ -1,5 +1,29 @@
 # Dependency audit register
 
+## zfb 8.0.0, zudo-doc 15.0.0, and zdtp 0.10.0 adopted — 2026-11-29
+
+The workspace, the engine, `doc/`, `apps/demo`, the consumer fixtures and the
+generated starter move to `@takazudo/zfb` / `zfb-runtime` / `zfb-md-wasm`
+8.0.0, `@takazudo/zudo-doc` and `@takazudo/zudo-doc-history-server` 15.0.0,
+and `@takazudo/zdtp` 0.10.0. zfb 8 removes the global `getCollection` /
+`getEntry` helpers. Pages read `ctx.content` (`list` / `get` / `prepare` /
+`readSource`), content ids replace `entry.slug`, and `getStaticProps` returns
+`{ props }`. zudo-doc 15 adds `loadDocsCorpus`, `createRouteContextLoader`,
+`createChromeLoader`, and `getDocPageStaticProps`. `createRouteContext` takes
+`{ stableDocs }`. The host drops `pages/_data.ts` and the nav-source cache;
+footer tags go through `loadTagsForLocale(lang, stableDocs)`. Peers are zfb
+`^8.0.0`, zudo-doc `^15.0.0`, and zdtp `^0.10.0`. Node.js 24 is required,
+including `create-zudo-sg`.
+
+Provenance: zfb tag `v8.0.0` (`gitHead`
+`1f3bcd4cd5c64118f7b568ac956512e74763fd52`, Takazudo/zudo-front-builder).
+zudo-doc tag `v15.0.0` (zudolab/zudo-doc; npm publishes no `gitHead`). zdtp
+0.10.0 peers `@takazudo/zfb` at `^8.0.0` only.
+
+Also folded in current registry patches: jsdom 31.0.1, `@codemirror/commands`
+6.11.2, postcss 8.5.34, msw 3.0.8, `@playwright/test` 1.65.1, plus html-validate
+11.23.0, lefthook 2.2.4, vite 8.4.0, and vitest 5.1.2.
+
 ## zudo-doc 14.0.0 and zdtp 0.9.10 adopted — 2026-11-24
 
 The workspace, the engine, `doc/`, the consumer fixtures and the generated

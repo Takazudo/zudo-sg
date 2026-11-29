@@ -4,7 +4,7 @@
  * "date / category / title" row; this module is the single source for that
  * row data.
  *
- * Walks `getCollection("content")`, keeps only `content/news/` entries
+ * Lists the `content` collection, keeps only `content/news/` entries
  * (excluding the listing page itself), and returns them date-descending.
  * Owning news article files is `pages/_mdx-content-sections.tsx`'s /
  * content authors' job — this module doesn't require any articles to exist
@@ -20,10 +20,10 @@
  *   href:      string? Explicit link to an external article/other URL,
  *                       taking priority over the derived detail URL.
  *
- * NOTE: `getCollection` is synchronous per ADR-004 — this completes in a
- * single SSR pass, matching lib/site-tree.ts's convention.
+ * `content.list` is asynchronous. Pages load the feed once and pass the
+ * rows into MDX `NewsList` and the home teasers.
  */
-import { getCollection } from "@takazudo/zfb/content";
+import type { ContentView } from "@takazudo/zfb/content";
 import { normalizeSlug, slugToHref } from "./site-tree";
 
 /** Expected shape of a news article's frontmatter (title aside, date/category are effectively required). */
@@ -70,7 +70,7 @@ function fallbackTitle(slug: string): string {
 
 /**
  * Pure entries -> NewsItem[] mapper, so tests can pass fixture entries
- * without mocking `getCollection`. Entries missing `date` or `category`
+ * without listing the collection. Entries missing `date` or `category`
  * are dropped — an incomplete row would render half-empty.
  */
 export function buildNewsFromEntries(
@@ -97,29 +97,24 @@ export function buildNewsFromEntries(
 }
 
 /**
- * Reads the news feed from the content collection. Synchronous — safe to
- * call from anywhere during SSR.
- *
- * @param options.category Restrict to a single category.
- * @param options.limit    Cap the result to this many entries (top of the date-descending list).
+ * Reads the news feed from the request's content view. A missing collection
+ * returns an empty list rather than failing the build.
  */
-export function getNews({ category, limit }: GetNewsOptions = {}): NewsItem[] {
-  let items: NewsItem[] = [];
+export async function loadNews(content: ContentView): Promise<NewsItem[]> {
   try {
-    const entries = getCollection<NewsFrontmatter>("content");
-    items = buildNewsFromEntries(entries);
+    const entries = await content.list<string, NewsFrontmatter>("content");
+    return buildNewsFromEntries([...entries].map((entry) => ({ slug: entry.id, data: entry.data })));
   } catch {
-    // No/empty content collection shouldn't crash the build.
-    items = [];
+    return [];
   }
+}
 
-  if (category) {
-    items = items.filter((item) => item.category === category);
-  }
-  if (typeof limit === "number") {
-    items = items.slice(0, Math.max(0, limit));
-  }
-  return items;
+/** Filter and cap a feed already loaded by {@link loadNews}. */
+export function selectNews(items: readonly NewsItem[], { category, limit }: GetNewsOptions = {}): NewsItem[] {
+  let next = [...items];
+  if (category) next = next.filter((item) => item.category === category);
+  if (typeof limit === "number") next = next.slice(0, Math.max(0, limit));
+  return next;
 }
 
 /** A NewsItem's detail URL: its explicit `href` if set, else `/news/<slug>`-shaped from the slug. */

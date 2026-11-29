@@ -2,12 +2,13 @@
  * Site tree derivation — builds the nav/footer/breadcrumb tree from the
  * content collection instead of hand-maintaining it.
  *
- * Design: walk `getCollection("content")`, group entries by frontmatter
- * `section` (falling back to the slug's first segment), and sort by
+ * Design: list the `content` collection, group entries by frontmatter
+ * `section` (falling back to the id's first segment), and sort by
  * `navOrder`/`sectionOrder`. Add a page with `section` frontmatter and it
  * shows up in nav/footer automatically — no separate list to keep in sync.
  *
- * `getCollection` is synchronous (ADR-004), so this runs in a single SSR pass.
+ * `content.list` is asynchronous and metadata-only. Call it from a page
+ * function and pass the resulting sections into the layout.
  *
  * Business "lines" (a second content dimension living under
  * `content/lines/<key>/...` → route `/lines/<key>/...`) are scoped
@@ -19,11 +20,11 @@
  * — callers that need nicer labels can layer a lookup on top of
  * {@link deriveLineKey} without changing this module's contract.
  *
- * This file is the thin `getCollection`-calling half; the pure tree-building
+ * This file is the thin content-view half; the pure tree-building
  * logic (no `@takazudo/zfb` import) lives in `site-tree-core.ts` — see that
  * file's module doc for why the split exists (Vitest SSR module loading).
  */
-import { getCollection } from "@takazudo/zfb/content";
+import type { ContentView } from "@takazudo/zfb/content";
 import { buildContentSchema } from "./content-schema";
 import { buildTreeFromEntries, scopeEntries } from "./site-tree-core";
 import type { SiteTree, NavSection } from "./site-tree-core";
@@ -39,8 +40,7 @@ export {
 export type { NavLeaf, NavSection, SiteTree, Crumb, TreeEntry } from "./site-tree-core";
 
 /**
- * Reads the site tree from the content collection. Synchronous — safe to
- * call from anywhere during SSR (`getCollection` is sync per ADR-004).
+ * Reads the site tree from the request's content view.
  *
  * @param lineKey When set, scopes the tree to `lines/<lineKey>/...` entries.
  *   Omit for the corporate tree (everything outside `lines/`).
@@ -49,19 +49,20 @@ export type { NavLeaf, NavSection, SiteTree, Crumb, TreeEntry } from "./site-tre
  * fallback. A shell-only build legitimately has nothing to show in nav/footer
  * yet; that's expected, not a bug.
  */
-export function getSiteTree(lineKey?: string): SiteTree {
+export async function loadSiteTree(content: ContentView, lineKey?: string): Promise<SiteTree> {
   let sections: NavSection[] = [];
   try {
-    const rawEntries = getCollection<Record<string, unknown>>("content");
+    const rawEntries = await content.list<string, Record<string, unknown>>("content");
     // `zfb check` validates the configured collection schema. Parse again at
     // this typed build boundary so callers retain the same fail-closed
     // contract if collection loading is ever customized. A ZodError re-throws
     // (fail the build on bad frontmatter); a missing/empty collection falls
-    // through to `[]` below.
+    // through to `[]` below. `id` is the collection-relative path without
+    // its extension — the tree's slug.
     const contentSchema = buildContentSchema();
-    const entries = rawEntries.map((e) => ({
-      ...e,
-      data: contentSchema.parse(e.data),
+    const entries = [...rawEntries].map((entry) => ({
+      slug: entry.id,
+      data: contentSchema.parse(entry.data),
     }));
     sections = buildTreeFromEntries(scopeEntries(entries, lineKey));
   } catch (err) {

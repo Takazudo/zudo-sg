@@ -18,7 +18,7 @@
  * `NewsList` here is a live variant: it reads the `category`/`limit` props
  * the content collection already passes (`content/news/index.mdx`,
  * `content/ir/news.mdx`) and derives `items` from `lib/news.ts`'s
- * `getNews()` at render time — `@zudo-sg/demo-ui`'s `NewsList` itself takes no
+ * a feed the page loaded with `loadNews` — `@zudo-sg/demo-ui`'s `NewsList` itself takes no
  * content-collection dependency, by design.
  */
 import {
@@ -47,7 +47,7 @@ import { NewsList as NewsListBase } from "@zudo-sg/demo-ui/src/news/news-list/ne
 
 import { BUSINESS_SEGMENTS } from "../config/segments";
 import { BUSINESS_LINE_LIST } from "../config/lines";
-import { getNews } from "../lib/news";
+import { selectNews, type NewsItem } from "../lib/news";
 
 /* ---------------------------------------------------------------------- */
 /* CompanyProfileTable — content/company/profile.mdx                      */
@@ -411,7 +411,13 @@ export type NewsListSectionProps = {
   class?: string;
 };
 
-export function NewsList({ category, limit, showFilter, heading, class: cls }: NewsListSectionProps) {
-  const items = getNews({ category, limit });
-  return <NewsListBase items={items} showFilter={showFilter} heading={heading} class={cls} />;
+export function NewsList({ category, limit, showFilter, heading, class: cls, items = [] }: NewsListSectionProps & { items?: NewsItem[] }) {
+  return <NewsListBase items={selectNews(items, { category, limit })} showFilter={showFilter} heading={heading} class={cls} />;
+}
+
+/** MDX `NewsList` bound to one page's preloaded feed. */
+export function newsListFor(items: NewsItem[]) {
+  return function BoundNewsList(props: NewsListSectionProps) {
+    return <NewsList {...props} items={items} />;
+  };
 }
