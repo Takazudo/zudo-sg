@@ -35,6 +35,6 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "8.3.8",
     "vitest": "5.1.0",
-    "postcss": "^8.5.32"
+    "postcss": "^8.5.33"
   }
 }
