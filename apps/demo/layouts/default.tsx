@@ -16,7 +16,7 @@ import ContextSwitcherEnhancer from "@zudo-sg/demo-ui/src/chrome/context-switche
 import SearchToggleEnhancer from "@zudo-sg/demo-ui/src/chrome/search-toggle-enhancer/search-toggle-enhancer.tsx";
 import { THEME_PREPAINT_SCRIPT } from "@zudo-sg/demo-ui/src/shared/theme-control/theme-state.ts";
 
-import { getSiteTree, getBreadcrumbs } from "../lib/site-tree";
+import { getBreadcrumbs, type NavSection } from "../lib/site-tree";
 import { composeMetaTitle, absoluteUrl } from "../lib/meta";
 import { siteMeta } from "../config/site-meta";
 
@@ -37,6 +37,8 @@ type Props = {
   slug?: string;
   /** Active business-line key, derived by pages/[...slug].tsx from the `lines/<key>/` slug prefix. */
   line?: string;
+  /** Nav/footer sections loaded from the request's content view. Empty when a page has no content. */
+  sections?: NavSection[];
   /** Adds `<meta name="robots" content="noindex">` (e.g. the 404 page). */
   noindex?: boolean;
   children: Child;
@@ -90,9 +92,10 @@ export default function DefaultLayout({
   slug,
   line,
   noindex = false,
+  sections = [],
   children,
 }: Props) {
-  const tree = getSiteTree(line);
+  const tree = { sections };
   const crumbs = getBreadcrumbs(slug, tree, line);
   const brand = siteMeta.siteName;
 

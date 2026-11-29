@@ -28,6 +28,7 @@ import { routeContext as routeContextPayload } from "virtual:zudo-doc-route-cont
 
 const routeCtx = createRouteContext(
   routeContextPayload as unknown as RouteContextPayload,
+  { stableDocs: () => [] },
 );
 
 const PackageHeadWithDefaults = createHeadWithDefaults({

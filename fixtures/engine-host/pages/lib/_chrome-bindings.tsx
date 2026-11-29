@@ -15,9 +15,9 @@
 // package-default BodyEndIslands — i.e. the header trigger's panel would not
 // mount on the pages that need it.
 
-import type { ChromeHostBindings } from "@takazudo/zudo-doc/factory-context";
+import { defineChromeBindings } from "@takazudo/zudo-doc/chrome-bindings";
 import { BodyEndIslands } from "./_body-end-islands";
 
-export const chromeBindings: ChromeHostBindings = {
+export const chromeBindings = defineChromeBindings({
   BodyEndIslands,
-};
+});

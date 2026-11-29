@@ -9,8 +9,8 @@
  *   Card / CardGrid  → flat surface card + its responsive grid wrapper.
  *   Callout / Note   → note/aside box; `Note` is the `tone="note"` alias.
  *   LineHero         → shared business-line landing hero (5 lines).
- *   NewsList         → live news-feed row list (see _mdx-content-sections.tsx
- *                       — derives `items` from lib/news.ts's getNews()).
+ *   NewsList         → live news-feed row list (see _mdx-content-sections.tsx).
+ *                       Content pages replace it with `newsListFor(loadNews(...))`.
  *   ContactForm / RecruitEntryForm → mock inquiry/recruiting forms (their
  *                       *-form-enhancer islands are mounted unconditionally
  *                       in pages/[...slug].tsx — harmless no-ops on pages

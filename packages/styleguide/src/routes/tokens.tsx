@@ -4,6 +4,7 @@
 // without one (no `tokens` config) the page renders its header and an empty-state note.
 
 import type { JSX } from "@takazudo/zfb/zudo-react/jsx-runtime";
+import type { PageContext } from "@takazudo/zfb/content";
 import { Island } from "@takazudo/zfb";
 import themePackCatalog from "@takazudo/zudo-doc/catalog";
 import { resolveRampRef } from "@takazudo/zudo-doc/color-scheme-utils";
@@ -13,7 +14,7 @@ import { StyleguideLayout } from "../chrome/index.js";
 import { TOKENS_SLUG } from "../registry/index.js";
 import { buildUiTokenTabs, createTokenDashboards } from "../token-dashboard/index.js";
 import PreviewTokensButton from "../token-tweak/preview-tokens-button.js";
-import { chromeProps, routeCtx, settings } from "./_chrome.js";
+import { chromeProps, colorSchemes, settings } from "./_chrome.js";
 import { ctx } from "./_context.js";
 
 export const frontmatter = { title: "Design Tokens" };
@@ -30,7 +31,7 @@ function buildDashboardChromeStyle(): Record<string, string> | undefined {
   const slug = resolveConfiguredThemePack({
     themePack: settings.themePack,
     colorMode: settings.colorMode,
-    customColorSchemes: Boolean(routeCtx.colorSchemes),
+    customColorSchemes: Boolean(colorSchemes),
   });
   const pack = themePackCatalog.packs.find((entry) => entry.slug === slug);
   if (pack?.hasStylesheet) {
@@ -43,7 +44,7 @@ function buildDashboardChromeStyle(): Record<string, string> | undefined {
     };
   }
 
-  const schemes = routeCtx.colorSchemes;
+  const schemes = colorSchemes;
   if (!schemes) return undefined;
   const entries: Array<[string, string]> = [];
   for (const mode of ["light", "dark"] as const) {
@@ -57,7 +58,7 @@ function buildDashboardChromeStyle(): Record<string, string> | undefined {
   return Object.fromEntries(entries);
 }
 
-export default function TokensRoute(): JSX.Element {
+export default async function TokensRoute(_props: unknown, { content }: PageContext): Promise<JSX.Element> {
   // Gated on `ctx.previewTokenPanel` (issue #872): with no `zdtpApplyProxy.tabsModule`
   // wired, `PreviewTokenPanelBootstrap` no-ops and this button would dispatch to
   // nothing.
@@ -67,7 +68,7 @@ export default function TokensRoute(): JSX.Element {
 
   return (
     <StyleguideLayout
-      {...chromeProps({ pageTitle: "Design Tokens", path: ctx.routes.tokens, activeSlug: TOKENS_SLUG, hideSidebar: true })}
+      {...await chromeProps(content, { pageTitle: "Design Tokens", path: ctx.routes.tokens, activeSlug: TOKENS_SLUG, hideSidebar: true })}
       activeSlug={TOKENS_SLUG}
       hideSidebar
     >

@@ -33,18 +33,18 @@ describe("resolveComponentDoc", () => {
   it("keeps the root host's single packages/ui/src root resolution", () => {
     expect(resolveComponentDoc("./ui/src/button/button.stories.tsx", single)).toEqual({
       collection: "componentDocs",
-      slug: "button/button",
+      id: "button/button",
     });
     expect(resolveComponentDoc("./ui/src/cards/card/card.stories.tsx", single)).toEqual({
       collection: "componentDocs",
-      slug: "cards/card/card",
+      id: "cards/card/card",
     });
   });
 
   it("resolves a non-ui/src root (engine-host `dir: \"ui\"`)", () => {
     expect(resolveComponentDoc("./ui/button/button.stories.tsx", componentDocsRoots([{ dir: "ui" }]))).toEqual({
       collection: "componentDocs",
-      slug: "button/button",
+      id: "button/button",
     });
   });
 
@@ -52,11 +52,11 @@ describe("resolveComponentDoc", () => {
     const roots = componentDocsRoots([{ dir: "packages/ui/src" }, { dir: "packages/extra/src" }]);
     expect(resolveComponentDoc("./ui/src/button/button.stories.tsx", roots)).toEqual({
       collection: "componentDocs",
-      slug: "button/button",
+      id: "button/button",
     });
     expect(resolveComponentDoc("./extra/src/chart/chart.stories.tsx", roots)).toEqual({
       collection: "componentDocs1",
-      slug: "chart/chart",
+      id: "chart/chart",
     });
   });
 
@@ -64,11 +64,11 @@ describe("resolveComponentDoc", () => {
     const roots = componentDocsRoots([{ dir: "ui" }, { dir: "ui/src" }]);
     expect(resolveComponentDoc("./ui/src/button/button.stories.tsx", roots)).toEqual({
       collection: "componentDocs1",
-      slug: "button/button",
+      id: "button/button",
     });
     expect(resolveComponentDoc("./ui/other/other.stories.tsx", roots)).toEqual({
       collection: "componentDocs",
-      slug: "other/other",
+      id: "other/other",
     });
   });
 

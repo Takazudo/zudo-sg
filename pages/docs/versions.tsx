@@ -9,10 +9,11 @@
 
 import { defaultLocale } from "@/config/i18n";
 import type { JSX } from "@takazudo/zfb/zudo-react/jsx-runtime";
+import type { PageContext } from "@takazudo/zfb/content";
 import { VersionsPageView } from "../lib/_versions-page";
 
 export const frontmatter = { title: "Versions" };
 
-export default function VersionsPage(): JSX.Element {
-  return <VersionsPageView locale={defaultLocale} />;
+export default async function VersionsPage(_props: unknown, { content }: PageContext): Promise<JSX.Element> {
+  return VersionsPageView({ locale: defaultLocale, content });
 }

@@ -61,7 +61,7 @@ vi.mock("../_context.js", () => ({
 }));
 
 vi.mock("../_chrome.js", () => ({
-  chromeProps: ({ pageTitle }: { pageTitle: string }) => ({ title: pageTitle }),
+  chromeProps: async (_content: unknown, { pageTitle }: { pageTitle: string }) => ({ title: pageTitle }),
 }));
 
 vi.mock("../_preview-app.js", () => ({ default: () => null }));
@@ -83,8 +83,6 @@ vi.mock("@takazudo/zfb", () => ({
   },
 }));
 
-const getEntry = vi.hoisted(() => vi.fn());
-vi.mock("@takazudo/zfb/content", () => ({ getEntry }));
 vi.mock("@takazudo/zudo-doc/content-admonition", () => ({ makeAdmonition: () => () => null }));
 
 describe("_registry.ts in descriptor mode", () => {
@@ -110,7 +108,7 @@ describe("components-slug paths()", () => {
 describe("components-index route (descriptor mode)", () => {
   it("renders tiles from CatalogEntry fields with a labelled missing-thumbnail note", async () => {
     const { default: ComponentsIndexRoute } = await import("../components-index.js");
-    const html = render(<ComponentsIndexRoute />);
+    const html = render(await ComponentsIndexRoute({}, { content: {} } as never));
 
     expect(html).toContain('href="/components/Button_v2"');
     expect(html).toContain('data-name="button"');
@@ -132,7 +130,7 @@ describe("components-index route (descriptor mode)", () => {
 describe("components-slug route (descriptor mode)", () => {
   it("passes real descriptor source through the catalog to the accessible panel without evaluating it", async () => {
     const { default: ComponentsSlugRoute } = await import("../components-slug.js");
-    const html = render(<ComponentsSlugRoute slug="card" params={{ slug: "card" }} />);
+    const html = render(await ComponentsSlugRoute({ slug: "card", params: { slug: "card" } }, { content: {} } as never));
     expect(html).toContain('data-code-panel="present"');
     expect(html).toContain('data-island="CodePanel"');
     expect(html).toContain('aria-label="Code panel"');
@@ -143,11 +141,10 @@ describe("components-slug route (descriptor mode)", () => {
     expect(html).not.toContain("<script>neverExecute()");
     expect(html).toContain("&quot;toolbar&quot;:{&quot;codePanel&quot;:true,&quot;tokenPanel&quot;:false}");
     expect(html).toContain("&quot;previewUrl&quot;:&quot;/preview/frame&quot;");
-    expect(getEntry).not.toHaveBeenCalled();
   });
   it("renders the header and workbench from the descriptor, without a CodePanel or doc", async () => {
     const { default: ComponentsSlugRoute } = await import("../components-slug.js");
-    const html = render(<ComponentsSlugRoute slug="Button_v2" params={{ slug: "Button_v2" }} />);
+    const html = render(await ComponentsSlugRoute({ slug: "Button_v2", params: { slug: "Button_v2" } }, { content: {} } as never));
 
     expect(html).toContain('data-title="Button"');
     expect(html).toContain('data-code-panel="absent"');
@@ -158,7 +155,6 @@ describe("components-slug route (descriptor mode)", () => {
     expect(html).toContain("&quot;exportName&quot;:&quot;Ghost&quot;");
     expect(html).toContain("&quot;prop&quot;:&quot;disabled&quot;");
     expect(html).not.toContain("Live demo");
-    expect(getEntry).not.toHaveBeenCalled();
     // The host's externalPreview replaces the (disabled) in-engine preview route.
     expect(html).toContain("&quot;previewUrl&quot;:&quot;/preview/frame&quot;");
     // Descriptor mode mounts no CodePanel island (S2b); the workbench toolbar
@@ -169,7 +165,7 @@ describe("components-slug route (descriptor mode)", () => {
 
   it("renders not-found for an unknown slug", async () => {
     const { default: ComponentsSlugRoute } = await import("../components-slug.js");
-    expect(render(<ComponentsSlugRoute slug="nope" params={{ slug: "nope" }} />)).toContain("Story not found: nope");
+    expect(render(await ComponentsSlugRoute({ slug: "nope", params: { slug: "nope" } }, { content: {} } as never))).toContain("Story not found: nope");
   });
 });
 

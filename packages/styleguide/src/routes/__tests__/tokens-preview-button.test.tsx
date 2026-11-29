@@ -35,8 +35,8 @@ vi.mock("../../token-dashboard/index.js", () => ({
 }));
 
 vi.mock("../_chrome.js", () => ({
-  chromeProps: ({ pageTitle }: { pageTitle: string }) => ({ title: pageTitle }),
-  routeCtx: {},
+  chromeProps: async (_content: unknown, { pageTitle }: { pageTitle: string }) => ({ title: pageTitle }),
+  colorSchemes: null,
   settings: {},
 }));
 
@@ -57,7 +57,7 @@ describe("/tokens route — Preview tokens button gating (#886/#872)", () => {
     previewTokenPanel.value = true;
     vi.resetModules();
     const { default: TokensRoute } = await import("../tokens.js");
-    const html = render(<TokensRoute />);
+    const html = render(await TokensRoute({}, { content: {} } as never));
     expect(html).toContain('data-island="PreviewTokensButton"');
   });
 
@@ -65,7 +65,7 @@ describe("/tokens route — Preview tokens button gating (#886/#872)", () => {
     previewTokenPanel.value = false;
     vi.resetModules();
     const { default: TokensRoute } = await import("../tokens.js");
-    const html = render(<TokensRoute />);
+    const html = render(await TokensRoute({}, { content: {} } as never));
     expect(html).not.toContain('data-island="PreviewTokensButton"');
   });
 });

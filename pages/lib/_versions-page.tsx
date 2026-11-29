@@ -7,21 +7,26 @@
 // default-vs-locale href shapes live here.
 
 import { settings } from "@/config/settings";
-import { defaultLocale, t, type Locale } from "@/config/i18n";
+import { defaultLocale, t } from "@/config/i18n";
 import { withBase } from "@/utils/base";
 import { DocLayoutWithDefaults } from "@takazudo/zudo-doc/doclayout";
 import { VersionsPageContent } from "@takazudo/zudo-doc/nav-indexing";
 import type { VersionPageEntry, VersionsPageLabels } from "@takazudo/zudo-doc/nav-indexing";
+import { resolveThemePackSsrSlug } from "@takazudo/zudo-doc/theme";
 import type { JSX } from "@takazudo/zfb/zudo-react/jsx-runtime";
-import { FooterWithDefaults } from "./_footer-with-defaults";
-import { HeaderWithDefaults } from "./_header-with-defaults";
-import { HeadWithDefaults, themePackSsrSlug } from "./_head-with-defaults";
+import type { ContentView } from "@takazudo/zfb/content";
 import { composeMetaTitle } from "./_compose-meta-title";
 import { BodyEndIslands } from "./_body-end-islands";
+import { loadPage } from "./_page-chrome";
 
 /** Versions index page for one locale. Lists the latest version and any past
  *  versions configured in settings.versions. */
-export function VersionsPageView({ locale }: { locale: string }): JSX.Element {
+export async function VersionsPageView({ locale, content }: { locale: string; content: ContentView }): Promise<JSX.Element> {
+  const { routeCtx, chrome } = await loadPage(content);
+  const themePackSsrSlug = resolveThemePackSsrSlug(
+    routeCtx.themePackRegistry ?? null,
+    routeCtx.settings,
+  );
   const isDefault = locale === defaultLocale;
   const prefix = isDefault ? "" : `/${locale}`;
   const pageTitle = t("version.page.title", locale);
@@ -57,7 +62,7 @@ export function VersionsPageView({ locale }: { locale: string }): JSX.Element {
     <DocLayoutWithDefaults
       title={composeMetaTitle(pageTitle)}
       enableClientRouter={settings.dynamicPageTransition}
-      head={<HeadWithDefaults title={pageTitle} />}
+      head={<chrome.HeadWithDefaults title={pageTitle} />}
       dataThemePack={themePackSsrSlug}
       lang={locale}
       noindex={settings.noindex}
@@ -68,8 +73,8 @@ export function VersionsPageView({ locale }: { locale: string }): JSX.Element {
       // consumers (zfb#999) and zfb >= next.38 warns about it; the sidebar is
       // hidden on this page anyway (zudolab/zudo-doc#2057).
       sidebarOverride={<></>}
-      headerOverride={<HeaderWithDefaults lang={locale as Locale} currentPath={withBase(`${prefix}/docs/versions`)} />}
-      footerOverride={<FooterWithDefaults lang={locale} />}
+      headerOverride={<chrome.HeaderWithDefaults lang={locale} currentPath={withBase(`${prefix}/docs/versions`)} />}
+      footerOverride={<chrome.FooterWithDefaults lang={locale} />}
       bodyEndComponents={<BodyEndIslands basePath={settings.base ?? "/"} />}
     >
       <VersionsPageContent

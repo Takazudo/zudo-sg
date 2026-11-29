@@ -156,18 +156,10 @@ export function buildNavTree(
   }
 
   const sidebarTree = buildSidebarTree(
-    // Pass `{ slug, data }` only — NOT the whole entry. Real zfb entries carry
-    // the raw, un-index-stripped engine slug on `entry.slug` (e.g.
-    // "getting-started/index"); forwarding it as-is would mint wrong node
-    // paths. zudo-doc's builder resolves a node's slug via
-    // `entry.data.slug ?? toRouteSlug(entry.slug)` (current entry model —
-    // there is no `entry.id` fallback the way the pre-4.0 builder had), so
-    // this maps our own already-index-stripped `id` (see _data.ts's
-    // `stripIndexSuffix`) onto `entry.slug` instead. `toRouteSlug` is
-    // idempotent on an already-stripped id (only strips a literal "index" /
-    // trailing "/index", which a stripped id never has), reproducing the
-    // legacy host derivation `data.slug ?? toRouteSlug(id)` unchanged.
-    docs.map((d) => ({ slug: d.id, data: d.data })),
+    // Pass `{ id, data }` only. zudo-doc 15 resolves a node's slug via
+    // `entry.data.slug ?? toRouteSlug(entry.id)`. Callers hand the
+    // index-stripped route id (`toRouteSlug` is idempotent on that form).
+    docs.map((d) => ({ id: d.id, data: d.data })),
     lang,
     {
       categoryMeta,

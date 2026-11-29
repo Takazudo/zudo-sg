@@ -6,6 +6,7 @@
 // registries render through the same markup.
 
 import type { JSX } from "@takazudo/zfb/zudo-react/jsx-runtime";
+import type { PageContext } from "@takazudo/zfb/content";
 import { Island } from "@takazudo/zfb";
 import { CatalogThumb, TILE_SIZE_RESTORE_SCRIPT } from "../catalog/index.js";
 import { StyleguideLayout } from "../chrome/index.js";
@@ -18,7 +19,7 @@ import { registry } from "./_registry.js";
 
 export const frontmatter = { title: "Components" };
 
-export default function ComponentsIndexRoute(): JSX.Element {
+export default async function ComponentsIndexRoute(_props: unknown, { content }: PageContext): Promise<JSX.Element> {
   const groups = registry.getCategoryGroups();
   const total = groups.reduce((n, g) => n + g.stories.length, 0);
   const categories = groups.map((g) => g.category);
@@ -27,7 +28,7 @@ export default function ComponentsIndexRoute(): JSX.Element {
 
   return (
     <StyleguideLayout
-      {...chromeProps({
+      {...await chromeProps(content, {
         pageTitle: "Components",
         path: ctx.routes.componentsIndex,
         // Restore the persisted tile size before first paint so the grid does

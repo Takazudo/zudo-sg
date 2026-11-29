@@ -25,10 +25,10 @@ export interface ComponentDocsRoot {
   collection: string;
 }
 
-/** A resolved doc lookup: `getEntry(collection, slug)`. */
+/** A resolved doc lookup: `content.get(collection, id)`. `id` is the collection-relative path without its extension. */
 export interface ComponentDocRef {
   collection: string;
-  slug: string;
+  id: string;
 }
 
 /**
@@ -62,7 +62,7 @@ export function componentDocsRoots(roots: ReadonlyArray<{ dir: string }>): Compo
  *
  * @example
  *   resolveComponentDoc("./ui/src/button/button.stories.tsx", [{ keyPrefix: "ui/src", collection: "componentDocs" }])
- *   // { collection: "componentDocs", slug: "button/button" }
+ *   // { collection: "componentDocs", id: "button/button" }
  */
 export function resolveComponentDoc(
   storyPath: string,
@@ -77,6 +77,6 @@ export function resolveComponentDoc(
     }
   }
   if (best === null) return null;
-  const slug = storyPath.slice(best.prefix.length, storyPath.length - STORY_PATH_SUFFIX.length);
-  return slug.length > 0 ? { collection: best.root.collection, slug } : null;
+  const id = storyPath.slice(best.prefix.length, storyPath.length - STORY_PATH_SUFFIX.length);
+  return id.length > 0 ? { collection: best.root.collection, id } : null;
 }

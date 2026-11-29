@@ -18,7 +18,9 @@ import DefaultLayout from "../layouts/default";
 import { Container } from "@zudo-sg/demo-ui/src/shared/container/container.tsx";
 import { SearchResults } from "@zudo-sg/demo-ui/src/search/search-results/search-results.tsx";
 import SearchResultsEnhancer from "@zudo-sg/demo-ui/src/search/search-results-enhancer/search-results-enhancer.tsx";
-import { getSearchIndex } from "../lib/search-index";
+import type { PageContext } from "@takazudo/zfb/content";
+import { loadSearchIndex } from "../lib/search-index";
+import { loadSiteTree } from "../lib/site-tree";
 
 // `frontmatter` must be a literal object — zfb statically extracts it from
 // the source (no runtime evaluation), so a computed/identifier value here
@@ -28,13 +30,13 @@ export const frontmatter = {
   description: "Search across the whole demo site — every page, in one place.",
 };
 
-export default function SearchPage() {
-  // SSR builds the full index (synchronous, ADR-004). See module doc above
+export default async function SearchPage(_props: unknown, { content }: PageContext) {
+  // SSR builds the full index. See module doc above
   // for why the initial query is always empty on this static build.
-  const docs = getSearchIndex();
+  const [docs, tree] = await Promise.all([loadSearchIndex(content), loadSiteTree(content)]);
 
   return (
-    <DefaultLayout title={frontmatter.title} description={frontmatter.description} slug="search">
+    <DefaultLayout title={frontmatter.title} description={frontmatter.description} slug="search" sections={tree.sections}>
       <Container as="section" class="py-vsp-xl">
         <h1 class="text-heading font-bold text-fg">Search</h1>
         <p class="mt-vsp-sm text-title text-muted">{frontmatter.description}</p>
