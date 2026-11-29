@@ -4,6 +4,17 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.3.0] - 2026-11-29
+
+### Breaking Changes
+
+- New projects install zfb, zfb-runtime, and zfb-md-wasm 8.0.0 (was 7.2.0),
+  zudo-doc 15.0.0 (was 14.0.0), and zdtp 0.10.0 (was 0.9.10). zfb 8 removes
+  the global content helpers. Pages read `ctx.content`. The CLI requires
+  Node.js 24.
+- The starter engine range is `@takazudo/zudo-sg ^0.13.0`. Host chrome
+  bindings use `defineChromeBindings`.
+
 ## [0.2.20] - 2026-11-24
 
 ### Changed
