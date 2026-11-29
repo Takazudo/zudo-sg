@@ -4,6 +4,32 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.13.0] - 2026-11-29
+
+This release moves the engine onto zfb 8.0.0, zudo-doc 15.0.0, and zdtp 0.10.0.
+Hosts upgrade those installs together with the engine. Pages read collections
+from the per-request content view. There is no compatibility shim for the
+removed global content helpers.
+
+### Breaking Changes
+
+- The `@takazudo/zfb` peer is now ^8.0.0 (was ^7.2.0). zfb 8 removes
+  `getCollection`, `getEntry`, and the snapshot helpers. Read
+  `ctx.content` (`list`, `get`, `prepare`, `readSource`). Content identity
+  is `entry.id`. `getStaticProps` must return `{ props }`. Node.js 24 is
+  required.
+- The `@takazudo/zudo-doc` peer is now ^15.0.0 (was ^14.0.0). Route chrome
+  is built with `createChromeLoader` from the request's content view.
+  `createRouteContext` takes `{ stableDocs }`. `loadTagsForLocale` receives
+  the docs bridge. `slug` on a docs entry is `id`.
+- The `@takazudo/zdtp` peer is now ^0.10.0 (was ^0.9.10). It accepts only
+  zfb ^8.0.0.
+
+### Other Changes
+
+- The README install line and the generated starter follow the new floors.
+- The starter's host bindings use `defineChromeBindings`.
+
 ## [0.12.0] - 2026-11-24
 
 This release moves the engine onto zfb 7.2.0, zudo-doc 14.0.0, and zdtp 0.9.10.
