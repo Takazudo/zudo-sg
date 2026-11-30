@@ -10,11 +10,11 @@
     "check": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@takazudo/zdtp": "0.10.0",
-    "@takazudo/zfb": "8.0.0",
-    "@takazudo/zfb-md-wasm": "8.0.0",
-    "@takazudo/zfb-runtime": "8.0.0",
-    "@takazudo/zudo-doc": "15.0.0",
+    "@takazudo/zdtp": "0.10.1",
+    "@takazudo/zfb": "8.1.0",
+    "@takazudo/zfb-md-wasm": "8.1.0",
+    "@takazudo/zfb-runtime": "8.1.0",
+    "@takazudo/zudo-doc": "15.0.1",
     "@takazudo/zudo-sg": "file:.tarball/zudo-sg-engine.tgz",
     "diff": "^9.0.0",
     "katex": "^0.19.1",
