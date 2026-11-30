@@ -1,5 +1,18 @@
 # Dependency audit register
 
+## zfb 8.1.0, zudo-doc 15.0.1, and zdtp 0.10.1 adopted — 2026-11-30
+
+The workspace, the engine, `doc/`, `apps/demo`, the consumer fixtures and the
+generated starter move to the zfb 8.1.0 family, `@takazudo/zudo-doc` and
+`@takazudo/zudo-doc-history-server` 15.0.1, and `@takazudo/zdtp` 0.10.1. zfb
+8.1.0 only adds the opt-in `injectHeadAssets = false` page export; zudo-doc
+15.0.1 raises its zfb peers to `^8.1.0` and pins zdtp 0.10.1. Engine peers
+follow: zfb `^8.1.0`, zudo-doc `^15.0.1`, zdtp `^0.10.1`. No host code change.
+
+Provenance: zfb tag `v8.1.0` (`gitHead`
+`6faf79307fcf2216586201958cf8de00c9451cf5`). zudo-doc tag `v15.0.1` (commit
+`0dc02bad4c448444e52fc83734627150ff2b2edf`). zdtp tag `v0.10.1`.
+
 ## zfb 8.0.0, zudo-doc 15.0.0, and zdtp 0.10.0 adopted — 2026-11-29
 
 The workspace, the engine, `doc/`, `apps/demo`, the consumer fixtures and the
