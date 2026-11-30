@@ -4,6 +4,21 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.13.1] - 2026-11-30
+
+This release follows the zfb 8.1.0, zudo-doc 15.0.1, and zdtp 0.10.1
+releases. There are no engine API changes; hosts upgrade those installs
+together with the engine.
+
+### Other Changes
+
+- The `@takazudo/zfb` peer is now ^8.1.0 (was ^8.0.0). zfb 8.1.0 only adds
+  the opt-in `injectHeadAssets = false` page export for SSR responses.
+- The `@takazudo/zudo-doc` peer is now ^15.0.1 (was ^15.0.0).
+- The `@takazudo/zdtp` peer is now ^0.10.1 (was ^0.10.0).
+- The generated create-zudo-sg template pins zfb 8.1.0, zudo-doc 15.0.1,
+  zdtp 0.10.1, and this engine release.
+
 ## [0.13.0] - 2026-11-29
 
 This release moves the engine onto zfb 8.0.0, zudo-doc 15.0.0, and zdtp 0.10.0.
