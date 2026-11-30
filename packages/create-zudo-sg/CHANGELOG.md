@@ -4,6 +4,14 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.3.1] - 2026-11-30
+
+### Changed
+
+- New projects install zfb, zfb-runtime, and zfb-md-wasm 8.1.0 (was 8.0.0),
+  zudo-doc 15.0.1 (was 15.0.0), and zdtp 0.10.1 (was 0.10.0).
+- The starter engine range is `@takazudo/zudo-sg ^0.13.1`.
+
 ## [0.3.0] - 2026-11-29
 
 ### Breaking Changes
