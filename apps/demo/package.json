@@ -14,13 +14,13 @@
     "typecheck": "zfb check"
   },
   "dependencies": {
-    "@takazudo/zfb": "8.1.0",
-    "@takazudo/zfb-runtime": "8.1.0",
+    "@takazudo/zfb": "8.1.2",
+    "@takazudo/zfb-runtime": "8.1.2",
     "@zudo-sg/demo-ui": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "@typescript/native": "npm:typescript@^7.0.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "8.4.0",

@@ -1,5 +1,19 @@
 # Dependency audit register
 
+## ZFB 8.1.2, zudo-doc 15.0.2, and zdtp 0.10.2 — 2026-12-01
+
+The workspace, engine, docs, demo, external fixtures, and generated starter
+track ZFB 8.1.2, zdtp 0.10.2, and zudo-doc and its history server 15.0.2.
+The engine peers follow the tested versions. zudo-doc declares ZFB peers
+at `^8.1.2`, and zdtp 0.10.2 accepts ZFB 8.
+
+The lock also updates CodeMirror view and language packages, DOMPurify,
+Playwright, html-validate, Node 24 types, and jest-dom. jest-dom 8 supports
+Vitest 5 and Testing Library DOM 10. The React fixture updates Monaco and
+React types and keeps its DOMPurify resolver pointed at the installed
+sanitizer. The starter and descriptor fixtures retain the TypeScript 5.9
+consumer lane.
+
 ## zfb 8.1.0, zudo-doc 15.0.1, and zdtp 0.10.1 adopted — 2026-11-30
 
 The workspace, the engine, `doc/`, `apps/demo`, the consumer fixtures and the

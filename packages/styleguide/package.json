@@ -160,26 +160,26 @@
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
-    "@codemirror/lang-css": "^6.0.0",
-    "@codemirror/lang-javascript": "^6.0.0",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.43.15",
+    "@codemirror/view": "^6.44.2",
     "@lezer/highlight": "^1.2.5",
     "postcss": "^8.5.34"
   },
   "peerDependencies": {
-    "@takazudo/zfb": "^8.1.0",
-    "@takazudo/zdtp": "^0.10.1",
-    "@takazudo/zudo-doc": "^15.0.1"
+    "@takazudo/zfb": "^8.1.2",
+    "@takazudo/zdtp": "^0.10.2",
+    "@takazudo/zudo-doc": "^15.0.2"
   },
   "devDependencies": {
-    "@takazudo/zdtp": "0.10.1",
-    "@takazudo/zfb": "8.1.0",
-    "@takazudo/zudo-doc": "15.0.1",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@takazudo/zdtp": "0.10.2",
+    "@takazudo/zfb": "8.1.2",
+    "@takazudo/zudo-doc": "15.0.2",
+    "@testing-library/jest-dom": "^8.0.0",
     "@types/culori": "^4.0.1",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "culori": "^4.0.2",
     "happy-dom": "21.0.4",
     "tsup": "^9.0.0",
