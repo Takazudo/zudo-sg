@@ -14,6 +14,10 @@ React types and keeps its DOMPurify resolver pointed at the installed
 sanitizer. The starter and descriptor fixtures retain the TypeScript 5.9
 consumer lane.
 
+Compatible transitive fixes are locked at fast-uri 3.1.9, glob 13.0.7,
+Hono 4.13.23, and ws 8.23.1. The remaining glob and minimatch advisories
+require newer majors than the published formatter and token linter allow.
+
 ## zfb 8.1.0, zudo-doc 15.0.1, and zdtp 0.10.1 adopted — 2026-11-30
 
 The workspace, the engine, `doc/`, `apps/demo`, the consumer fixtures and the

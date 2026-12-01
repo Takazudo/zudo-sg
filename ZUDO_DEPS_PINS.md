@@ -8,7 +8,7 @@ changed. The published zudo-doc `tsconfig.base.json` is byte-identical, so
 only the provenance comments move. The ZFB npm gitHead is
 `51d622e060948a7c48a1adca41a28b5153f0b1ec` ([ZFB publish run](https://github.com/Takazudo/zudo-front-builder/actions/runs/46715024910)).
 The zudo-doc suite was published from `9177d6322bc32d17d0084b2e09bd60d2643245e3`
-([zudo-doc publish run](https://github.com/zudolab/zudo-doc/actions/runs/46743542293)).
+([zudo-doc publish run](https://github.com/zudolab/zudo-doc/actions/runs/46744924768)).
 
 ## 2026-11-30 — zfb 8.1.0, zudo-doc 15.0.1, zdtp 0.10.1
 
