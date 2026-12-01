@@ -4,6 +4,13 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.3.2] - 2026-12-01
+
+### Changed
+
+- The generated host uses `@takazudo/zudo-sg ^0.13.2`, ZFB 8.1.2,
+  zudo-doc 15.0.2, and zdtp 0.10.2.
+
 ## [0.3.1] - 2026-11-30
 
 ### Changed
