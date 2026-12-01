@@ -1,5 +1,5 @@
 overrides:
-  "@codemirror/view": "6.43.15"
+  "@codemirror/view": "6.44.2"
 packages:
   - "."
   - "packages/*"
@@ -30,4 +30,7 @@ minimumReleaseAgeExclude:
   - '@takazudo/zfb-linux-arm64-gnu'
   - '@takazudo/zfb-linux-x64-gnu'
   - '@takazudo/zfb-win32-x64-msvc'
-  - '@takazudo/zfb-slugify@8.1.0'
+  - '@takazudo/zfb-slugify@8.1.2'
+  - '@playwright/test@1.65.2'
+  - playwright-core@1.65.2
+  - playwright@1.65.2

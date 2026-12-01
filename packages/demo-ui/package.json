@@ -18,17 +18,17 @@
     "check": "pnpm run typecheck && pnpm run test"
   },
   "dependencies": {
-    "@takazudo/zfb-md-wasm": "8.1.0",
+    "@takazudo/zfb-md-wasm": "8.1.2",
     "@takazudo/zudo-sg": "workspace:*",
-    "dompurify": "^3.4.17"
+    "dompurify": "^3.5.0"
   },
   "peerDependencies": {
-    "@takazudo/zfb": "^8.1.0"
+    "@takazudo/zfb": "^8.1.2"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "7.0.1",
-    "@takazudo/zfb": "8.1.0",
-    "@types/node": "^24.19.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@takazudo/zfb": "8.1.2",
+    "@types/node": "^24.19.4",
     "happy-dom": "21.0.4",
     "jsdom": "^31.0.1",
     "@typescript/native": "npm:typescript@^7.0.2",

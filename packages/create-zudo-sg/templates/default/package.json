@@ -13,11 +13,11 @@
     "gen-token-manifest": "zudo-sg gen-token-manifest"
   },
   "dependencies": {
-    "@takazudo/zdtp": "0.10.1",
-    "@takazudo/zfb": "8.1.0",
-    "@takazudo/zfb-md-wasm": "8.1.0",
-    "@takazudo/zfb-runtime": "8.1.0",
-    "@takazudo/zudo-doc": "15.0.1",
+    "@takazudo/zdtp": "0.10.2",
+    "@takazudo/zfb": "8.1.2",
+    "@takazudo/zfb-md-wasm": "8.1.2",
+    "@takazudo/zfb-runtime": "8.1.2",
+    "@takazudo/zudo-doc": "15.0.2",
     "@takazudo/zudo-sg": "^0.13.1",
     "diff": "^9.0.0",
     "katex": "^0.19.1",
