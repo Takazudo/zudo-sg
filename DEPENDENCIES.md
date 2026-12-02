@@ -1,5 +1,32 @@
 # Dependency audit register
 
+## ZFB 8.1.4 and zdtp 0.10.3 — 2026-12-02
+
+The workspace, engine, docs, demo, external fixtures, and generated starter
+move the ZFB family to 8.1.4 and `@takazudo/zdtp` to 0.10.3. `@takazudo/zudo-doc`
+and `@takazudo/zudo-doc-history-server` remain the published 15.0.2 packages.
+15.0.3 is tagged in zudolab/zudo-doc and is not on npm yet, so this lockfile
+keeps 15.0.2. Engine peers follow the installed versions: zfb `^8.1.4`,
+zdtp `^0.10.3`, zudo-doc `^15.0.2`. `zfb-runtime` 8.1.4 peers `@takazudo/zfb`
+at the exact version `8.1.4`. zdtp 0.10.3 keeps its optional `@takazudo/zfb`
+peer at `^8.0.0`.
+
+The demo-ui Wind explain fixture records compiler 8.1.4 and the matching
+provenance hash. The 343 explanations are unchanged.
+
+zfb 8.1.3 has no package-specific changes. zfb 8.1.4 keeps a rendered page
+when a public file copies onto the same destination, serves browser-encoded
+public filenames, preserves middleware queries in preview, and keeps
+reference links, MDX soft breaks, and root-relative links. `zfb-md-wasm`
+8.1.4 carries the markdown fixes. zdtp 0.10.3 adopts ZFB 8.1.4 in its own
+package and docs host and documents `dev:zfb` argument forwarding. No host
+call site changes.
+
+Provenance: zfb tag `v8.1.4` (`gitHead`
+`2ebf2e0dfe703b638df62b3ded19f5e99a9fa288`, Takazudo/zudo-front-builder).
+zdtp tag `v0.10.3` (commit `98bd682fcc6bbcc520cea225243fc73ebb2aff5e`;
+npm publishes no `gitHead`).
+
 ## ZFB 8.1.2, zudo-doc 15.0.2, and zdtp 0.10.2 — 2026-12-01
 
 The workspace, engine, docs, demo, external fixtures, and generated starter
