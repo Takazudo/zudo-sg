@@ -1,5 +1,16 @@
 # ZUDO_DEPS_PINS
 
+## 2026-12-02 — ZFB 8.1.4 and zdtp 0.10.3
+
+`doc/`, the root host, `apps/demo`, the fixtures and the generated starter
+adopt the published ZFB 8.1.4 family (tag `v8.1.4`, gitHead
+`2ebf2e0dfe703b638df62b3ded19f5e99a9fa288`) and zdtp 0.10.3 (tag `v0.10.3`,
+commit `98bd682fcc6bbcc520cea225243fc73ebb2aff5e`; npm publishes no gitHead).
+npm `create-zudo-doc` and `@takazudo/zudo-doc` are still 15.0.2 (15.0.3 is
+tagged and not on npm), so the create-zudo-doc provenance entries and the
+TypeScript snapshot stay at 15.0.2. No scaffold templates are regenerated
+and no local customizations are re-applied.
+
 ## 2026-12-01 — ZFB 8.1.2, zudo-doc 15.0.2, and zdtp 0.10.2
 
 The published create-zudo-doc 15.0.1 and 15.0.2 tarballs have identical
