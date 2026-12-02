@@ -4,6 +4,20 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.13.3] - 2026-12-02
+
+This release moves the styleguide engine and its generated starter onto ZFB
+8.1.4, zudo-doc 15.0.3, and zdtp 0.10.3.
+
+### Other Changes
+
+- The tested peer floors are `@takazudo/zfb ^8.1.4`,
+  `@takazudo/zudo-doc ^15.0.3`, and `@takazudo/zdtp ^0.10.3`.
+- The generated starter pins ZFB 8.1.4, zudo-doc 15.0.3, and zdtp 0.10.3,
+  and picks up this engine release.
+- There are no `feat:` or `fix:` commits since 0.13.2. The changes are the
+  toolchain pin updates.
+
 ## [0.13.2] - 2026-12-01
 
 This release brings the styleguide engine and its generated starter onto the
