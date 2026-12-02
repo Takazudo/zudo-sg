@@ -1,5 +1,27 @@
 # Dependency audit register
 
+## zudo-doc 15.0.3 — 2026-12-02
+
+The workspace, engine, docs, external fixtures, and generated starter move
+`@takazudo/zudo-doc` and `@takazudo/zudo-doc-history-server` to 15.0.3.
+`create-zudo-doc` 15.0.3 is the same release. The engine zudo-doc peer floor
+follows the installed version: `^15.0.3`. zfb stays `^8.1.4` and zdtp stays
+`^0.10.3`.
+
+zudo-doc 15.0.3 raises its ZFB peers to `^8.1.4`. Its optional zdtp peer stays
+`^0.10.0`. `run-parallel` passes script flags with the separator each package
+manager requires. `dev:stable` watches `pages/` recursively and `zfb.config.ts`
+by filename. history-server 15.0.3 has no package-specific changes.
+`create-zudo-doc` 15.0.3 generates the same flag forwarding and pins new
+projects to ZFB 8.1.4 and, when the design token panel is on, zdtp 0.10.3.
+The published `templates/` tree and `tsconfig.base.json` are unchanged, so
+the host scaffold is not regenerated. Snapshot comments move to 15.0.3.
+`doc/` already runs `run-parallel` as `dev:zfb` plus `dev:sources`.
+
+Provenance: tag `v15.0.3` and `zudo-doc-v15.0.3` peel to
+`f7d47ad06eec04f792d45501be843d99f1949d16`. `create-zudo-doc@15.0.3` gitHead
+is that commit. `@takazudo/zudo-doc` publishes no gitHead.
+
 ## ZFB 8.1.4 and zdtp 0.10.3 — 2026-12-02
 
 The workspace, engine, docs, demo, external fixtures, and generated starter
