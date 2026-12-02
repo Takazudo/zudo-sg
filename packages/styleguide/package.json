@@ -171,12 +171,12 @@
   "peerDependencies": {
     "@takazudo/zfb": "^8.1.4",
     "@takazudo/zdtp": "^0.10.3",
-    "@takazudo/zudo-doc": "^15.0.2"
+    "@takazudo/zudo-doc": "^15.0.3"
   },
   "devDependencies": {
     "@takazudo/zdtp": "0.10.3",
     "@takazudo/zfb": "8.1.4",
-    "@takazudo/zudo-doc": "15.0.2",
+    "@takazudo/zudo-doc": "15.0.3",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/culori": "^4.0.1",
     "@types/node": "^24.19.4",

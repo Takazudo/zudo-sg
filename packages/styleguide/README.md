@@ -132,10 +132,10 @@ output as drift and never writes it.
 ## Installation
 
 ```sh
-pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^8.1.4 @takazudo/zfb-md-wasm@^8.1.4 @takazudo/zfb-runtime@^8.1.4 @takazudo/zudo-doc@^15.0.2 @takazudo/zdtp@^0.10.3 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
+pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^8.1.4 @takazudo/zfb-md-wasm@^8.1.4 @takazudo/zfb-runtime@^8.1.4 @takazudo/zudo-doc@^15.0.3 @takazudo/zdtp@^0.10.3 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
 ```
 
-The engine peers are `@takazudo/zfb ^8.1.4`, `@takazudo/zudo-doc ^15.0.2`,
+The engine peers are `@takazudo/zfb ^8.1.4`, `@takazudo/zudo-doc ^15.0.3`,
 and `@takazudo/zdtp ^0.10.3`. zfb 8 and zudo-doc 15 require Node.js 24, and
 zudo-doc requires KaTeX `^0.18.2 || ^0.19.0`. The former zudo-doc 6.2.0 /
 Node.js 22 option was retired with zfb 5. `@takazudo/zdtp` is required:
