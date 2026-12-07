@@ -1,5 +1,46 @@
 # Dependency audit register
 
+## ZFB 8.2.0 and zdtp 0.10.4 — 2026-12-08
+
+The workspace, engine, docs, demo, external fixtures, and generated starter
+move the ZFB family to 8.2.0 and `@takazudo/zdtp` to 0.10.4. `@takazudo/zudo-doc`
+and `@takazudo/zudo-doc-history-server` stay on the published 15.0.3 packages.
+npm `latest` for zudo-doc is still 15.0.3; the expected 16.0.0 release is not
+on npm, so this lockfile does not adopt it and the engine zudo-doc peer stays
+`^15.0.3`. The generated starter's `@takazudo/zudo-sg` range stays `^0.13.3`
+until the engine release that follows this pin. Engine peers for the packages
+that moved follow the installed versions: zfb `^8.2.0`, zdtp `^0.10.4`.
+
+`zfb-runtime` 8.2.0 peers `@takazudo/zfb` at the exact version `8.2.0`.
+`zfb-md-wasm` 8.2.0 has no peer. zdtp 0.10.4 keeps its optional
+`@takazudo/zfb` peer at `^8.0.0` and still accepts Node `>=24`. zudo-doc
+15.0.3's ZFB peers are `^8.1.4`, which accept 8.2.0. Its optional zdtp peer
+stays `^0.10.0`.
+
+zfb 8.1.5 reports startup progress, keeps startup telemetry across server
+supervision, scopes the dist-seed source header to the HTML the dev server
+serves, and suppresses the ready banner during shutdown. zfb 8.2.0 drops the
+macOS read-start mtime slack that flipped readiness after boot, refreshes
+yanked `pin-project-lite` and vulnerable `serde_json` inside the binary, and
+points the missing Darwin binary diagnostic at the moved troubleshooting
+page. `zfb-runtime`, `zfb-md-wasm`, and `zfb-slugify` have no package-specific
+changes in either release; they move with the family because runtime's peer
+is exact. No host call site changes.
+
+zdtp 0.10.4's release notes are repository chores: the doc host adopts
+zudo-doc 15.0.3, the zdtp repo moves to Node 26.13.1 and pnpm 12.26.0, CI
+splits a manifest probe, and the package adopts ZFB 8.2.0. The published
+package API is unchanged.
+
+The demo-ui Wind explain fixture records compiler 8.2.0 and the matching
+provenance hash. The 343 explanations are unchanged.
+
+Provenance:
+zfb tag `v8.2.0` (`gitHead`
+`e34612eaadaa249bd390ecbc17a7632c7857042d`, Takazudo/zudo-front-builder).
+zdtp tag `v0.10.4` (commit `fe799b61433ce359bb04db7e86e093dba222c86a`;
+npm publishes no `gitHead`).
+
 ## Node.js 26 and pnpm 12.26.0 — 2026-12-07
 
 The workspace, engine, docs site, demo, external fixtures, generated starter,
