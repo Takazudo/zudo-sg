@@ -18,7 +18,7 @@
     "@takazudo/zfb-md-wasm": "8.2.0",
     "@takazudo/zfb-runtime": "8.2.0",
     "@takazudo/zudo-doc": "16.0.0",
-    "@takazudo/zudo-sg": "^0.13.3",
+    "@takazudo/zudo-sg": "^0.14.0",
     "diff": "^9.0.0",
     "katex": "^0.19.1",
     "zod": "^4.3.6"

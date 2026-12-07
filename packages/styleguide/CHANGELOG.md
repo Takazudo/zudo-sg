@@ -4,6 +4,29 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.14.0] - 2026-12-08
+
+This release requires Node.js 26.13.1 and moves the engine onto ZFB 8.2.0,
+zudo-doc 16.0.0, and zdtp 0.10.4.
+
+### Breaking Changes
+
+- `engines.node` is `>=26.13.1 <27`. Version 0.13.3 accepted Node.js 24
+  (`>=24 <25`).
+- The tested `@takazudo/zudo-doc` peer is `^16.0.0`. zudo-doc 16 requires
+  Node.js 26.13.1. Tag IDs and labels are separate: an ID matches
+  `^[a-z0-9]+(?:-[a-z0-9]+)*$` and is the tag-page URL. The
+  `loadTagsForLocale` and `tagVocabulary` chrome slots are removed.
+
+### Other Changes
+
+- The tested peer floors are `@takazudo/zfb ^8.2.0`,
+  `@takazudo/zudo-doc ^16.0.0`, and `@takazudo/zdtp ^0.10.4`.
+- The generated starter pins ZFB 8.2.0, zudo-doc 16.0.0, and zdtp 0.10.4,
+  and picks up this engine release.
+- There are no `feat:` or `fix:` commits since 0.13.3. The 0.x minor records
+  the Node.js floor, which drops Node.js 24.
+
 ## [0.13.3] - 2026-12-02
 
 This release moves the styleguide engine and its generated starter onto ZFB
