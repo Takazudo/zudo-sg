@@ -4,6 +4,18 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.4.0] - 2026-12-08
+
+### Breaking Changes
+
+- The CLI and generated hosts require Node.js 26.13.1 (`>=26.13.1 <27`).
+  Version 0.3.3 accepted Node.js 24 (`>=24 <25`).
+
+### Changed
+
+- The generated host uses `@takazudo/zudo-sg ^0.14.0`, ZFB 8.2.0,
+  zudo-doc 16.0.0, and zdtp 0.10.4.
+
 ## [0.3.3] - 2026-12-02
 
 ### Changed
