@@ -465,7 +465,7 @@ Actions runs, and **dispatch** `release.yml`. Until an owner-started Cloud
 session passes the acceptance below, Cloud runtime acceptance is **pending**
 (tracked in #1072).
 
-**Environment setup** (Cloud environment settings): Node 26. Node 26 does
+**Environment setup** (Cloud environment settings): Node 26.13.1. Node 26 does
 not ship Corepack, so install it with `npm install --global corepack@0.37.0`
 and run `corepack enable` before the setup script
 `pnpm install --frozen-lockfile`. The session also needs

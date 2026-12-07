@@ -32,7 +32,7 @@ The exact Wrangler version lives in `tools/deploy/package.json`, with its
 transitive dependencies locked in `tools/deploy/pnpm-lock.yaml`. This private,
 separate pnpm workspace installs only deployment tools; it does not install or
 run lifecycle scripts for the application workspace. CI's `setup-deploy` action
-uses Node 26 and pnpm 12.26.0 from that manifest.
+uses Node 26.13.1 and pnpm 12.26.0 from that manifest.
 
 The wrapper invokes only the installed local binary and always runs from the
 repository root. Config paths remain repository-relative; each config's

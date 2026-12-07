@@ -5,7 +5,7 @@ Documentation site built with [zudo-doc](https://github.com/zudolab/zudo-doc) �
 ## Tech Stack
 
 - **zfb** — documentation build framework. The `@takazudo/zfb*` family is pinned to the stable
-  `8.1.4` release alongside zudo-doc `15.0.3` and zdtp `0.10.3` (Node 26). The engine peers are plain
+  `8.1.4` release alongside zudo-doc `15.0.3` and zdtp `0.10.3` (Node 26.13.1). The engine peers are plain
   `^<root pin>` ranges; the doc 6 / Node 22 window and its `fixtures/descriptor-host`
   compat lane were retired with zfb 5 (ADR §13, 2026-10-24).
 - **MDX** — content format
