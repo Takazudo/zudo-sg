@@ -14,11 +14,13 @@ inputs:
   node-version:
     description: Node.js version to install
     required: false
-    # 24, matching local development. Node 22 ships npm 10, whose peer resolver
-    # crashes preparing Git-hosted dependencies that pull vitest 4.1.x -- see
-    # #555. Node is only the build toolchain here: the deploy jobs upload static
-    # output through Wrangler, so this does not change any served runtime.
-    default: "24"
+    # 26, matching local development (engines `>=26 <27`). Node 26 does not
+    # ship Corepack, so a later step installs the pinned Corepack that reads
+    # `packageManager`. Node 22 was left behind because its npm 10 peer
+    # resolver crashes on Git-hosted dependencies that pull vitest 4.1.x
+    # (#555). Node is only the build toolchain here: the deploy jobs upload
+    # static output through Wrangler, so this does not change any served runtime.
+    default: "26"
 
 runs:
   using: composite
@@ -32,6 +34,10 @@ runs:
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: ${{ inputs.node-version }}
+
+    - name: Install Corepack
+      shell: bash
+      run: npm install --global corepack@0.37.0
 
     - name: Install dependencies
       shell: bash

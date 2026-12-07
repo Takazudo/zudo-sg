@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.5.2",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=26 <27"
   },
   "scripts": {
     "dev": "node scripts/ensure-styleguide-build.mjs && zfb dev",
@@ -63,7 +63,7 @@
     "@takazudo/zudo-design-token-lint": "2.2.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/culori": "^4.0.1",
-    "@types/node": "^24.19.4",
+    "@types/node": "^26.6.11",
     "culori": "^4.0.2",
     "happy-dom": "21.0.4",
     "html-validate": "^11.24.0",

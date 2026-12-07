@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.5.2",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "zfb dev",
     "build": "node scripts/validate.mjs && zfb build",
@@ -26,7 +26,7 @@
     "dompurify": "3.5.0"
   },
   "devDependencies": {
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@typescript/native": "npm:typescript@7.0.2",
@@ -34,6 +34,6 @@
     "esbuild": "0.28.2"
   },
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=26 <27"
   }
 }
