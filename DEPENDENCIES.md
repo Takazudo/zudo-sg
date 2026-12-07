@@ -1,5 +1,36 @@
 # Dependency audit register
 
+## zudo-doc 16.0.0 — 2026-12-08
+
+The workspace, engine, docs, external fixtures, and generated starter move
+`@takazudo/zudo-doc` and `@takazudo/zudo-doc-history-server` to 16.0.0.
+`create-zudo-doc` 16.0.0 is the same release. The engine zudo-doc peer floor
+follows the installed version: `^16.0.0`. zfb stays `^8.2.0` and zdtp stays
+`^0.10.4`.
+
+zudo-doc 16.0.0 requires Node.js `>=26.13.1` and raises its ZFB peers to
+`^8.2.0`. Its optional zdtp peer stays `^0.10.0`. history-server 16.0.0 only
+moves `engines.node` to the same floor. `create-zudo-doc` 16.0.0 emits
+`engines.node` `>=26.13.1`, writes pnpm settings in `pnpm-workspace.yaml`
+(`allowBuilds`, `trustPolicyExclude` for `undici-types@6.21.0`, no `.npmrc`),
+and pins new projects to the ZFB family 8.2.0 and, when the design token
+panel is on, zdtp 0.10.4. The published `templates/` tree is byte-identical
+to 15.0.3, so the host scaffold is not regenerated. `tsconfig.base.json` is
+byte-identical; snapshot comments move to 16.0.0.
+
+Tag IDs and display labels are separate (#4853). An ID must match
+`^[a-z0-9]+(?:-[a-z0-9]+)*$` and is the tag-page URL segment. Colon IDs such
+as `type:guide` are invalid. The `loadTagsForLocale` and `tagVocabulary`
+chrome slots are removed. This host has `docTags` and `tagVocabulary` off,
+an empty vocabulary, and no `tags` frontmatter, so the chrome bindings drop
+those slots and the package default (no entries) is the same data. The host
+replaces the package docs schema, so that schema now applies the same ID
+pattern in every governance mode. The vocabulary example uses `guide`.
+
+Provenance: tag `v16.0.0` / `zudo-doc-v16.0.0`, merge
+`8c20fc06044bdac06c0bb8e6efdbbbc351c17b43`. `create-zudo-doc@16.0.0` gitHead
+is that commit. `@takazudo/zudo-doc` publishes no gitHead.
+
 ## ZFB 8.2.0 and zdtp 0.10.4 — 2026-12-08
 
 The workspace, engine, docs, demo, external fixtures, and generated starter

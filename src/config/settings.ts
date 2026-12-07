@@ -121,7 +121,9 @@ The same library drives a multi-page demo site, so the components can be explore
   // Host-callables channel for the injected routes: a module exporting
   // `chromeBindings: ChromeHostBindings`. Binds BodyEndIslands (the preview
   // zdtp token panel + image/mermaid enlarge) and docHistoryMeta (Created /
-  // Updated / Author); every other slot keeps its package default. Lives under pages/lib/
+  // Updated / Author). Tag vocabulary is not a chrome slot in zudo-doc 16;
+  // this host leaves `tagVocabulary` off. Every other slot keeps its package
+  // default. Lives under pages/lib/
   // so it can import the host BodyEndIslands island chain without dragging
   // pages/* into the src tsc program. See pages/lib/_chrome-bindings.tsx.
   chromeBindingsModule: "./pages/lib/_chrome-bindings.tsx" as string,

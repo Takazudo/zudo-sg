@@ -1,5 +1,5 @@
 {
-  // Snapshot of @takazudo/zudo-doc@15.0.3 tsconfig.base.json compiler options
+  // Snapshot of @takazudo/zudo-doc@16.0.0 tsconfig.base.json compiler options
   // (tag v15.0.0). The published compilerOptions match this file.
   // Upstream now omits baseUrl too; compiler-option reconciliation is a no-op.
   // This workspace's include and @/* paths stay here. baseUrl is omitted.
