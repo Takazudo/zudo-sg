@@ -1,5 +1,38 @@
 # Dependency audit register
 
+## Node.js 26 and pnpm 12.26.0 — 2026-12-07
+
+The workspace, engine, docs site, demo, external fixtures, generated starter,
+and deployment tools move to Node.js 26.13.1 and pnpm 12.26.0. Engines that
+were `>=24 <25` are now `>=26.13.1 <27`. `doc/` keeps an open floor, now
+`>=26.13.1`. `tools/deploy` keeps the Wrangler minimum `>=22.12.0` and pins
+the same pnpm. CI installs Node 26.13.1 exactly.
+
+`@types/node` moves from `^24.19.4` to `^26.6.11` (26.6.11 is the newest 26
+line on npm) in the workspace packages that tracked the Node 24 types line.
+The React descriptor fixture pins that same types version exactly. The
+engine-host fixture, descriptor-host fixture, and generated starter keep
+`@types/node` `^22.0.0` on the consumer types lane. Their `packageManager`
+and, where declared, `engines.node` follow the new pins. The starter is
+regenerated from `fixtures/engine-host`.
+
+Node.js 26 does not ship Corepack. CI and the release environment install
+`corepack@0.37.0` so `packageManager` still selects pnpm. zfb 8.1.4,
+zudo-doc 15.0.3, and zdtp 0.10.3 accept Node `>=24`; this repository now
+requires the Node 26 line for development, CI, the published engine,
+`create-zudo-sg`, and generated hosts.
+
+pnpm 12.26.0 prepends a package-manager document to both lockfiles.
+Regenerating the root lockfile drops optional peers that 11.5.2 had
+materialized and that this workspace does not import directly: `graphql`,
+`jiti`, and html-validate's Vitest 4 expect peers. `@types/node` 26 brings
+`undici-types` 8.9.0. Direct dependency versions are otherwise unchanged.
+
+`trust-policy-exclude` in `.npmrc` is not a pnpm 12 setting. The same
+exclusion now lives in `pnpm-workspace.yaml` as `trustPolicyExclude`.
+`allowBuilds` was already in that file; there is no `onlyBuiltDependencies`
+shim.
+
 ## zudo-doc 15.0.3 — 2026-12-02
 
 The workspace, engine, docs, external fixtures, and generated starter move

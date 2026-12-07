@@ -136,7 +136,8 @@ pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^8.1.4 @takazudo/zfb-md-wasm@^8.
 ```
 
 The engine peers are `@takazudo/zfb ^8.1.4`, `@takazudo/zudo-doc ^15.0.3`,
-and `@takazudo/zdtp ^0.10.3`. zfb 8 and zudo-doc 15 require Node.js 24, and
+and `@takazudo/zdtp ^0.10.3`. zfb 8 and zudo-doc 15 require Node.js 24 or
+newer, and this engine and its generated hosts pin Node.js 26.13.1 (`>=26.13.1 <27`).
 zudo-doc requires KaTeX `^0.18.2 || ^0.19.0`. The former zudo-doc 6.2.0 /
 Node.js 22 option was retired with zfb 5. `@takazudo/zdtp` is required:
 the injected `/tokens` route loads its dashboard through the engine-owned
@@ -180,7 +181,7 @@ then verify TSX source tokens, editable CSS tokens, Live CSS application and
 clearing, preview isolation, and absence of plugin/browser errors.
 An ordinary or frozen install alone can preserve the split.
 
-This recovery is scoped to pnpm **11.5.2**; other package managers need their own
+This recovery is scoped to pnpm **12.26.0**; other package managers need their own
 resolution proof. It is consumer remediation, not a universal package-side fix.
 Published compatible Lezer ranges still admit older common modules; direct
 floors or a root-workspace dedupe check do not guarantee every retained consumer
