@@ -14,8 +14,8 @@
     "typecheck": "zfb check"
   },
   "dependencies": {
-    "@takazudo/zfb": "8.1.4",
-    "@takazudo/zfb-runtime": "8.1.4",
+    "@takazudo/zfb": "8.2.0",
+    "@takazudo/zfb-runtime": "8.2.0",
     "@zudo-sg/demo-ui": "workspace:*",
     "zod": "^4.6.7"
   },

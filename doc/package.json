@@ -25,9 +25,9 @@
     "setup:doc-skill:both": "bash scripts/setup-doc-skill.sh --target both"
   },
   "dependencies": {
-    "@takazudo/zfb": "8.1.4",
-    "@takazudo/zfb-runtime": "8.1.4",
-    "@takazudo/zfb-md-wasm": "8.1.4",
+    "@takazudo/zfb": "8.2.0",
+    "@takazudo/zfb-runtime": "8.2.0",
+    "@takazudo/zfb-md-wasm": "8.2.0",
     "@takazudo/zudo-doc": "15.0.3",
     "zod": "^4.6.7",
     "katex": "^0.19.1",
