@@ -1,3 +1,4 @@
+import { invalidTagIdMessage, TAG_ID_PATTERN } from "@takazudo/zudo-doc/tag-helpers";
 import { z } from "zod";
 import { settings } from "./settings";
 import { tagVocabulary } from "./tag-vocabulary";
@@ -12,10 +13,19 @@ import { tagVocabulary } from "./tag-vocabulary";
  * aliases verbatim — resolution happens at the aggregation layer, after
  * parsing).
  */
+function tagIdSchema() {
+  // zudo-doc 16 uses the ID as the tag-page URL segment in every governance
+  // mode. This host replaces the package schema, so the same pattern has to
+  // live here or a colon ID would pass content validation.
+  return z.string().regex(TAG_ID_PATTERN, {
+    error: (issue) => invalidTagIdMessage(String(issue.input)),
+  });
+}
+
 function buildTagsSchema() {
   const vocabularyActive =
     settings.tagVocabulary && settings.tagGovernance === "strict";
-  if (!vocabularyActive) return z.array(z.string()).optional();
+  if (!vocabularyActive) return z.array(tagIdSchema()).optional();
   const allowed = new Set<string>();
   for (const entry of tagVocabulary) {
     allowed.add(entry.id);
@@ -38,8 +48,8 @@ function buildTagsSchema() {
  *
  * Returns a single `z.object(...).passthrough()` that is reused for every
  * docs collection (default + per-locale + per-version + per-version-per-locale).
- * The `tags` field is governance-aware: `buildTagsSchema()` returns a plain
- * `z.array(z.string())` when governance is off, or a restricted `z.enum`
+ * The `tags` field is governance-aware: `buildTagsSchema()` requires the
+ * zudo-doc 16 tag ID grammar in every mode, and a restricted `z.enum`
  * when `tagGovernance: "strict"` + `tagVocabulary` is configured.
  *
  * `.passthrough()` keeps custom frontmatter keys (e.g. `author`, `status`)

@@ -8,13 +8,15 @@ import type { TagVocabularyEntry } from "./tag-vocabulary-types";
  * `tagVocabulary: true` in `settings.ts` to activate alias resolution,
  * deprecation filtering, and grouped tag rendering.
  *
- * Example entry:
+ * Example entry. zudo-doc 16 requires a nonblank `label` and an ID of
+ * lowercase letters, digits, and single hyphens (`guide`, not `type:guide`).
+ * The ID is the tag-page URL segment.
  *
  *     {
- *       id: "type:guide",
+ *       id: "guide",
  *       label: "Guide",
  *       group: "type",
- *       aliases: ["guide", "guides"],
+ *       aliases: ["guides"],
  *     }
  */
 export const tagVocabulary: readonly TagVocabularyEntry[] = [];

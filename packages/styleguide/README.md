@@ -132,12 +132,12 @@ output as drift and never writes it.
 ## Installation
 
 ```sh
-pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^8.2.0 @takazudo/zfb-md-wasm@^8.2.0 @takazudo/zfb-runtime@^8.2.0 @takazudo/zudo-doc@^15.0.3 @takazudo/zdtp@^0.10.4 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
+pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^8.2.0 @takazudo/zfb-md-wasm@^8.2.0 @takazudo/zfb-runtime@^8.2.0 @takazudo/zudo-doc@^16.0.0 @takazudo/zdtp@^0.10.4 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
 ```
 
-The engine peers are `@takazudo/zfb ^8.2.0`, `@takazudo/zudo-doc ^15.0.3`,
-and `@takazudo/zdtp ^0.10.4`. zfb 8 and zudo-doc 15 require Node.js 24 or
-newer, and this engine and its generated hosts pin Node.js 26.13.1 (`>=26.13.1 <27`).
+The engine peers are `@takazudo/zfb ^8.2.0`, `@takazudo/zudo-doc ^16.0.0`,
+and `@takazudo/zdtp ^0.10.4`. zudo-doc 16 requires Node.js 26.13.1 or newer,
+and this engine and its generated hosts pin Node.js 26.13.1 (`>=26.13.1 <27`).
 zudo-doc requires KaTeX `^0.18.2 || ^0.19.0`. The former zudo-doc 6.2.0 /
 Node.js 22 option was retired with zfb 5. `@takazudo/zdtp` is required:
 the injected `/tokens` route loads its dashboard through the engine-owned

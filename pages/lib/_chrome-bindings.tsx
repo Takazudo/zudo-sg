@@ -36,17 +36,7 @@
 
 import { defineChromeBindings } from "@takazudo/zudo-doc/chrome-bindings";
 import type { BodyEndIslandsSlotProps } from "@takazudo/zudo-doc/chrome-bindings";
-import type { DocsBridge } from "@takazudo/zudo-doc/route-context";
-import type { DocPageEntry } from "@takazudo/zudo-doc/doc-page-props";
-import { memoizeDerived } from "@takazudo/zudo-doc/nav-source-cache";
-import { mergeLocaleDocs } from "@takazudo/zudo-doc/locale-merge";
-import { toRouteSlug } from "@takazudo/zudo-doc/slug";
 import { settings } from "@/config/settings";
-import { defaultLocale } from "@/config/i18n";
-import { tagVocabulary } from "@/config/tag-vocabulary";
-import { collectTags } from "@/utils/tags";
-import { isDefaultLocaleOnlyPath } from "@/utils/base";
-import type { DocsEntry } from "@/types/docs-entry";
 import { BodyEndIslands } from "./_body-end-islands";
 import { docHistoryMeta } from "virtual:zudo-sg-doc-history-meta";
 
@@ -57,41 +47,11 @@ import { docHistoryMeta } from "virtual:zudo-sg-doc-history-meta";
 const BodyEndIslandsBound = (props: BodyEndIslandsSlotProps) =>
   BodyEndIslands({ ...props, basePath: settings.base ?? "/" });
 
-function loadTagsForLocale(lang: string, stableDocs: DocsBridge) {
-  if (lang === defaultLocale) {
-    const baseDocs = stableDocs("docs");
-    return memoizeDerived([baseDocs], "footerTaglist;default", () => {
-      const docs = baseDocs.filter(
-        (d) => !d.data.draft && !d.data.unlisted && !d.data.category_no_page,
-      );
-      const tagMap = collectTags(
-        docs as unknown as DocsEntry[],
-        (entryId, data) => data.slug ?? toRouteSlug(entryId),
-      );
-      return [...tagMap.values()].sort((a, b) => a.tag.localeCompare(b.tag, lang));
-    });
-  }
-  const baseDocs = stableDocs("docs");
-  const localeDocs = stableDocs(`docs-${lang}`);
-  return memoizeDerived([baseDocs, localeDocs], `footerTaglist;${lang}`, () => {
-    const result = mergeLocaleDocs<DocPageEntry>({
-      baseDocs: baseDocs.filter((d) => !d.data.draft),
-      localeDocs: localeDocs.filter((d) => !d.data.draft),
-      applyDefaultLocaleOnlyFilter: true,
-      isDefaultLocaleOnlyPath,
-    });
-    const docs = result.docs.filter((d) => !d.data.category_no_page);
-    const tagMap = collectTags(
-      docs as unknown as DocsEntry[],
-      (entryId, data) => data.slug ?? toRouteSlug(entryId),
-    );
-    return [...tagMap.values()].sort((a, b) => a.tag.localeCompare(b.tag, lang));
-  });
-}
-
+// zudo-doc 16 removed the `tagVocabulary` and `loadTagsForLocale` chrome
+// slots. Tag IDs and labels now travel with the preset: this host keeps
+// `settings.tagVocabulary` off and an empty vocabulary, so the package
+// default (no entries) is the same data those slots used to pass.
 export const chromeBindings = defineChromeBindings({
   BodyEndIslands: BodyEndIslandsBound,
   docHistoryMeta,
-  tagVocabulary,
-  loadTagsForLocale,
 });
