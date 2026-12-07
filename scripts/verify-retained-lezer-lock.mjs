@@ -19,10 +19,23 @@ const oldCommon = "1.5.2";
 // shared version from its lock instead of pinning a release that goes stale.
 let sharedCommon;
 
+const snapshotsMarker = "\nsnapshots:\n";
+
+// pnpm 12 writes a leading package-manager document that has its own
+// snapshots section, then the project lockfile. The diagnostic only edits
+// the project document and keeps the package-manager document intact.
+function splitProjectLock(source) {
+  const parts = source.split("\n---\n");
+  const projectIndex = parts.findIndex((part) => part.includes("\nsettings:\n") && part.includes(snapshotsMarker));
+  assert(projectIndex !== -1, "expected a pnpm project lockfile document");
+  const project = parts[projectIndex];
+  assert(project.split(snapshotsMarker).length === 2, "expected one pnpm snapshots section");
+  return { parts, projectIndex, project };
+}
+
 export function sharedCommonFromLock(source) {
-  const marker = "\nsnapshots:\n";
-  assert(source.split(marker).length === 2, "expected one pnpm snapshots section");
-  const highlightBlocks = [...source.split(marker)[1].matchAll(/^  '@lezer\/highlight@[^'\n]+':\n(?: {4}[^\n]*\n|\n)*/gmu)];
+  const { project } = splitProjectLock(source);
+  const highlightBlocks = [...project.split(snapshotsMarker)[1].matchAll(/^  '@lezer\/highlight@[^'\n]+':\n(?: {4}[^\n]*\n|\n)*/gmu)];
   assert(highlightBlocks.length === 1, `expected one highlight snapshot, found ${highlightBlocks.length}`);
   const edge = /^ {6}'@lezer\/common': (\d+\.\d+\.\d+)$/mu.exec(highlightBlocks[0][0]);
   assert(edge, "highlight snapshot has no @lezer/common edge");
@@ -45,9 +58,8 @@ export function isExpectedHighlightFailure(error) {
 export function seedRetainedLock(source, integrity) {
   assert(/^sha512-[A-Za-z0-9+/=]+$/u.test(integrity), "invalid published common integrity");
   assert(!source.includes(`'@lezer/common@${oldCommon}':`), "clean control already contains old common");
-  const marker = "\nsnapshots:\n";
-  assert(source.split(marker).length === 2, "expected one pnpm snapshots section");
-  const [packages, snapshots] = source.split(marker);
+  const { parts, projectIndex, project } = splitProjectLock(source);
+  const [packages, snapshots] = project.split(snapshotsMarker);
   const commonKey = `  '@lezer/common@${sharedCommon}':`;
   assert(packages.split(commonKey).length === 2, "expected one shared common package record");
   assert(snapshots.split(commonKey).length === 2, "expected one shared common snapshot");
@@ -59,7 +71,8 @@ export function seedRetainedLock(source, integrity) {
   const seededPackages = packages.replace(commonKey, `  '@lezer/common@${oldCommon}':\n    resolution: {integrity: ${integrity}}\n\n${commonKey}`);
   const seededSnapshots = snapshots.replace(block, block.replace(edge, `      '@lezer/common': ${oldCommon}`))
     .replace(commonKey, `  '@lezer/common@${oldCommon}': {}\n\n${commonKey}`);
-  return `${seededPackages}${marker}${seededSnapshots}`;
+  parts[projectIndex] = `${seededPackages}${snapshotsMarker}${seededSnapshots}`;
+  return parts.join("\n---\n");
 }
 
 async function resolutionGraphInProcess(host) {
