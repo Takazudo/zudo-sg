@@ -125,14 +125,14 @@ const ID_REF_ATTRS = [
 
 const SCRIPT_RE = /<script\b[^>]*>[\s\S]*?<\/script>/gi;
 const STYLE_RE = /<style\b[^>]*>[\s\S]*?<\/style>/gi;
-const ID_ATTR_RE = /\s(id)=(?:"([^"]*)"|'([^']*)')/gi;
+const ID_ATTR_RE = /\s(id)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 const ID_REF_ATTR_RE = new RegExp(
-  `\\s(${ID_REF_ATTRS.join("|")})=(?:"([^"]*)"|'([^']*)')`,
-  "g",
+  `\\s(${ID_REF_ATTRS.join("|")})\\s*=\\s*(?:"([^"]*)"|'([^']*)')`,
+  "gi",
 );
-const FRAGMENT_HREF_RE = /\shref=(?:"#([^"\s]+)"|'#([^'\s]+)')/g;
-const XLINK_HREF_RE = /\s(xlink:href)=(?:"#([^"\s]+)"|'#([^'\s]+)')/gi;
-const FRAGMENT_URL_RE = /url\(\s*(["']?)#([^)"'\s]+)\1\s*\)/g;
+const FRAGMENT_HREF_RE = /\shref\s*=\s*(?:"#([^"\s]+)"|'#([^'\s]+)')/gi;
+const XLINK_HREF_RE = /\s(xlink:href)\s*=\s*(?:"#([^"\s]+)"|'#([^'\s]+)')/gi;
+const FRAGMENT_URL_RE = /url\(\s*(["']?)#([^)"'\s]+)\1\s*\)/gi;
 
 interface SymbolBlock {
   start: number;
@@ -295,8 +295,9 @@ function collectIdRefs(fragment: string): string[] {
 /**
  * Remove `<symbol>` elements whose ids — and any id defined inside them —
  * nothing else in the snapshot can reach. A kept symbol's own references
- * count, so a sprite icon used only through another kept symbol stays.
- * Ambiguous markup is returned unchanged.
+ * count, including ones on its start tag (`fill="url(#shade)"`), so a sprite
+ * icon used only through another kept symbol stays. Ambiguous markup is
+ * returned unchanged.
  */
 function pruneUnreferencedSymbols(html: string): string {
   if (!html.toLowerCase().includes("<symbol")) return html;
@@ -338,6 +339,11 @@ function pruneUnreferencedSymbols(html: string): string {
     for (const owner of hits) {
       if (keep.has(owner.block)) continue;
       keep.add(owner.block);
+      // The start tag is outside the inner HTML, but a kept symbol's
+      // `fill`/`filter`/`mask` still has to keep the symbol it names.
+      for (const ref of collectIdRefs(html.slice(owner.block.start, owner.block.innerStart))) {
+        stack.push(ref);
+      }
       for (const ref of collectIdRefs(html.slice(owner.block.innerStart, owner.block.innerEnd))) {
         stack.push(ref);
       }

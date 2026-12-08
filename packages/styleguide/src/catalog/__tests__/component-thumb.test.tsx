@@ -360,6 +360,44 @@ describe("unreferenced svg symbols", () => {
     expect(out).not.toContain("sprite");
   });
 
+  it("keeps symbols named from a kept symbol's start tag", () => {
+    const out = scopeThumbHtml(
+      "<svg>" +
+        '<symbol id="icon" fill="url(#shade)" filter="url(#soft)"><path d="M1"/></symbol>' +
+        '<symbol id="shade"><path d="S"/></symbol>' +
+        '<symbol id="soft"><path d="F"/></symbol>' +
+        '<symbol id="spare"><path d="DROPME"/></symbol>' +
+        "</svg>" +
+        '<use href="#icon"/>',
+      "p-",
+    );
+    expect(out).toContain('id="p-icon"');
+    expect(out).toContain('fill="url(#p-shade)"');
+    expect(out).toContain('filter="url(#p-soft)"');
+    expect(out).toContain('id="p-shade"');
+    expect(out).toContain('id="p-soft"');
+    expect(out).toContain('d="S"');
+    expect(out).toContain('d="F"');
+    expect(out).not.toContain("DROPME");
+    expect(localFragmentRefs(out).every((id) => idsIn(out).has(id))).toBe(true);
+  });
+
+  it("keeps a symbol referenced with capitalized names or spaces around equals", () => {
+    const out = scopeThumbHtml(
+      '<svg><symbol id="logo"><path d="M1"/></symbol>' +
+        '<linearGradient id="shade"><stop/></linearGradient></svg>' +
+        '<use HREF = "#logo"/>' +
+        '<rect fill="URL(#shade)"/>',
+      "p-",
+    );
+    expect(out).toContain('id="p-logo"');
+    expect(out).toContain('href="#p-logo"');
+    expect(out).toContain("url(#p-shade)");
+    expect(out).toContain('id="p-shade"');
+    expect(out).toContain('d="M1"');
+    expect(localFragmentRefs(out).every((id) => idsIn(out).has(id))).toBe(true);
+  });
+
   it("keeps a symbol that paints with a gradient defined on another symbol", () => {
     const out = scopeThumbHtml(
       "<svg>" +
