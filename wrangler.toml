@@ -32,3 +32,8 @@ not_found_handling = "404-page"
 [[routes]]
 pattern = "zudo-sg.takazudomodular.com"
 custom_domain = true
+
+# Canonical origin. Keep the legacy custom domain serving existing links.
+[[routes]]
+pattern = "zudo-sg.zudolab.dev"
+custom_domain = true

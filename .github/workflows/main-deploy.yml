@@ -3,7 +3,7 @@
 #
 # Triggered on every push to `main`. The pipeline:
 #   1. Builds all static sites in parallel (root + apps/demo + doc)
-#   2. Deploys root site to Worker `zudo-sg` (zudo-sg.takazudomodular.com)
+#   2. Deploys root site to Worker `zudo-sg` (zudo-sg.zudolab.dev)
 #   3. Deploys demo site to Worker `zudo-sg-demo-site` (zudo-sg-demo-site.takazudomodular.com)
 #   4. Deploys doc site to Worker `zudo-sg-doc` (zudo-sg-doc.takazudomodular.com)
 #   5. Per-subdomain smoke gates for each deployed site
@@ -157,10 +157,10 @@ jobs:
       # scripts/smoke-url.sh) — the custom domain is auto-provisioned by the
       # `wrangler deploy` above, but propagation isn't instant on first creation.
       - name: Smoke gate — styleguide homepage
-        run: bash scripts/smoke-url.sh "https://zudo-sg.takazudomodular.com/" 200
+        run: bash scripts/smoke-url.sh "https://zudo-sg.zudolab.dev/" 200
 
       - name: Smoke gate — styleguide 404 page
-        run: bash scripts/smoke-url.sh "https://zudo-sg.takazudomodular.com/this-page-does-not-exist" 404
+        run: bash scripts/smoke-url.sh "https://zudo-sg.zudolab.dev/this-page-does-not-exist" 404
 
   # ---------------------------------------------------------------------------
   # Job: Deploy demo site to Cloudflare Workers (zudo-sg-demo-site)

@@ -6,7 +6,7 @@ One-time setup required before the CI workflows can deploy to Cloudflare Workers
 
 | Worker name | Custom domain | Config |
 |---|---|---|
-| `zudo-sg` | `zudo-sg.takazudomodular.com` | `wrangler.toml` |
+| `zudo-sg` | `zudo-sg.zudolab.dev` | `wrangler.toml` |
 | `zudo-sg-demo-site` | `zudo-sg-demo-site.takazudomodular.com` | `apps/demo/wrangler.toml` |
 | `zudo-sg-doc` | `zudo-sg-doc.takazudomodular.com` | `doc/wrangler.toml` |
 
@@ -53,14 +53,13 @@ Add it as a GitHub Actions secret named `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Deploy identity — keeping these files in sync
 
-Each site's Worker name + custom domain (`zudo-sg` / `zudo-sg-demo-site` / `zudo-sg-doc`,
-all under `takazudomodular.com`) is declared once per `wrangler.toml` but repeated in prose
+Each site's Worker name + custom domain (`zudo-sg` / `zudo-sg-demo-site` / `zudo-sg-doc`) is declared once per `wrangler.toml` but repeated in prose
 and CI in several other places. There's no build-time derivation (e.g. generating the smoke
 URLs or the doc table below from `wrangler.toml`) — that's a longer-term option, not something
 this checklist implements. If a Worker name or domain ever changes, update every file below by hand:
 
 - `wrangler.toml`, `apps/demo/wrangler.toml`, `doc/wrangler.toml` — source of truth: `name =`
-  and `[[routes]] pattern = "<name>.takazudomodular.com"`
+  and `[[routes]]` patterns for the canonical hostnames and any retained aliases
 - `DEPLOY.md` (this file) — the Sites table (§Sites) and the DNS records table (§3)
 - `.github/workflows/main-deploy.yml` — the header comment (lines 6–8) and every
   `scripts/smoke-url.sh` URL argument
@@ -99,15 +98,15 @@ Add it as a GitHub Actions secret named `CLOUDFLARE_API_TOKEN`.
 
 ## 3. DNS records — no manual step
 
-**There is no manual DNS step.** Because the `takazudomodular.com` zone is managed by Cloudflare and each `wrangler.toml` declares its custom domain with `custom_domain = true`, `wrangler deploy` (run by CI) creates the DNS record **and** provisions the TLS cert for that hostname automatically on the first deploy — there is nothing to add in the dashboard.
+**There is no manual DNS step.** Because the `zudolab.dev` and `takazudomodular.com` zones are managed by Cloudflare and each `wrangler.toml` declares its custom domain with `custom_domain = true`, `wrangler deploy` (run by CI) creates the DNS record **and** provisions the TLS cert for that hostname automatically on the first deploy — there is nothing to add in the dashboard.
 
 | Worker | Custom domain | Created by |
 |---|---|---|
-| `zudo-sg` | `zudo-sg.takazudomodular.com` | `wrangler deploy` (auto) |
+| `zudo-sg` | `zudo-sg.zudolab.dev` | `wrangler deploy` (auto) |
 | `zudo-sg-demo-site` | `zudo-sg-demo-site.takazudomodular.com` | `wrangler deploy` (auto) |
 | `zudo-sg-doc` | `zudo-sg-doc.takazudomodular.com` | `wrangler deploy` (auto) |
 
-The `CLOUDFLARE_API_TOKEN` (§2) must be able to manage the zone's DNS for this auto-provisioning to succeed — the **Edit Cloudflare Workers** template scoped to the account + the `takazudomodular.com` zone covers it (this is what the configured token already has for the existing deployments; the doc Worker uses the same permission shape).
+The `CLOUDFLARE_API_TOKEN` (§2) must be able to manage DNS for the applicable zone for auto-provisioning to succeed. For the root site, keep both custom domains attached to the same Worker: `zudo-sg.zudolab.dev` is canonical and `zudo-sg.takazudomodular.com` serves existing links. The demo and contributor docs hostnames are unchanged.
 
 ---
 
