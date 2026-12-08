@@ -16,7 +16,8 @@
 // which is how the before/after measurement compares two revisions.
 
 import { spawn } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -231,25 +232,15 @@ export async function buildSpriteCatalog(dest) {
 }
 
 /**
- * Prove the packed engine currently installed in `installedHostDir`.
- * The generated stories and the build live in a temp directory.
+ * Prove the packed engine already installed for `installedHostDir`.
+ * A fresh install of that host's tarball is required: symlinking its
+ * `node_modules` into another directory makes Rolldown resolve `entities`
+ * from the wrong tree and the catalog build fails.
  */
 export async function proveSpriteCatalog(installedHostDir) {
-  const dest = await mkdtemp(path.join(os.tmpdir(), "zudo-sg-sprite-catalog-"));
-  try {
-    await copyFixture(dest);
-    await symlink(path.join(installedHostDir, "node_modules"), path.join(dest, "node_modules"));
-    const built = await buildSpriteCatalog(dest);
-    const measured = assertPrunedSpriteCatalog(built.html);
-    await assertIconsDraw(dest);
-    return measured;
-  } finally {
-    if (!process.argv.includes("--keep") && !process.env.ZUDO_SG_VERIFY_KEEP) {
-      await rm(dest, { recursive: true, force: true });
-    } else {
-      console.log(`--keep: left sprite catalog at ${dest}`);
-    }
-  }
+  const tarball = path.join(installedHostDir, ".tarball", "zudo-sg-engine.tgz");
+  assert(existsSync(tarball), `packed engine tarball missing at ${tarball}`);
+  return proveFromTarball(tarball, { expectPruned: true });
 }
 
 async function proveFromTarball(tarballPath, { expectPruned }) {
