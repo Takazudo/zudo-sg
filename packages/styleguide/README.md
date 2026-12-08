@@ -32,6 +32,43 @@ dogfoods the engine as its own styleguide host — see
 - Token dashboards and a preview design-token panel, driven by a
   `gen-token-manifest`-produced manifest.
 
+## Catalog thumbnails and shared SVG sprites
+
+A module-mode catalog tile is a server-rendered snapshot of the first story
+variant, inlined into `/components` with no client JavaScript. The snapshot
+shares one document with every other tile, so the engine prefixes every `id`
+and every local reference to one (`href="#…"`, `xlink:href="#…"`, `url(#…)`,
+and the usual id-reference attributes). That resolution is **local to the
+tile**. A `<use href="#logo">` paints only when the matching `<symbol>` is
+inside the same snapshot. An external sprite URL (`sprites.svg#logo`,
+`/img/sprite.svg#logo`, `https://cdn.example/s.svg#logo`, `url(sprites.svg#id)`)
+is not a local id: it is left exactly as authored and does not keep or
+rewrite a same-named symbol in the tile.
+
+Hosts that share one SVG sprite often inline the whole sprite into every
+story render, because that is what makes `<use>` resolve inside a tile. The
+engine then **drops `<symbol>` definitions nothing in that snapshot can
+reach**, before prefixing the ids that remain. Retention is conservative:
+
+- a symbol stays when its own id is referenced, or when any id defined inside
+  it is referenced (a gradient or a `<g>` nested in the sprite);
+- a reference inside a kept symbol counts, so an icon used only through
+  another symbol, or a paint server that lives in a second symbol, stays;
+- every copy of a duplicated id stays when that id is referenced;
+- unclosed tags, nested `<symbol>` elements, and unclosed comments or CDATA
+  are left unchanged rather than deleting an ambiguous range.
+
+References that survive still have to resolve inside the same tile. The
+prefix is per story slug, so two tiles that both use `id="logo"` do not
+point at each other.
+
+Pruning removes copies no tile uses. It does not hoist one shared `<symbol>`
+for the whole page. **Each tile that actually references a large symbol still
+embeds its own copy**, because the prefixed id would not match a single
+page-level definition. Six tiles that all draw a 170 KiB mark still pay for
+six copies. The saving is the tiles that only carried the sprite so the
+document would contain it.
+
 ## Host-owned token vocabulary
 
 `tokens.spec` is optional. Without it, `gen-token-manifest` keeps the historical

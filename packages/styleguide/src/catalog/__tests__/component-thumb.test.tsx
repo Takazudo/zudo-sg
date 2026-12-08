@@ -46,6 +46,27 @@ import {
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../");
 const galleryCss = readFileSync(resolve(PKG_ROOT, "styles.css"), "utf8");
 
+/** Fragment-only id references. External sprite URLs are not in this set. */
+function localFragmentRefs(html: string): string[] {
+  const refs: string[] = [];
+  for (const match of html.matchAll(/(?:\shref|\sxlink:href)=(["'])#([^"']+)\1/gi)) {
+    refs.push(match[2] ?? "");
+  }
+  for (const match of html.matchAll(/url\(\s*(["']?)#([^)"']+)\1\s*\)/g)) {
+    refs.push(match[2] ?? "");
+  }
+  for (const match of html.matchAll(
+    /\s(?:for|form|list|headers|aria-controls|aria-labelledby|aria-describedby|aria-details|aria-owns|aria-activedescendant)=(["'])([^"']+)\1/g,
+  )) {
+    for (const part of (match[2] ?? "").split(/\s+/)) if (part) refs.push(part);
+  }
+  return refs.filter(Boolean);
+}
+
+function idsIn(html: string): Set<string> {
+  return new Set([...html.matchAll(/\sid=(["'])([^"']+)\1/gi)].map((match) => match[2] ?? ""));
+}
+
 /** Build a minimal one-variant story fixture. */
 function story(name: string, render_: Story["render"] = () => <button>x</button>): Story {
   return { name, render: render_ };
@@ -338,6 +359,92 @@ describe("unreferenced svg symbols", () => {
     expect(out).toContain('href="#p-kept"');
     expect(out).not.toContain("sprite");
   });
+
+  it("keeps a symbol that paints with a gradient defined on another symbol", () => {
+    const out = scopeThumbHtml(
+      "<svg>" +
+        '<symbol id="icon"><path fill="url(#shade)" d="M1"/></symbol>' +
+        '<symbol id="paint"><linearGradient id="shade"><stop/></linearGradient></symbol>' +
+        '<symbol id="spare"><path d="DROPME"/></symbol>' +
+        "</svg>" +
+        '<use href="#icon"/>',
+      "p-",
+    );
+    expect(out).toContain('id="p-icon"');
+    expect(out).toContain('id="p-paint"');
+    expect(out).toContain('id="p-shade"');
+    expect(out).toContain("url(#p-shade)");
+    expect(out).toContain('href="#p-icon"');
+    expect(out).not.toContain("DROPME");
+    expect(localFragmentRefs(out).every((id) => idsIn(out).has(id))).toBe(true);
+  });
+
+  it("keeps a symbol when only a descendant id is referenced", () => {
+    const out = scopeThumbHtml(
+      '<svg><symbol id="sprite"><g id="mark"><path d="M9"/></g></symbol></svg><use href="#mark"/>',
+      "p-",
+    );
+    expect(out).toContain('id="p-sprite"');
+    expect(out).toContain('id="p-mark"');
+    expect(out).toContain('href="#p-mark"');
+    expect(out).toContain('d="M9"');
+  });
+
+  it("drops every symbol from a tile that never references one", () => {
+    const out = scopeThumbHtml(
+      '<svg><symbol id="logo"><path d="NO"/></symbol></svg><p id="caption">caption</p>',
+      "p-",
+    );
+    expect(out).toBe('<svg></svg><p id="p-caption">caption</p>');
+    expect(out).not.toContain("<use");
+    expect(out).not.toContain("<symbol");
+  });
+
+  it("keeps a visible svg beside an unused sprite", () => {
+    const out = scopeThumbHtml(
+      '<svg><symbol id="logo"><path d="NO"/></symbol></svg>' +
+        '<svg><rect id="swatch" width="4" height="4"/></svg>',
+      "p-",
+    );
+    expect(out).not.toContain("NO");
+    expect(out).not.toContain("<symbol");
+    expect(out).toContain('<rect id="p-swatch" width="4" height="4"/>');
+  });
+
+  it("leaves external sprite urls on their original targets", () => {
+    const out = scopeThumbHtml(
+      '<use href="sprites.svg#logo"/>' +
+        '<use href="/img/sprite.svg#logo"/>' +
+        '<use xlink:href="https://cdn.example/s.svg#logo"/>' +
+        '<rect fill="url(sprites.svg#shade)"/>' +
+        '<use href="#logo"/>' +
+        '<svg><symbol id="logo"><path fill="url(#shade)" d="M1"/></symbol>' +
+        '<linearGradient id="shade"><stop/></linearGradient></svg>',
+      "p-",
+    );
+    expect(out).toContain('href="sprites.svg#logo"');
+    expect(out).toContain('href="/img/sprite.svg#logo"');
+    expect(out).toContain('xlink:href="https://cdn.example/s.svg#logo"');
+    expect(out).toContain("url(sprites.svg#shade)");
+    expect(out).toContain('href="#p-logo"');
+    expect(out).toContain("url(#p-shade)");
+    expect(out).toContain('id="p-logo"');
+    expect(out).toContain('id="p-shade"');
+    expect(localFragmentRefs(out).every((id) => idsIn(out).has(id))).toBe(true);
+  });
+
+  it("does not keep a local symbol just because an external sprite url names it", () => {
+    const out = scopeThumbHtml(
+      '<use href="sprites.svg#logo"/>' +
+        '<svg><symbol id="logo"><path d="NO"/></symbol></svg>' +
+        '<rect id="box" width="1" height="1"/>',
+      "p-",
+    );
+    expect(out).toContain('href="sprites.svg#logo"');
+    expect(out).not.toContain("NO");
+    expect(out).not.toContain("<symbol");
+    expect(out).toContain('id="p-box"');
+  });
 });
 
 describe("ComponentThumb rendering", () => {
@@ -384,6 +491,47 @@ describe("ComponentThumb rendering", () => {
       const html = render(<ComponentThumb entry={entry} />);
       const isAtom = ATOM_SCALE_CATEGORIES.includes(entry.meta.category);
       expect(html.includes(`--sg-thumb-vw-n: ${THUMB_VIEWPORT_W_ATOM}`)).toBe(isAtom);
+    }
+  });
+
+  it("gives two tiles that share a source id different targets, and drops a third with no use", () => {
+    const sprite = (useLogo: boolean) =>
+      story("Primary", () => (
+        <div
+          rawHtml={
+            '<svg><symbol id="logo"><path d="M0 0h1v1z"/></symbol></svg>' +
+            (useLogo
+              ? '<svg><use href="#logo"/></svg>'
+              : '<svg><rect data-sprite-swatch="" width="8" height="8"/></svg>')
+          }
+        />
+      ));
+    const entries = fixtureRegistry({
+      "./sprite-a.stories.tsx": storyModule("Sprite A", "Layout", { Primary: sprite(true) }),
+      "./sprite-b.stories.tsx": storyModule("Sprite B", "Layout", { Primary: sprite(true) }),
+      "./sprite-c.stories.tsx": storyModule("Sprite C", "Layout", { Primary: sprite(false) }),
+    }).storyEntries;
+    const rendered = entries.map((entry) => ({
+      entry,
+      html: render(<ComponentThumb entry={entry} />),
+    }));
+    const [first, second, unused] = rendered;
+    expect(first && second && unused).toBeTruthy();
+    const prefixA = thumbIdPrefix(first!.entry.slug);
+    const prefixB = thumbIdPrefix(second!.entry.slug);
+    expect(prefixA).not.toBe(prefixB);
+    expect(first!.html).toContain(`id="${prefixA}logo"`);
+    expect(first!.html).toContain(`href="#${prefixA}logo"`);
+    expect(first!.html).not.toContain(prefixB);
+    expect(second!.html).toContain(`id="${prefixB}logo"`);
+    expect(second!.html).toContain(`href="#${prefixB}logo"`);
+    expect(second!.html).not.toContain(prefixA);
+    expect(unused!.html).not.toContain("<symbol");
+    expect(unused!.html).not.toContain("M0 0h1v1z");
+    expect(unused!.html).toContain("data-sprite-swatch");
+    for (const { html } of rendered) {
+      const ids = idsIn(html);
+      for (const ref of localFragmentRefs(html)) expect(ids.has(ref)).toBe(true);
     }
   });
 

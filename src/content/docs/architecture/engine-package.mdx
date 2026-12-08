@@ -39,6 +39,8 @@ The catalog is entirely data-driven from `*.stories.tsx` files. Each file defaul
 
 Categories are plain strings, not a fixed enum: a host lists the categories it wants to appear first, in order, via `categoryOrder` in `zudo-sg.config.mjs`, and any category a story uses that isn't in that list is still rendered, appended alphabetically after the named ones. Nothing needs to be registered up front for a new category to show up.
 
+The catalog index does not boot a preview iframe per tile. It server-renders the first variant of each story into the page, and that snapshot has to stand on its own: every `id` is prefixed per tile, so a `<use href="#id">` resolves only to a `<symbol>` inside the same tile. An external sprite URL is left untouched. Symbols nothing in the tile can reach are dropped, and a symbol stays when the tile reaches its id or any id nested inside it, including through another kept symbol. Ambiguous markup is kept. The drop does not remove the cost for a symbol the tile actually draws — each such tile still embeds its own copy, because a single page-level definition would not match the prefixed id. The package README's "Catalog thumbnails and shared SVG sprites" section is the host-facing contract.
+
 This is the concept-level shape only. The full authoring contract — control types, source-display rules, the live preview-props channel, and the scaffolding CLI — is the package's own documentation, not this site (see [Relationship to zudo-doc](./relationship-to-zudo-doc) for why the root site and the package docs stay two separate places).
 
 ## A second story source for hosts outside zudo-react module mode

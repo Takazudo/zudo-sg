@@ -43,6 +43,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PACKED_HOST_SCENARIOS } from "./verify-styleguide-install-browser.mjs";
+import { proveSpriteCatalog } from "./sprite-catalog-proof.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const fixtureRoot = path.join(root, "fixtures/engine-host");
@@ -1045,6 +1046,12 @@ async function main() {
       dom.window.close();
       console.log("OK — packed foreign host typechecks and serializes every category behind truthful /tokens loading shells.");
     }
+
+    console.log("sprite catalog: 162 tiles, six logo references, packed engine");
+    const spriteCatalog = await proveSpriteCatalog(hostDir);
+    console.log(
+      `sprite catalog dist/components/index.html is ${spriteCatalog.bytes} bytes with ${spriteCatalog.logoSymbols} logo symbols`,
+    );
 
     console.log("OK — packed @takazudo/zudo-sg installs and builds outside the workspace, under base \"/styleguide/\".");
   } finally {

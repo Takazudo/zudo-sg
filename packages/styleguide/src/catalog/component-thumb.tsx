@@ -19,11 +19,15 @@
 //      search index for its own enhancer), so no story can ever ship bytes
 //      that execute on the catalogue;
 //   3. drop `<symbol>` definitions nothing in that snapshot references. Id
-//      scoping means a `<use href="#id">` only resolves when the `<symbol>`
-//      lives inside the same tile, so hosts inline a shared sprite into every
-//      story render. Tiles that never point at those symbols were copying the
-//      whole sprite into the catalog page (enough, on a large host, to blow
-//      past a 25 MiB per-asset deploy limit).
+//      scoping is local: a `<use href="#id">` only resolves when the
+//      `<symbol>` lives inside the same tile, so hosts inline a shared sprite
+//      into every story render. Retention is conservative — a symbol stays
+//      when its own id or any id inside it is reachable, including through
+//      another kept symbol, and ambiguous markup is left intact. Tiles that
+//      never point at those symbols were copying the whole sprite into the
+//      catalog page (enough, on a large host, to blow past a 25 MiB per-asset
+//      deploy limit). A tile that really uses a large symbol still carries
+//      its own copy.
 // The scoping happens lazily, per slug, memoized in `thumbCache` below — a
 // component thumbnail is computed once no matter how many times its tile
 // re-renders (a static build renders the catalogue page once, so in practice
