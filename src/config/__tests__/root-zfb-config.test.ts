@@ -95,7 +95,7 @@ describe("root zfb integration contract", () => {
         png16: "/favicon-16x16.png",
         ico: "/favicon.ico",
       },
-      siteUrl: "https://zudo-sg.takazudomodular.com",
+      siteUrl: "https://zudo-sg.zudolab.dev",
       metaTags: {
         ogImage: "/img/ogp.png",
         twitterCard: "summary_large_image",

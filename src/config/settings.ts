@@ -60,7 +60,7 @@ export const settings = {
   headerBrand: { icon: "/img/brand/zudo-sg-symbol-small.svg" },
   // Absolute origin so og:image / twitter:image are emitted. A falsy value
   // drops those tags — see the module-load warning below.
-  siteUrl: "https://zudo-sg.takazudomodular.com",
+  siteUrl: "https://zudo-sg.zudolab.dev",
   // -------------------------------------------------------------------------
   siteDescription:
     "A zudo-doc-based styleguide host and provider of the @zudo-sg/demo-ui component library.",
@@ -171,7 +171,7 @@ The same library drives a multi-page demo site, so the components can be explore
     links: [],
     // Branding identity field (#194) — kept here because FooterConfig is
     // externally typed by @takazudo/zudo-doc; see the Branding block above.
-    copyright: `Copyright © ${new Date().getFullYear()} <a href="https://x.com/Takazudo">Takazudo</a>. Built with <a href="https://zudo-doc.takazudomodular.com/">zudo-doc</a>. Enjoy synth on <a href="https://takazudomodular.com/">Takazudo Modular</a>.`,
+    copyright: `Copyright © ${new Date().getFullYear()} <a href="https://x.com/Takazudo">Takazudo</a>. Built with <a href="https://zudo-doc.zudolab.dev/">zudo-doc</a>. Enjoy synth on <a href="https://takazudomodular.com/">Takazudo Modular</a>.`,
   } satisfies FooterConfig as FooterConfig | false,
   headerNav: [
     { label: "Overview", path: "/docs/overview", categoryMatch: "overview" },

@@ -27,7 +27,7 @@ describe("siteUrl configuration", () => {
   it("uses the showcase origin and does not warn (root settings.ts)", async () => {
     const { settings } = await import("../settings");
 
-    expect(settings.siteUrl).toBe("https://zudo-sg.takazudomodular.com");
+    expect(settings.siteUrl).toBe("https://zudo-sg.zudolab.dev");
     expect(warnSpy).not.toHaveBeenCalled();
   });
 });

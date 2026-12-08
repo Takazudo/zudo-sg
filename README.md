@@ -6,7 +6,7 @@ A style-guide framework built on [zudo-doc](https://github.com/Takazudo/zudo-doc
 
 A pnpm-workspace monorepo producing four artifacts from one shared component library:
 
-- **Root** — the styleguide host and component catalog → `https://zudo-sg.takazudomodular.com/`
+- **Root** — the styleguide host and component catalog → `https://zudo-sg.zudolab.dev/`
 - **`doc/`** — the full documentation workspace → `https://zudo-sg-doc.takazudomodular.com/`
 - **`packages/demo-ui`** — shared zudo-react component library (single source of truth)
 - **`apps/demo`** — demo marketing site → `https://zudo-sg-demo-site.takazudomodular.com/`
