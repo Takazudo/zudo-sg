@@ -17,7 +17,13 @@
 //      redirect `<label for>` (or similar) across tiles;
 //   2. drop `<script>` blocks (a story may embed a `type="application/json"`
 //      search index for its own enhancer), so no story can ever ship bytes
-//      that execute on the catalogue.
+//      that execute on the catalogue;
+//   3. drop `<symbol>` definitions nothing in that snapshot references. Id
+//      scoping means a `<use href="#id">` only resolves when the `<symbol>`
+//      lives inside the same tile, so hosts inline a shared sprite into every
+//      story render. Tiles that never point at those symbols were copying the
+//      whole sprite into the catalog page (enough, on a large host, to blow
+//      past a 25 MiB per-asset deploy limit).
 // The scoping happens lazily, per slug, memoized in `thumbCache` below — a
 // component thumbnail is computed once no matter how many times its tile
 // re-renders (a static build renders the catalogue page once, so in practice
@@ -115,17 +121,245 @@ const ID_REF_ATTRS = [
 
 const SCRIPT_RE = /<script\b[^>]*>[\s\S]*?<\/script>/gi;
 const STYLE_RE = /<style\b[^>]*>[\s\S]*?<\/style>/gi;
-const ID_ATTR_RE = /\sid="([^"]*)"/g;
-const ID_REF_ATTR_RE = new RegExp(`\\s(${ID_REF_ATTRS.join("|")})="([^"]*)"`, "g");
-const FRAGMENT_HREF_RE = /\shref="#([^"\s]+)"/g;
-const FRAGMENT_URL_RE = /url\(#([^)"\s]+)\)/g;
+const ID_ATTR_RE = /\s(id)=(?:"([^"]*)"|'([^']*)')/gi;
+const ID_REF_ATTR_RE = new RegExp(
+  `\\s(${ID_REF_ATTRS.join("|")})=(?:"([^"]*)"|'([^']*)')`,
+  "g",
+);
+const FRAGMENT_HREF_RE = /\shref=(?:"#([^"\s]+)"|'#([^'\s]+)')/g;
+const XLINK_HREF_RE = /\s(xlink:href)=(?:"#([^"\s]+)"|'#([^'\s]+)')/gi;
+const FRAGMENT_URL_RE = /url\(\s*(["']?)#([^)"'\s]+)\1\s*\)/g;
+
+interface SymbolBlock {
+  start: number;
+  end: number;
+  id: string | null;
+  innerStart: number;
+  innerEnd: number;
+}
+
+function tagNameBoundary(html: string, index: number): boolean {
+  const ch = html[index];
+  return ch === undefined || ch === ">" || ch === "/" || /\s/.test(ch);
+}
+
+function regionEquals(html: string, index: number, literal: string): boolean {
+  return html.slice(index, index + literal.length).toLowerCase() === literal;
+}
+
+/** Index of the `>` that closes the tag starting at `start`, or -1. */
+function findTagEnd(html: string, start: number): number {
+  let quote: string | null = null;
+  for (let i = start; i < html.length; i++) {
+    const ch = html[i]!;
+    if (quote) {
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === ">") return i;
+  }
+  return -1;
+}
+
+function quotedId(doubleId: string | undefined, singleId: string | undefined): string {
+  return doubleId ?? singleId ?? "";
+}
+
+function readSymbolId(openTag: string): string | null {
+  const match = new RegExp(ID_ATTR_RE.source, "i").exec(openTag);
+  const id = quotedId(match?.[2], match?.[3]);
+  return id.length > 0 ? id : null;
+}
+
+/**
+ * Every top-level `<symbol>` span. Null when the markup is nested, unclosed,
+ * or otherwise ambiguous — the caller then leaves the snapshot untouched
+ * rather than deleting the wrong range. Nested symbols are legal SVG and
+ * vanishingly rare in a sprite; refusing them is safer than guessing which
+ * span to keep.
+ */
+function findSymbolBlocks(html: string): SymbolBlock[] | null {
+  const blocks: SymbolBlock[] = [];
+  const stack: { start: number; innerStart: number; id: string | null }[] = [];
+  let i = 0;
+  while (i < html.length) {
+    const lt = html.indexOf("<", i);
+    if (lt === -1) break;
+    if (regionEquals(html, lt, "<!--")) {
+      const end = html.indexOf("-->", lt + 4);
+      if (end === -1) return null;
+      i = end + 3;
+      continue;
+    }
+    if (regionEquals(html, lt, "<![cdata[")) {
+      const end = html.indexOf("]]>", lt + 9);
+      if (end === -1) return null;
+      i = end + 3;
+      continue;
+    }
+    const isClose = regionEquals(html, lt, "</symbol") && tagNameBoundary(html, lt + 8);
+    const isOpen =
+      !isClose && regionEquals(html, lt, "<symbol") && tagNameBoundary(html, lt + 7);
+    if (!isClose && !isOpen) {
+      i = lt + 1;
+      continue;
+    }
+    const tagEnd = findTagEnd(html, lt);
+    if (tagEnd === -1) return null;
+    if (isClose) {
+      const frame = stack.pop();
+      if (!frame || stack.length > 0) return null;
+      blocks.push({
+        start: frame.start,
+        end: tagEnd + 1,
+        id: frame.id,
+        innerStart: frame.innerStart,
+        innerEnd: lt,
+      });
+      i = tagEnd + 1;
+      continue;
+    }
+    const openTag = html.slice(lt, tagEnd + 1);
+    const id = readSymbolId(openTag);
+    if (/\/\s*>$/.test(openTag)) {
+      if (stack.length > 0) return null;
+      blocks.push({
+        start: lt,
+        end: tagEnd + 1,
+        id,
+        innerStart: tagEnd + 1,
+        innerEnd: tagEnd + 1,
+      });
+    } else if (stack.length > 0) {
+      return null;
+    } else {
+      stack.push({ start: lt, innerStart: tagEnd + 1, id });
+    }
+    i = tagEnd + 1;
+  }
+  if (stack.length > 0) return null;
+  return blocks;
+}
+
+function eachMatch(fragment: string, re: RegExp): RegExpStringIterator<RegExpExecArray> {
+  return fragment.matchAll(new RegExp(re.source, re.flags));
+}
+
+function collectIds(fragment: string): string[] {
+  const ids: string[] = [];
+  for (const match of eachMatch(fragment, ID_ATTR_RE)) {
+    const id = quotedId(match[2], match[3]);
+    if (id) ids.push(id);
+  }
+  return ids;
+}
+
+function pushFragmentRef(
+  refs: string[],
+  doubleId: string | undefined,
+  singleId: string | undefined,
+): void {
+  const id = quotedId(doubleId, singleId);
+  if (id) refs.push(id);
+}
+
+/** Ids this fragment points at, via the same attributes `scopeThumbHtml` rewrites. */
+function collectIdRefs(fragment: string): string[] {
+  const refs: string[] = [];
+  for (const match of eachMatch(fragment, ID_REF_ATTR_RE)) {
+    const value = quotedId(match[2], match[3]);
+    for (const part of value.split(/\s+/)) {
+      if (part) refs.push(part);
+    }
+  }
+  for (const match of eachMatch(fragment, FRAGMENT_HREF_RE)) {
+    pushFragmentRef(refs, match[1], match[2]);
+  }
+  for (const match of eachMatch(fragment, XLINK_HREF_RE)) {
+    pushFragmentRef(refs, match[2], match[3]);
+  }
+  for (const match of eachMatch(fragment, FRAGMENT_URL_RE)) {
+    if (match[2]) refs.push(match[2]);
+  }
+  return refs;
+}
+
+/**
+ * Remove `<symbol>` elements whose ids — and any id defined inside them —
+ * nothing else in the snapshot can reach. A kept symbol's own references
+ * count, so a sprite icon used only through another kept symbol stays.
+ * Ambiguous markup is returned unchanged.
+ */
+function pruneUnreferencedSymbols(html: string): string {
+  if (!html.toLowerCase().includes("<symbol")) return html;
+  const blocks = findSymbolBlocks(html);
+  if (!blocks || blocks.length === 0) return html;
+
+  const roots = new Set<string>();
+  let cursor = 0;
+  for (const block of blocks) {
+    for (const ref of collectIdRefs(html.slice(cursor, block.start))) roots.add(ref);
+    cursor = block.end;
+  }
+  for (const ref of collectIdRefs(html.slice(cursor))) roots.add(ref);
+
+  const owners = blocks.map((block) => {
+    const ids = new Set<string>();
+    if (block.id) ids.add(block.id);
+    for (const id of collectIds(html.slice(block.innerStart, block.innerEnd))) ids.add(id);
+    return { block, ids };
+  });
+  const ownersById = new Map<string, typeof owners>();
+  for (const owner of owners) {
+    for (const id of owner.ids) {
+      const list = ownersById.get(id);
+      if (list) list.push(owner);
+      else ownersById.set(id, [owner]);
+    }
+  }
+
+  const keep = new Set<SymbolBlock>();
+  const seen = new Set<string>();
+  const stack = [...roots];
+  while (stack.length > 0) {
+    const id = stack.pop()!;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const hits = ownersById.get(id);
+    if (!hits) continue;
+    for (const owner of hits) {
+      if (keep.has(owner.block)) continue;
+      keep.add(owner.block);
+      for (const ref of collectIdRefs(html.slice(owner.block.innerStart, owner.block.innerEnd))) {
+        stack.push(ref);
+      }
+    }
+  }
+
+  if (keep.size === blocks.length) return html;
+
+  const parts: string[] = [];
+  cursor = 0;
+  for (const block of blocks) {
+    parts.push(html.slice(cursor, block.start));
+    if (keep.has(block)) parts.push(html.slice(block.start, block.end));
+    cursor = block.end;
+  }
+  parts.push(html.slice(cursor));
+  return parts.join("");
+}
 
 /**
  * Make one rendered story safe to inline alongside every other tile: strip
- * `<script>` and `<style>` blocks, and namespace every id (and every
- * reference to one) under `prefix`, so intra-tile wiring — a `<label for>`, an
- * `aria-controls`, an SVG `url(#gradient)` — keeps working while nothing leaks
- * across tiles.
+ * `<script>` and `<style>` blocks, drop `<symbol>` definitions nothing in the
+ * snapshot references, and namespace every remaining id (and every reference
+ * to one) under `prefix`, so intra-tile wiring — a `<label for>`, an
+ * `aria-controls`, an SVG `url(#gradient)`, a `<use href>` — keeps working
+ * while nothing leaks across tiles.
  *
  * `<style>` is stripped for two independent reasons, either of which alone
  * would justify it. It is invalid here: `<style>` is metadata content, so
@@ -135,6 +369,12 @@ const FRAGMENT_URL_RE = /url\(#([^)"\s]+)\)/g;
  * tile that carries it. Nothing is lost: the tile's `transform` already
  * establishes a containing block, which is what actually keeps
  * fixed-position content inside its own box here.
+ *
+ * A `<symbol>` stays when its own id, or any id defined inside it, is
+ * reachable from outside the symbols (or from another kept symbol). Paint
+ * servers tucked inside an otherwise unused sprite are kept when the tile
+ * points at them. Symbols are removed before ids are prefixed, so the
+ * references and the definitions that survive still name each other.
  *
  * Attribute-shaped text inside a component's own *content* (a code sample that
  * literally prints ` id="…"`) would be rewritten too. That is cosmetic in a
@@ -148,16 +388,58 @@ export function scopeThumbHtml(html: string, prefix: string): string {
       .map((ref) => `${prefix}${ref}`)
       .join(" ");
 
-  return html
-    .replace(SCRIPT_RE, "")
-    .replace(STYLE_RE, "")
-    .replace(ID_ATTR_RE, (_match, id: string) => ` id="${prefix}${id}"`)
+  const pruned = pruneUnreferencedSymbols(
+    html.replace(SCRIPT_RE, "").replace(STYLE_RE, ""),
+  );
+
+  return pruned
+    .replace(
+      new RegExp(ID_ATTR_RE.source, ID_ATTR_RE.flags),
+      (
+        _match,
+        name: string,
+        doubleId: string | undefined,
+        singleId: string | undefined,
+      ) => {
+        const quote = doubleId !== undefined ? '"' : "'";
+        return ` ${name}=${quote}${prefix}${quotedId(doubleId, singleId)}${quote}`;
+      },
+    )
     .replace(
       ID_REF_ATTR_RE,
-      (_match, attr: string, value: string) => ` ${attr}="${scopeRefList(value)}"`,
+      (
+        _match,
+        attr: string,
+        doubleValue: string | undefined,
+        singleValue: string | undefined,
+      ) => {
+        const quote = doubleValue !== undefined ? '"' : "'";
+        return ` ${attr}=${quote}${scopeRefList(quotedId(doubleValue, singleValue))}${quote}`;
+      },
     )
-    .replace(FRAGMENT_HREF_RE, (_match, id: string) => ` href="#${prefix}${id}"`)
-    .replace(FRAGMENT_URL_RE, (_match, id: string) => `url(#${prefix}${id})`);
+    .replace(
+      FRAGMENT_HREF_RE,
+      (_match, doubleId: string | undefined, singleId: string | undefined) => {
+        const quote = doubleId !== undefined ? '"' : "'";
+        return ` href=${quote}#${prefix}${quotedId(doubleId, singleId)}${quote}`;
+      },
+    )
+    .replace(
+      XLINK_HREF_RE,
+      (
+        _match,
+        name: string,
+        doubleId: string | undefined,
+        singleId: string | undefined,
+      ) => {
+        const quote = doubleId !== undefined ? '"' : "'";
+        return ` ${name}=${quote}#${prefix}${quotedId(doubleId, singleId)}${quote}`;
+      },
+    )
+    .replace(
+      FRAGMENT_URL_RE,
+      (_match, quote: string, id: string) => `url(${quote}#${prefix}${id}${quote})`,
+    );
 }
 
 /** Per-tile id namespace. Story slugs are unique by construction. */

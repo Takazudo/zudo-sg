@@ -183,6 +183,163 @@ describe("snapshot scoping", () => {
   });
 });
 
+describe("unreferenced svg symbols", () => {
+  it("drops sprite symbols the snapshot never references and scopes the one it does", () => {
+    const bulky = "M".repeat(8000);
+    const out = scopeThumbHtml(
+      "<svg>" +
+        `<symbol id="logo" viewBox="0 0 24 24"><path d="${bulky}"/></symbol>` +
+        '<symbol\n  viewBox="0 0 10 10"\n  id="mark"><path d="M1"/></symbol>' +
+        "</svg>" +
+        '<svg><use href="#mark"/></svg>',
+      "p-",
+    );
+    expect(out).not.toContain(bulky);
+    expect(out).not.toContain("logo");
+    expect(out).toContain('id="p-mark"');
+    expect(out).toContain('href="#p-mark"');
+    expect(out).toContain('d="M1"');
+    expect(out.length).toBeLessThan(bulky.length);
+  });
+
+  it("keeps a symbol referenced only through another kept symbol", () => {
+    const out = scopeThumbHtml(
+      "<svg>" +
+        '<symbol id="a"><use href="#b"/></symbol>' +
+        '<symbol id="b"><use href="#c"/></symbol>' +
+        '<symbol id="c"><path d="M2"/></symbol>' +
+        '<symbol id="d"><path d="DROPME"/></symbol>' +
+        "</svg>" +
+        '<use href="#a"/>',
+      "p-",
+    );
+    expect(out).toContain('id="p-a"');
+    expect(out).toContain('id="p-b"');
+    expect(out).toContain('id="p-c"');
+    expect(out).toContain('href="#p-a"');
+    expect(out).toContain('href="#p-b"');
+    expect(out).toContain('href="#p-c"');
+    expect(out).not.toContain("DROPME");
+    expect(out).not.toContain('id="d"');
+    expect(out).not.toContain('id="p-d"');
+  });
+
+  it("keeps a symbol referenced by xlink:href and namespaces that reference", () => {
+    const out = scopeThumbHtml(
+      '<svg><symbol id="mark"><path/></symbol><symbol id="other"><path d="NO"/></symbol></svg>' +
+        '<use xlink:href="#mark"/>',
+      "p-",
+    );
+    expect(out).toContain('xlink:href="#p-mark"');
+    expect(out).toContain('id="p-mark"');
+    expect(out).not.toContain("NO");
+  });
+
+  it("keeps a symbol when the tile points at an id defined inside it", () => {
+    const out = scopeThumbHtml(
+      '<svg><symbol id="unused"><linearGradient id="grad"><stop/></linearGradient></symbol></svg>' +
+        '<rect fill="url(#grad)"/>',
+      "p-",
+    );
+    expect(out).toContain("<symbol");
+    expect(out).toContain('id="p-grad"');
+    expect(out).toContain("url(#p-grad)");
+    expect(out).toContain("<linearGradient");
+  });
+
+  it("drops an unused symbol and leaves a referenced non-symbol def in place", () => {
+    const out = scopeThumbHtml(
+      "<svg><defs>" +
+        '<linearGradient id="grad"><stop/></linearGradient>' +
+        '<symbol id="unused"><path d="NO"/></symbol>' +
+        '</defs><rect fill="url(#grad)"/></svg>',
+      "p-",
+    );
+    expect(out).toContain('id="p-grad"');
+    expect(out).toContain("url(#p-grad)");
+    expect(out).toContain("<linearGradient");
+    expect(out).not.toContain("NO");
+    expect(out).not.toContain("<symbol");
+  });
+
+  it("keeps every copy when duplicate symbol ids are referenced", () => {
+    const out = scopeThumbHtml(
+      '<symbol id="mark">one</symbol><symbol id="mark">two</symbol><use href="#mark"/>',
+      "p-",
+    );
+    expect(out).toContain(">one</symbol>");
+    expect(out).toContain(">two</symbol>");
+  });
+
+  it("reads single-quoted ids and fragment references", () => {
+    const out = scopeThumbHtml(
+      "<svg><symbol id='mark'><path d='M4'/></symbol><symbol id='no'><path d='NO'/></symbol></svg>" +
+        "<use href='#mark'/>",
+      "p-",
+    );
+    expect(out).toContain("id='p-mark'");
+    expect(out).toContain("href='#p-mark'");
+    expect(out).not.toContain("NO");
+  });
+
+  it("drops a symbol that was only referenced from a stripped style or script", () => {
+    const out = scopeThumbHtml(
+      '<style>svg { fill: url(#mark); }</style>' +
+        '<script>const raw = "<symbol id=\\"mark\\"></symbol>";</script>' +
+        '<symbol id="mark"><path d="NO"/></symbol>',
+      "p-",
+    );
+    expect(out).not.toContain("<style");
+    expect(out).not.toContain("<script");
+    expect(out).not.toContain("NO");
+    expect(out).not.toContain("<symbol");
+  });
+
+  it("does not delete markup when a symbol tag is unclosed", () => {
+    const out = scopeThumbHtml(
+      '<symbol id="open"><path d="KEEP"/><p id="x">after</p>',
+      "p-",
+    );
+    expect(out).toContain('d="KEEP"');
+    expect(out).toContain('id="p-open"');
+    expect(out).toContain('<p id="p-x">after</p>');
+  });
+
+  it("does not delete nested symbols", () => {
+    const out = scopeThumbHtml(
+      '<symbol id="outer">OUT<symbol id="inner">IN</symbol>TAIL</symbol><use href="#missing"/>',
+      "p-",
+    );
+    expect(out).toContain("OUT");
+    expect(out).toContain("IN");
+    expect(out).toContain("TAIL");
+  });
+
+  it("ignores a closing tag inside a comment or CDATA", () => {
+    const out = scopeThumbHtml(
+      '<svg><!-- </symbol> --><symbol id="mark"><![CDATA[</symbol>]]><path d="M5"/></symbol></svg>' +
+        '<use href="#mark"/>',
+      "p-",
+    );
+    expect(out).toContain("<!-- </symbol> -->");
+    expect(out).toContain("<![CDATA[</symbol>]]>");
+    expect(out).toContain('d="M5"');
+    expect(out).toContain('id="p-mark"');
+    expect(out).toContain('href="#p-mark"');
+  });
+
+  it("drops an unreferenced self-closing symbol and still namespaces other ids", () => {
+    const out = scopeThumbHtml(
+      '<input id="q"><symbol id="sprite" /><symbol id="kept"/><use href="#kept"/>',
+      "p-",
+    );
+    expect(out).toContain('id="p-q"');
+    expect(out).toContain('id="p-kept"');
+    expect(out).toContain('href="#p-kept"');
+    expect(out).not.toContain("sprite");
+  });
+});
+
 describe("ComponentThumb rendering", () => {
   const modules: Record<string, StoryModule> = {
     "./a.stories.tsx": storyModule("Alpha", "Layout", {
@@ -228,6 +385,29 @@ describe("ComponentThumb rendering", () => {
       const isAtom = ATOM_SCALE_CATEGORIES.includes(entry.meta.category);
       expect(html.includes(`--sg-thumb-vw-n: ${THUMB_VIEWPORT_W_ATOM}`)).toBe(isAtom);
     }
+  });
+
+  it("omits sprite symbols the rendered story never uses", () => {
+    const bulky = "Z".repeat(4000);
+    const entry = fixtureRegistry({
+      "./sprite.stories.tsx": storyModule("Sprite", "Layout", {
+        Primary: story("Primary", () => (
+          <div
+            rawHtml={
+              `<svg><symbol id="unused"><path d="${bulky}"/></symbol>` +
+              `<symbol id="used"><path d="M1"/></symbol></svg>` +
+              `<svg><use href="#used"></use></svg>`
+            }
+          />
+        )),
+      }),
+    }).storyEntries[0]!;
+    const html = render(<ComponentThumb entry={entry} />);
+    const prefix = thumbIdPrefix(entry.slug);
+    expect(html).not.toContain(bulky);
+    expect(html).toContain(`id="${prefix}used"`);
+    expect(html).toContain(`href="#${prefix}used"`);
+    expect(html).toContain('d="M1"');
   });
 
   it("emits unique ids across every tile it renders", () => {
