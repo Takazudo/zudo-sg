@@ -4,9 +4,9 @@ Status: **Accepted** (epic #648, decision sub-task #650, 2026-09-13), with
 framework-migration amendments recorded below. Model: zudo-doc's package-owned
 route seam (`$HOME/repos/myoss/zudo-doc/packages/zudo-doc/docs/adr/route-injection-seam.md`).
 Current toolchain pins: `@takazudo/zfb` **8.3.0**, `@takazudo/zudo-doc`
-**16.0.0**, `@takazudo/zdtp` **0.10.4**, pnpm 12.26.0, Node 26.13.1. The engine's
-peer ranges are `^8.3.0` / `^16.0.0` (§13 window retired 2026-10-24) /
-`^0.10.4`. Since zdtp 0.9.0 the dashboard adapter mounts through the host's
+**16.0.1**, `@takazudo/zdtp` **0.10.5**, pnpm 12.26.0, Node 26.13.1. The engine's
+peer ranges are `^8.3.0` / `^16.0.1` (§13 window retired 2026-10-24) /
+`^0.10.5`. Since zdtp 0.9.0 the dashboard adapter mounts through the host's
 zudo-react runtime and the engine has no Preact dependency (2026-10-28
 amendment to decision 10).
 
@@ -508,9 +508,9 @@ The `/dev-bump-zudo-deps` resolver's peer-floor rows are applied, not
 skipped. The workspace already installs exactly those versions, so the floor
 is the tested version and not an older, untested minimum. The cost is that
 adopters must upgrade the toolchain together with the engine. Under this
-policy the floors are zfb `^8.3.0`, zudo-doc `^16.0.0` (the §13 window was
+policy the floors are zfb `^8.3.0`, zudo-doc `^16.0.1` (the §13 window was
 retired on 2026-10-24), and
-zdtp `^0.10.4`. `create-zudo-sg` requires Node.js 26.13.1. The amendments below are historical.
+zdtp `^0.10.5`. `create-zudo-sg` requires Node.js 26.13.1. The amendments below are historical.
 
 **Enforcement (2026-10-13, #1004).** `pnpm check:peer-floors`
 (`scripts/check-first-party-peer-floors.mjs`) runs first in `pnpm check`, so

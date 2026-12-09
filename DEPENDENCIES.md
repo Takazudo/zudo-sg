@@ -1,5 +1,33 @@
 # Dependency audit register
 
+## zudo-doc 16.0.1 and zdtp 0.10.5 — 2026-12-09
+
+The workspace, engine, docs, external fixtures, and generated starter move
+`@takazudo/zudo-doc` and `@takazudo/zudo-doc-history-server` to 16.0.1 and
+`@takazudo/zdtp` to 0.10.5. zfb stays 8.3.0 (`^8.3.0`). The engine peer floors
+follow the installed versions: zudo-doc `^16.0.1`, zdtp `^0.10.5`. The
+generated starter's `@takazudo/zudo-sg` range stays `^0.14.0` until the engine
+release that follows this pin.
+
+16.0.1 is a patch with no breaking API and no package-specific history-server
+changes. zudo-doc's ZFB peers are `^8.3.0`, which match this workspace. Its
+optional zdtp peer stays `^0.10.0`, and its history-server peer stays
+`^16.0.0`, which accepts 16.0.1. zdtp 0.10.5 adopts ZFB 8.3.0 inside that
+package and keeps its optional `@takazudo/zfb` peer at `^8.0.0`. The published
+package still accepts Node `>=24`. No host call site changes.
+
+`create-zudo-doc` 16.0.1 changes scaffold pins and retargets a few published
+docs links from `zudo-doc.takazudomodular.com` to `zudo-doc.zudolab.dev`. The
+published `templates/base` tree is unchanged. The local Claude skill forks do
+not contain those links, so they are not rewritten. `tsconfig.base.json` is
+absent from the `@takazudo/zudo-doc` 16.0.0 → 16.0.1 tarball diff; snapshot
+comments move to 16.0.1.
+
+Provenance: zudo-doc release #4881, merge
+`21523d0a66ced335e665e034d288976a04b96b91`. `create-zudo-doc@16.0.1` gitHead
+is that commit. `@takazudo/zudo-doc` publishes no gitHead. zdtp 0.10.5
+(tag `v0.10.5`, commit `75629ad1f52d6a30e7e079949784f6f69cc7da60`).
+
 ## ZFB 8.3.0 — 2026-12-09
 
 The workspace, engine, docs, demo, external fixtures, and generated starter

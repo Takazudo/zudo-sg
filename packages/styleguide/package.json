@@ -170,13 +170,13 @@
   },
   "peerDependencies": {
     "@takazudo/zfb": "^8.3.0",
-    "@takazudo/zdtp": "^0.10.4",
-    "@takazudo/zudo-doc": "^16.0.0"
+    "@takazudo/zdtp": "^0.10.5",
+    "@takazudo/zudo-doc": "^16.0.1"
   },
   "devDependencies": {
-    "@takazudo/zdtp": "0.10.4",
+    "@takazudo/zdtp": "0.10.5",
     "@takazudo/zfb": "8.3.0",
-    "@takazudo/zudo-doc": "16.0.0",
+    "@takazudo/zudo-doc": "16.0.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/culori": "^4.0.1",
     "@types/node": "^26.6.11",
