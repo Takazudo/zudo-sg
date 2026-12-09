@@ -8,9 +8,13 @@ One-time setup required before the CI workflows can deploy to Cloudflare Workers
 |---|---|---|
 | `zudo-sg` | `zudo-sg.zudolab.dev` | `wrangler.toml` |
 | `zudo-sg-demo-site` | `zudo-sg-demo-site.takazudomodular.com` | `apps/demo/wrangler.toml` |
-| `zudo-sg-doc` | `zudo-sg-doc.takazudomodular.com` | `doc/wrangler.toml` |
+| `zudo-sg-doc` | `zudo-sg-doc.takazudomodular.com` | `doc/cloudflare.config.ts` |
 
-All three sites are fully static (no SSR). If an SSR route (`prerender = false`) is added later, wire `@takazudo/zfb-adapter-cloudflare` in the relevant `zfb.config.ts`, add `main = "./dist/_worker.js"` and `compatibility_flags = ["nodejs_compat"]` to the corresponding `wrangler.toml`, and add the `.assetsignore` write step before the `wrangler deploy` call in the workflow (see reference in `zudo-doc`'s `main-deploy.yml`).
+All three sites are fully static (no SSR). If a site adds an SSR route, wire the
+ZFB adapter and explicitly configure the generated Worker entrypoint. The docs
+CLI's static-directory invocation would exclude the generated script and must
+be changed at the same time. Keep private Worker entry files out of public assets
+with `.assetsignore`.
 
 ---
 
@@ -28,7 +32,7 @@ Install the deployment toolchain first:
 pnpm --dir tools/deploy install --frozen-lockfile
 ```
 
-The exact Wrangler version lives in `tools/deploy/package.json`, with its
+The exact Wrangler and Cloudflare CLI versions live in `tools/deploy/package.json`, with their
 transitive dependencies locked in `tools/deploy/pnpm-lock.yaml`. This private,
 separate pnpm workspace installs only deployment tools; it does not install or
 run lifecycle scripts for the application workspace. CI's `setup-deploy` action
@@ -58,8 +62,7 @@ and CI in several other places. There's no build-time derivation (e.g. generatin
 URLs or the doc table below from `wrangler.toml`) — that's a longer-term option, not something
 this checklist implements. If a Worker name or domain ever changes, update every file below by hand:
 
-- `wrangler.toml`, `apps/demo/wrangler.toml`, `doc/wrangler.toml` — source of truth: `name =`
-  and `[[routes]]` patterns for the canonical hostnames and any retained aliases
+- `wrangler.toml`, `apps/demo/wrangler.toml`, `doc/cloudflare.config.ts` — source of truth for the deployed Worker names, canonical hostnames, and retained aliases
 - `DEPLOY.md` (this file) — the Sites table (§Sites) and the DNS records table (§3)
 - `.github/workflows/main-deploy.yml` — the header comment (lines 6–8) and every
   `scripts/smoke-url.sh` URL argument
@@ -138,7 +141,7 @@ change a custom domain.
 
 ---
 
-## 5. Validate wrangler configs locally (dry-run)
+## 5. Validate Cloudflare configs locally (dry-run)
 
 ```sh
 # Validate root site config
@@ -148,13 +151,21 @@ node tools/deploy/wrangler.mjs deploy --dry-run --config wrangler.toml
 node tools/deploy/wrangler.mjs deploy --dry-run --config apps/demo/wrangler.toml
 
 # Validate doc site config
-node tools/deploy/wrangler.mjs deploy --dry-run --config doc/wrangler.toml
+node tools/deploy/cf-doc.mjs deploy ./dist --dry-run --no-provision
+node tools/deploy/cf-doc.mjs workers versions create ./dist --dry-run --preview-alias cf-check
 ```
 
 Build the corresponding site before its dry run (`pnpm build`,
 `pnpm --filter @zudo-sg/demo build`, or `pnpm build:doc`), so its assets exist.
 `--dry-run` validates the config and assets without publishing a Worker or
-requiring Cloudflare credentials. The wrapper uses the exact installed version
-from §1 for all three sites.
+requiring Cloudflare credentials. The wrappers use the exact installed versions
+from §1.
+
+The doc job deploys the existing ZFB-built `doc/dist` as static assets.
+The version-upload command retains the existing Preview alias and does not
+change traffic. The root styleguide and demo still use Wrangler. The old `doc/wrangler.toml` is
+retained only for rollback and is not read by either deploy workflow. To return to
+Wrangler on docs, revert the CLI migration, keeping the same Worker identity
+and domain.
 
 All configs are intentionally minimal (no `main`, no `nodejs_compat`) because all three sites are static.
