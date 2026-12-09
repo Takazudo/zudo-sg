@@ -1,5 +1,5 @@
 name: Setup deployment tools
-description: Install only the locked Wrangler toolchain, without application dependencies.
+description: Install only the locked Cloudflare deployment tools, without application dependencies.
 runs:
   using: composite
   steps:

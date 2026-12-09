@@ -328,18 +328,18 @@ jobs:
 
       - name: Deploy doc site preview alias
         id: deploy-doc
+        shell: bash
         run: |
           SLUG="${{ steps.preview.outputs.slug }}"
           DEPLOY_LOG=$(mktemp)
-          node tools/deploy/wrangler.mjs versions upload \
-            --config doc/wrangler.toml \
+          node tools/deploy/cf-doc.mjs workers versions create ./dist \
             --preview-alias="$SLUG" \
             --message="Preview doc: ${SLUG} @ ${GITHUB_SHA:0:7}" \
             2>&1 | tee "$DEPLOY_LOG"
 
           DEPLOY_URL=$(grep -oE "https://${SLUG}-[a-z0-9.-]+\.workers\.dev" "$DEPLOY_LOG" | head -1)
           if [ -z "$DEPLOY_URL" ]; then
-            echo "::error::Failed to parse alias preview URL for slug '$SLUG' from wrangler output"
+            echo "::error::Failed to parse alias preview URL for slug '$SLUG' from Cloudflare CLI output"
             exit 1
           fi
           echo "deploy_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
@@ -352,6 +352,9 @@ jobs:
       # alias becomes resolvable (see scripts/smoke-url.sh).
       - name: Smoke gate — doc site preview homepage
         run: bash scripts/smoke-url.sh "${{ steps.deploy-doc.outputs.deploy_url }}/" 200
+
+      - name: Smoke gate — doc site preview 404
+        run: bash scripts/smoke-url.sh "${{ steps.deploy-doc.outputs.deploy_url }}/this-page-does-not-exist" 404
 
   # ---------------------------------------------------------------------------
   # Job: Post combined preview URLs to PR comment
