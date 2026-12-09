@@ -4,6 +4,29 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.14.1] - 2026-12-09
+
+This release prunes unused catalog sprite symbols and moves the tested
+toolchain to ZFB 8.3.0, zudo-doc 16.0.1, and zdtp 0.10.5.
+
+### Bug Fixes
+
+- Catalog thumbnails drop SVG symbols the tile does not reference. A fill,
+  filter, or mask on a kept symbol's start tag still keeps the symbol it
+  names. The sprite-catalog install check installs the packed tarball.
+  (#1130)
+
+### Other Changes
+
+- The public styleguide host is `zudo-sg.zudolab.dev`. (#1129)
+- The tested peer floors are `@takazudo/zfb ^8.3.0`,
+  `@takazudo/zudo-doc ^16.0.1`, and `@takazudo/zdtp ^0.10.5`.
+- The generated starter pins ZFB 8.3.0, zudo-doc 16.0.1, and zdtp 0.10.5,
+  and picks up `@takazudo/zudo-sg ^0.14.1`.
+- zudo-doc 16.0.1 and history-server 16.0.1 have no breaking API.
+  history-server 16.0.1 has no package-specific changes. zdtp 0.10.5 adopts
+  ZFB 8.3.0 inside that package and keeps its optional zfb peer at `^8.0.0`.
+
 ## [0.14.0] - 2026-12-08
 
 This release requires Node.js 26.13.1 and moves the engine onto ZFB 8.2.0,
