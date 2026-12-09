@@ -169,10 +169,10 @@ output as drift and never writes it.
 ## Installation
 
 ```sh
-pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^8.2.0 @takazudo/zfb-md-wasm@^8.2.0 @takazudo/zfb-runtime@^8.2.0 @takazudo/zudo-doc@^16.0.0 @takazudo/zdtp@^0.10.4 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
+pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^8.3.0 @takazudo/zfb-md-wasm@^8.3.0 @takazudo/zfb-runtime@^8.3.0 @takazudo/zudo-doc@^16.0.0 @takazudo/zdtp@^0.10.4 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
 ```
 
-The engine peers are `@takazudo/zfb ^8.2.0`, `@takazudo/zudo-doc ^16.0.0`,
+The engine peers are `@takazudo/zfb ^8.3.0`, `@takazudo/zudo-doc ^16.0.0`,
 and `@takazudo/zdtp ^0.10.4`. zudo-doc 16 requires Node.js 26.13.1 or newer,
 and this engine and its generated hosts pin Node.js 26.13.1 (`>=26.13.1 <27`).
 zudo-doc requires KaTeX `^0.18.2 || ^0.19.0`. The former zudo-doc 6.2.0 /
@@ -256,7 +256,7 @@ control. Any non-empty host navigation stays authoritative; set
 `chromeDefaults: false` in the second argument to keep an intentionally empty
 header. The engine requires `packageOwnedRoutes: true` on the host (its
 routes import zudo-doc's route-context virtual modules). On the engine's zfb
-peer floor (8.2.0) nothing else is needed: `zfb dev` seeds its island
+peer floor (8.3.0) nothing else is needed: `zfb dev` seeds its island
 scanner from the injected routes. `@takazudo/zudo-sg/islands` remains
 exported as a side-effect module that statically imports every engine
 island — importing it once from a host `pages/` file is optional and
