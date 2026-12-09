@@ -20,7 +20,7 @@
   "dependencies": {
     "@takazudo/zfb-md-wasm": "8.3.0",
     "@takazudo/zudo-sg": "workspace:*",
-    "dompurify": "^3.5.0"
+    "dompurify": "^3.5.1"
   },
   "peerDependencies": {
     "@takazudo/zfb": "^8.3.0"
