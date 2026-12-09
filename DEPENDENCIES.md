@@ -1,5 +1,69 @@
 # Dependency audit register
 
+## zudo-doc 16.0.1 and zdtp 0.10.5 — 2026-12-09
+
+The workspace, engine, docs, external fixtures, and generated starter move
+`@takazudo/zudo-doc` and `@takazudo/zudo-doc-history-server` to 16.0.1 and
+`@takazudo/zdtp` to 0.10.5. zfb stays 8.3.0 (`^8.3.0`). The engine peer floors
+follow the installed versions: zudo-doc `^16.0.1`, zdtp `^0.10.5`. The
+generated starter's `@takazudo/zudo-sg` range stays `^0.14.0` until the engine
+release that follows this pin.
+
+16.0.1 is a patch with no breaking API and no package-specific history-server
+changes. zudo-doc's ZFB peers are `^8.3.0`, which match this workspace. Its
+optional zdtp peer stays `^0.10.0`, and its history-server peer stays
+`^16.0.0`, which accepts 16.0.1. zdtp 0.10.5 adopts ZFB 8.3.0 inside that
+package and keeps its optional `@takazudo/zfb` peer at `^8.0.0`. The published
+package still accepts Node `>=24`. No host call site changes.
+
+`create-zudo-doc` 16.0.1 changes scaffold pins and retargets a few published
+docs links from `zudo-doc.takazudomodular.com` to `zudo-doc.zudolab.dev`. The
+published `templates/base` tree is unchanged. The local Claude skill forks do
+not contain those links, so they are not rewritten. `tsconfig.base.json` is
+absent from the `@takazudo/zudo-doc` 16.0.0 → 16.0.1 tarball diff; snapshot
+comments move to 16.0.1.
+
+Provenance: zudo-doc release #4881, merge
+`21523d0a66ced335e665e034d288976a04b96b91`. `create-zudo-doc@16.0.1` gitHead
+is that commit. `@takazudo/zudo-doc` publishes no gitHead. zdtp 0.10.5
+(tag `v0.10.5`, commit `75629ad1f52d6a30e7e079949784f6f69cc7da60`).
+
+## ZFB 8.3.0 — 2026-12-09
+
+The workspace, engine, docs, demo, external fixtures, and generated starter
+move the ZFB family to 8.3.0. `@takazudo/zudo-doc` and
+`@takazudo/zudo-doc-history-server` stay on 16.0.0. `@takazudo/zdtp` stays
+on 0.10.4. npm `latest` for both is unchanged since the 2026-12-08 releases,
+so this lockfile does not adopt a newer zudo-doc or zdtp. The generated
+starter's `@takazudo/zudo-sg` range stays `^0.14.0` until the engine release
+that follows this pin. The engine zfb peer follows the installed version:
+`^8.3.0`. zudo-doc stays `^16.0.0` and zdtp stays `^0.10.4`.
+
+`zfb-runtime` 8.3.0 peers `@takazudo/zfb` at the exact version `8.3.0`.
+`zfb-md-wasm` 8.3.0 has no peer and no package-specific changes. zdtp 0.10.4
+keeps its optional `@takazudo/zfb` peer at `^8.0.0`. zudo-doc 16.0.0's ZFB
+peers are `^8.2.0`, which accept 8.3.0. Its optional zdtp peer stays
+`^0.10.0`.
+
+zfb 8.3.0 reports the prepared representation on the dev server's
+content-prepare line and fixes dev-server tick/request exclusion and
+failed-tick carry. Package manifests across the family change version
+numbers only. Docs links in the CLI, package READMEs, and the scaffold
+template move to `zfb.zudolab.dev`. No host call site changes. `zfb-runtime`,
+`zfb-adapter-cloudflare`, and `create-zfb` only move those docs links.
+`zfb-md-wasm` and `zfb-slugify` move because runtime's peer is exact.
+
+Exact `minimumReleaseAgeExclude` entries for the 8.2.0 platform packages
+and `@takazudo/zfb-slugify@8.2.0` move to 8.3.0. Root name-only excludes for
+the Darwin carriers stay name-only. The starter template is regenerated
+with `pnpm sync:create-template`.
+
+The demo-ui Wind explain fixture records compiler 8.3.0 and the matching
+provenance hash. The 343 explanations are unchanged.
+
+Provenance: zfb tag `v8.3.0` (`gitHead`
+`507aa086aba1e30591b22642d82e36bb1ecc7e90`, Takazudo/zudo-front-builder).
+
 ## zudo-doc 16.0.0 — 2026-12-08
 
 The workspace, engine, docs, external fixtures, and generated starter move
