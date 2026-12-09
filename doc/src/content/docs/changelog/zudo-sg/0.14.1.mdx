@@ -1,0 +1,29 @@
+---
+title: 0.14.1
+description: Drops unused catalog sprite symbols and pins zudo-doc 16.0.1 and zdtp 0.10.5.
+sidebar_position: 43
+pagination_next: null
+---
+
+Released: 2026-12-09
+
+This release prunes unused catalog sprite symbols and moves the tested
+toolchain to ZFB 8.3.0, zudo-doc 16.0.1, and zdtp 0.10.5.
+
+### Bug Fixes
+
+- Catalog thumbnails drop SVG symbols the tile does not reference. A fill,
+  filter, or mask on a kept symbol's start tag still keeps the symbol it
+  names. The sprite-catalog install check installs the packed tarball.
+  (#1130)
+
+### Other Changes
+
+- The public styleguide host is `zudo-sg.zudolab.dev`. (#1129)
+- The tested peer floors are `@takazudo/zfb ^8.3.0`,
+  `@takazudo/zudo-doc ^16.0.1`, and `@takazudo/zdtp ^0.10.5`.
+- The generated starter pins ZFB 8.3.0, zudo-doc 16.0.1, and zdtp 0.10.5,
+  and picks up `@takazudo/zudo-sg ^0.14.1`.
+- zudo-doc 16.0.1 and history-server 16.0.1 have no breaking API.
+  history-server 16.0.1 has no package-specific changes. zdtp 0.10.5 adopts
+  ZFB 8.3.0 inside that package and keeps its optional zfb peer at `^8.0.0`.
