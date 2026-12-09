@@ -1,5 +1,18 @@
 # ZUDO_DEPS_PINS
 
+## 2026-12-09 — ZFB 8.3.0
+
+`doc/`, the root host, `apps/demo`, the fixtures and the generated starter
+adopt the published ZFB 8.3.0 family (tag `v8.3.0`, gitHead
+`507aa086aba1e30591b22642d82e36bb1ecc7e90`). `@takazudo/zudo-doc`,
+history-server, and `@takazudo/zdtp` stay at 16.0.0 and 0.10.4. The
+create-zudo-doc provenance entries and the TypeScript snapshot stay at
+16.0.0. The starter's `@takazudo/zudo-sg` range stays `^0.14.0`. No scaffold
+templates from create-zudo-doc are regenerated and no local customizations
+are re-applied. The create-zudo-sg starter is regenerated from
+`fixtures/engine-host` so its ZFB pins and release-age exclusions match
+8.3.0.
+
 ## 2026-12-08 — zudo-doc 16.0.0
 
 `doc/`, the root host, the fixtures and the generated starter adopt published
