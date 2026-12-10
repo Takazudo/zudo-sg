@@ -173,7 +173,6 @@ jobs:
 
     steps:
       - name: Checkout repository
-        # wrangler reads apps/demo/wrangler.toml at deploy time.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup deployment tools
@@ -188,8 +187,11 @@ jobs:
       - name: Extract demo build output
         run: mkdir -p apps/demo/dist && tar -xf "$RUNNER_TEMP/demo-dist.tar" -C apps/demo/dist
 
+      - name: Validate demo deployment without credentials
+        run: node tools/deploy/cf-demo.mjs deploy ./dist --dry-run --no-provision
+
       - name: Deploy to Cloudflare Workers
-        run: node tools/deploy/wrangler.mjs deploy --config apps/demo/wrangler.toml
+        run: node tools/deploy/cf-demo.mjs deploy ./dist --no-provision
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
