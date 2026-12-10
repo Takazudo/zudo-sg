@@ -1,3 +1,5 @@
+# Rollback reference; routine CI uses cloudflare.config.ts and the cf CLI.
+
 # Cloudflare Workers Static Assets configuration for the zudo-sg styleguide host.
 #
 # Both sites (root + apps/demo) are fully static — no prerender=false API

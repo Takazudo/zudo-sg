@@ -1,13 +1,13 @@
 # Deploy Prerequisites
 
-One-time setup required before the CI workflows can deploy to Cloudflare Workers.
+CI deployment of three existing Cloudflare Workers. Routine deploys use the pinned Cloudflare CLI (`cf`).
 
 ## Sites
 
 | Worker name | Custom domain | Config |
 |---|---|---|
-| `zudo-sg` | `zudo-sg.zudolab.dev` | `wrangler.toml` |
-| `zudo-sg-demo-site` | `zudo-sg-demo-site.takazudomodular.com` | `apps/demo/wrangler.toml` |
+| `zudo-sg` | `zudo-sg.zudolab.dev` (canonical), `zudo-sg.takazudomodular.com` (legacy) | `cloudflare.config.ts` |
+| `zudo-sg-demo-site` | `zudo-sg-demo-site.takazudomodular.com` | `apps/demo/cloudflare.config.ts` |
 | `zudo-sg-doc` | `zudo-sg-doc.takazudomodular.com` | `doc/cloudflare.config.ts` |
 
 All three sites are fully static (no SSR). If a site adds an SSR route, wire the
@@ -20,36 +20,22 @@ with `.assetsignore`.
 
 ## 1. Cloudflare account ID
 
-Find your account ID in the Cloudflare dashboard (right sidebar on the Workers overview page) or via:
-
-```sh
-node tools/deploy/wrangler.mjs whoami
-```
-
-Install the deployment toolchain first:
+Find your account ID in the Cloudflare dashboard (right sidebar on the Workers
+overview page). Install the deployment toolchain first:
 
 ```sh
 pnpm --dir tools/deploy install --frozen-lockfile
 ```
 
-The exact Wrangler and Cloudflare CLI versions live in `tools/deploy/package.json`, with their
-transitive dependencies locked in `tools/deploy/pnpm-lock.yaml`. This private,
-separate pnpm workspace installs only deployment tools; it does not install or
-run lifecycle scripts for the application workspace. CI's `setup-deploy` action
-uses Node 26.13.1 and pnpm 12.26.0 from that manifest.
+The exact CLI version lives in `tools/deploy/package.json`, with transitive
+dependencies locked in `tools/deploy/pnpm-lock.yaml`. This private, separate
+pnpm workspace installs only deployment tools. CI's `setup-deploy` action uses
+Node 26.13.1 and pnpm 12.26.0 from that manifest.
 
-The wrapper invokes only the installed local binary and always runs from the
-repository root. Config paths remain repository-relative; each config's
-`assets.directory = "./dist"` remains relative to that config file. It fails
-if the tools are absent instead of fetching an unreviewed fallback.
-
-Maintenance #955 initially evaluated Wrangler 4.85.0. Its isolated full and
-production audits reported 10 high, 11 moderate, and 6 low findings, including
-vulnerable Miniflare dependencies (`undici`, `ws`, and `sharp`). Wrangler is now
-pinned to 4.149.0, a same-major update validated with local config dry runs.
-Future bumps must update this manifest and its own lockfile together, then run
-frozen-install, full/production audits, and the three dry runs in §5. Dependabot
-tracks `/tools/deploy` separately from the application workspace.
+Each wrapper starts the installed CLI in the corresponding site's directory.
+It fails if the tools are absent instead of fetching an unreviewed fallback.
+Update the manifest and lockfile together on future bumps, then verify a frozen
+install and all three dry-run pairs in §5.
 
 Add it as a GitHub Actions secret named `CLOUDFLARE_ACCOUNT_ID`.
 
@@ -57,13 +43,11 @@ Add it as a GitHub Actions secret named `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Deploy identity — keeping these files in sync
 
-Each site's Worker name + custom domain (`zudo-sg` / `zudo-sg-demo-site` / `zudo-sg-doc`) is declared once per `wrangler.toml` but repeated in prose
-and CI in several other places. There's no build-time derivation (e.g. generating the smoke
-URLs or the doc table below from `wrangler.toml`) — that's a longer-term option, not something
-this checklist implements. If a Worker name or domain ever changes, update every file below by hand:
+Each site's Worker name and domains are declared in its `cloudflare.config.ts`
+and repeated in prose and CI. If a Worker name or domain ever changes, update:
 
-- `wrangler.toml`, `apps/demo/wrangler.toml`, `doc/cloudflare.config.ts` — source of truth for the deployed Worker names, canonical hostnames, and retained aliases
-- `DEPLOY.md` (this file) — the Sites table (§Sites) and the DNS records table (§3)
+- `cloudflare.config.ts`, `apps/demo/cloudflare.config.ts`, `doc/cloudflare.config.ts` — source of truth for deployed Worker identities
+- `DEPLOY.md` (this file) — the Sites table and the existing-domain notes (§3)
 - `.github/workflows/main-deploy.yml` — the header comment (lines 6–8) and every
   `scripts/smoke-url.sh` URL argument
 - `README.md` — the four-artifact bullet list under "What this is"
@@ -99,25 +83,21 @@ Add it as a GitHub Actions secret named `CLOUDFLARE_API_TOKEN`.
 
 ---
 
-## 3. DNS records — no manual step
+## 3. Existing domains
 
-**There is no manual DNS step.** Because the `zudolab.dev` and `takazudomodular.com` zones are managed by Cloudflare and each `wrangler.toml` declares its custom domain with `custom_domain = true`, `wrangler deploy` (run by CI) creates the DNS record **and** provisions the TLS cert for that hostname automatically on the first deploy — there is nothing to add in the dashboard.
+Routine production CI uses `cf deploy --no-provision` for all three Workers.
+It expects the existing Worker and domains; CI is not the procedure to create
+or replace those resources. Preserve both attached root domains, including
+the Cloudflare-managed redirect from the legacy hostname to the canonical one.
+The redirect preserves path and query. Version aliases are separate from
+these custom domains.
 
-| Worker | Custom domain | Created by |
-|---|---|---|
-| `zudo-sg` | `zudo-sg.zudolab.dev` | `wrangler deploy` (auto) |
-| `zudo-sg-demo-site` | `zudo-sg-demo-site.takazudomodular.com` | `wrangler deploy` (auto) |
-| `zudo-sg-doc` | `zudo-sg-doc.takazudomodular.com` | `wrangler deploy` (auto) |
+## 4. Production updates
 
-The `CLOUDFLARE_API_TOKEN` (§2) must be able to manage DNS for the applicable zone for auto-provisioning to succeed. For the root site, keep both custom domains attached to the same Worker: `zudo-sg.zudolab.dev` is canonical and `zudo-sg.takazudomodular.com` serves existing links. The demo and contributor docs hostnames are unchanged.
-
----
-
-## 4. First deploy
-
-Push to `main` to trigger `main-deploy.yml`. On the very first deploy, wrangler provisions the Workers, creates the custom domain bindings, and creates the DNS records + TLS certs (§3). Subsequent pushes to `main` update all three Workers in parallel.
-
-DNS + cert propagation on that first deploy is not instant (it can take a minute or two before the hostname resolves), so the post-deploy smoke gates retry with backoff via `scripts/smoke-url.sh` instead of failing on the first `curl`. A first deploy is therefore green once provisioning completes, not red on the propagation window.
+Push to `main` to trigger `main-deploy.yml`. CI builds and updates the three
+Workers in parallel and checks the existing domains with `scripts/smoke-url.sh`.
+If the target is a new account or a Worker is absent, arrange provisioning
+separately before enabling the normal update path.
 
 ---
 
@@ -145,7 +125,8 @@ change a custom domain.
 
 ```sh
 # Validate root site config
-node tools/deploy/wrangler.mjs deploy --dry-run --config wrangler.toml
+node tools/deploy/cf-site.mjs deploy ./dist --dry-run --no-provision
+node tools/deploy/cf-site.mjs workers versions create ./dist --dry-run --preview-alias cf-check
 
 # Validate demo site config
 node tools/deploy/cf-demo.mjs deploy ./dist --dry-run --no-provision
@@ -162,13 +143,10 @@ Build the corresponding site before its dry run (`pnpm build`,
 requiring Cloudflare credentials. The wrappers use the exact installed versions
 from §1.
 
-The doc job deploys the existing ZFB-built `doc/dist` as static assets.
-The version-upload command retains the existing Preview alias and does not
-change traffic. The demo likewise uses cf for its existing assets-only Worker and
-stable preview aliases. Its old `apps/demo/wrangler.toml` stays as a rollback
-reference. The root styleguide still uses Wrangler. The old `doc/wrangler.toml` is
-retained only for rollback and is not read by either deploy workflow. To return to
-Wrangler on docs, revert the CLI migration, keeping the same Worker identity
-and domain.
+Each deploy job consumes the existing ZFB build with no rebundling. Preview
+version uploads retain the existing aliases and do not change production
+traffic. The root, demo, and docs `wrangler.toml` files are rollback references
+only, not read by current CI. To return a lane to Wrangler, restore its earlier
+workflow and pinned Wrangler toolchain, keeping the same Worker and domains.
 
 All configs are intentionally minimal (no `main`, no `nodejs_compat`) because all three sites are static.

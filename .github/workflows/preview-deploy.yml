@@ -177,7 +177,7 @@ jobs:
         id: preview
         run: |
           SOURCE_NAME="$PREVIEW_SLUG_SOURCE"
-          # wrangler preview aliases must be lowercase [a-z0-9-].
+          # Worker preview aliases must be lowercase [a-z0-9-].
           # Lowercase, replace every invalid char with a hyphen, collapse
           # repeats, and trim leading/trailing hyphens.
           PREVIEW_SLUG=$(echo "$SOURCE_NAME" \
@@ -188,23 +188,22 @@ jobs:
 
       - name: Deploy styleguide preview alias
         id: deploy-site
+        shell: bash
         run: |
-          SLUG="${{ steps.preview.outputs.slug }}"
+          SLUG="$STYLEGUIDE_PREVIEW_SLUG"
           DEPLOY_LOG=$(mktemp)
-          node tools/deploy/wrangler.mjs versions upload \
-            --config wrangler.toml \
+          trap 'rm -f "$DEPLOY_LOG"' EXIT
+          node tools/deploy/cf-site.mjs workers versions create ./dist \
             --preview-alias="$SLUG" \
             --message="Preview: ${SLUG} @ ${GITHUB_SHA:0:7}" \
             2>&1 | tee "$DEPLOY_LOG"
 
-          DEPLOY_URL=$(grep -oE "https://${SLUG}-[a-z0-9.-]+\.workers\.dev" "$DEPLOY_LOG" | head -1)
-          if [ -z "$DEPLOY_URL" ]; then
-            echo "::error::Failed to parse alias preview URL for slug '$SLUG' from wrangler output"
-            exit 1
-          fi
+          DEPLOY_URL=$(bash scripts/read-site-preview-url.sh "$SLUG" "$DEPLOY_LOG")
           echo "deploy_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
           echo "Styleguide preview URL: $DEPLOY_URL"
         env:
+          NO_COLOR: "1"
+          STYLEGUIDE_PREVIEW_SLUG: ${{ steps.preview.outputs.slug }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
@@ -212,6 +211,9 @@ jobs:
       # alias becomes resolvable (see scripts/smoke-url.sh).
       - name: Smoke gate — styleguide preview homepage
         run: bash scripts/smoke-url.sh "${{ steps.deploy-site.outputs.deploy_url }}/" 200
+
+      - name: Smoke gate — styleguide preview 404
+        run: bash scripts/smoke-url.sh "${{ steps.deploy-site.outputs.deploy_url }}/cf-styleguide-missing-page/" 404
 
   # ---------------------------------------------------------------------------
   # Job: Deploy demo site preview alias
