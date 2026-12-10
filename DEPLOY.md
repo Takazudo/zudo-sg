@@ -148,7 +148,8 @@ change a custom domain.
 node tools/deploy/wrangler.mjs deploy --dry-run --config wrangler.toml
 
 # Validate demo site config
-node tools/deploy/wrangler.mjs deploy --dry-run --config apps/demo/wrangler.toml
+node tools/deploy/cf-demo.mjs deploy ./dist --dry-run --no-provision
+node tools/deploy/cf-demo.mjs workers versions create ./dist --dry-run --preview-alias cf-check
 
 # Validate doc site config
 node tools/deploy/cf-doc.mjs deploy ./dist --dry-run --no-provision
@@ -163,7 +164,9 @@ from §1.
 
 The doc job deploys the existing ZFB-built `doc/dist` as static assets.
 The version-upload command retains the existing Preview alias and does not
-change traffic. The root styleguide and demo still use Wrangler. The old `doc/wrangler.toml` is
+change traffic. The demo likewise uses cf for its existing assets-only Worker and
+stable preview aliases. Its old `apps/demo/wrangler.toml` stays as a rollback
+reference. The root styleguide still uses Wrangler. The old `doc/wrangler.toml` is
 retained only for rollback and is not read by either deploy workflow. To return to
 Wrangler on docs, revert the CLI migration, keeping the same Worker identity
 and domain.

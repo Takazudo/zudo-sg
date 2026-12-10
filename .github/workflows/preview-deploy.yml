@@ -258,23 +258,22 @@ jobs:
 
       - name: Deploy demo site preview alias
         id: deploy-demo
+        shell: bash
         run: |
-          SLUG="${{ steps.preview.outputs.slug }}"
+          SLUG="$DEMO_PREVIEW_SLUG"
           DEPLOY_LOG=$(mktemp)
-          node tools/deploy/wrangler.mjs versions upload \
-            --config apps/demo/wrangler.toml \
+          trap 'rm -f "$DEPLOY_LOG"' EXIT
+          node tools/deploy/cf-demo.mjs workers versions create ./dist \
             --preview-alias="$SLUG" \
             --message="Preview demo: ${SLUG} @ ${GITHUB_SHA:0:7}" \
             2>&1 | tee "$DEPLOY_LOG"
 
-          DEPLOY_URL=$(grep -oE "https://${SLUG}-[a-z0-9.-]+\.workers\.dev" "$DEPLOY_LOG" | head -1)
-          if [ -z "$DEPLOY_URL" ]; then
-            echo "::error::Failed to parse alias preview URL for slug '$SLUG' from wrangler output"
-            exit 1
-          fi
+          DEPLOY_URL=$(bash scripts/read-demo-preview-url.sh "$SLUG" "$DEPLOY_LOG")
           echo "deploy_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
           echo "Demo site preview URL: $DEPLOY_URL"
         env:
+          NO_COLOR: "1"
+          DEMO_PREVIEW_SLUG: ${{ steps.preview.outputs.slug }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
@@ -282,6 +281,9 @@ jobs:
       # alias becomes resolvable (see scripts/smoke-url.sh).
       - name: Smoke gate — demo site preview homepage
         run: bash scripts/smoke-url.sh "${{ steps.deploy-demo.outputs.deploy_url }}/" 200
+
+      - name: Smoke gate — demo site preview 404
+        run: bash scripts/smoke-url.sh "${{ steps.deploy-demo.outputs.deploy_url }}/cf-demo-missing-page/" 404
 
   # ---------------------------------------------------------------------------
   # Job: Deploy documentation site preview alias
