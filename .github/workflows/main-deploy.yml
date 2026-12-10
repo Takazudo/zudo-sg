@@ -11,7 +11,7 @@
 # All sites are fully static (no SSR adapter). None generates
 # _worker.js or _zfb_inner.mjs, so no .assetsignore step is needed.
 # If an SSR route is added to any site in future, add the .assetsignore
-# write step before the corresponding wrangler deploy call (see DEPLOY.md).
+# write step before the corresponding deploy call (see DEPLOY.md).
 #
 # Inter-job data sharing uses actions/upload-artifact + actions/download-artifact
 # (retention-days: 1 keeps storage bounded; artifacts are scoped to a single run).
@@ -132,7 +132,6 @@ jobs:
 
     steps:
       - name: Checkout repository
-        # wrangler reads wrangler.toml from the repo root at deploy time.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup deployment tools
@@ -147,15 +146,16 @@ jobs:
       - name: Extract site build output
         run: mkdir -p dist && tar -xf "$RUNNER_TEMP/site-dist.tar" -C dist
 
+      - name: Validate styleguide deployment without credentials
+        run: node tools/deploy/cf-site.mjs deploy ./dist --dry-run --no-provision
+
       - name: Deploy to Cloudflare Workers
-        run: node tools/deploy/wrangler.mjs deploy --config wrangler.toml
+        run: node tools/deploy/cf-site.mjs deploy ./dist --no-provision
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      # Retries through the first-deploy DNS/cert propagation window (see
-      # scripts/smoke-url.sh) — the custom domain is auto-provisioned by the
-      # `wrangler deploy` above, but propagation isn't instant on first creation.
+      # Retry through edge propagation (see scripts/smoke-url.sh).
       - name: Smoke gate — styleguide homepage
         run: bash scripts/smoke-url.sh "https://zudo-sg.zudolab.dev/" 200
 
