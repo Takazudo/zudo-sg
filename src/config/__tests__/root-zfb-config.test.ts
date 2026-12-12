@@ -26,10 +26,13 @@ describe("root zfb integration contract", () => {
       "@takazudo/zudo-doc/plugins/theme-packs",
       "@takazudo/zudo-doc/plugins/llms-txt",
       "@takazudo/zudo-doc/plugins/img-src-check",
-      // math is off, so the preset swaps @takazudo/zudo-doc/katex-loader for a stub.
-      "@takazudo/zudo-doc/plugins/katex-loader",
-      // bundleZdtp keeps the throwing zdtp-loader stub out of the host build
-      // even though designTokenPanel is off (the preview panel needs the loader).
+      // zudo-doc 17 bundles disabled optional-peer gates by default and adds a
+      // loader plugin only for an enabled feature. math is off, so there is no
+      // katex-loader. bundleZdtp swaps in the real zdtp loader even though
+      // designTokenPanel is off (the preview panel needs it), and docHistory
+      // swaps in the real diff loader for Compare.
+      "@takazudo/zudo-doc/plugins/zdtp-loader",
+      "@takazudo/zudo-doc/plugins/diff-loader",
       "./pages/lib/_doc-history-meta.mjs",
       "@takazudo/zudo-sg/plugins/routes",
       "@takazudo/zudo-sg/plugins/preview-css",

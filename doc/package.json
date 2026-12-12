@@ -25,10 +25,10 @@
     "setup:doc-skill:both": "bash scripts/setup-doc-skill.sh --target both"
   },
   "dependencies": {
-    "@takazudo/zfb": "8.3.0",
-    "@takazudo/zfb-runtime": "8.3.0",
-    "@takazudo/zfb-md-wasm": "8.3.0",
-    "@takazudo/zudo-doc": "16.0.1",
+    "@takazudo/zfb": "9.0.1",
+    "@takazudo/zfb-runtime": "9.0.1",
+    "@takazudo/zfb-md-wasm": "9.0.1",
+    "@takazudo/zudo-doc": "17.0.0",
     "zod": "^4.6.7",
     "katex": "^0.19.1",
     "diff": "^9.0.0"
@@ -36,7 +36,7 @@
   "devDependencies": {
     "@typescript/native": "npm:typescript@^7.0.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "@types/node": "^26.6.11",
-    "html-validate": "^11.25.0"
+    "@types/node": "^26.6.12",
+    "html-validate": "^11.28.0"
   }
 }

@@ -387,7 +387,7 @@ POSTs, checks its version and integrity response, exercises success and 500 retr
 variant reset, unhandled browser-fetch bypass, and navigation/scope isolation.
 The upgrade test seeds the genuine MSW 2.15.0 generated worker fixture at the same
 script URL, removes that asset override, then verifies activation and behavior of
-MSW 3.0.4. It never routes contact responses. Regenerate the worker when updating
+MSW 3.0.10. It never routes contact responses. Regenerate the worker when updating
 the runtime with `pnpm exec msw init public --save`; MSW 3 has no postinstall
 script to copy it automatically.
 
