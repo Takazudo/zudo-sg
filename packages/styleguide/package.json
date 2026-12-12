@@ -169,23 +169,23 @@
     "postcss": "^8.5.34"
   },
   "peerDependencies": {
-    "@takazudo/zfb": "^8.3.0",
-    "@takazudo/zdtp": "^0.10.5",
-    "@takazudo/zudo-doc": "^16.0.1"
+    "@takazudo/zfb": "^9.0.1",
+    "@takazudo/zdtp": "^0.11.0",
+    "@takazudo/zudo-doc": "^17.0.0"
   },
   "devDependencies": {
-    "@takazudo/zdtp": "0.10.5",
-    "@takazudo/zfb": "8.3.0",
-    "@takazudo/zudo-doc": "16.0.1",
+    "@takazudo/zdtp": "0.11.0",
+    "@takazudo/zfb": "9.0.1",
+    "@takazudo/zudo-doc": "17.0.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/culori": "^4.0.1",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "culori": "^4.0.2",
     "happy-dom": "21.0.4",
     "tsup": "^9.0.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "8.4.0",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   },
   "engines": {

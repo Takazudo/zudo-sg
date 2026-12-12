@@ -1,5 +1,5 @@
 {
-  // Snapshot of @takazudo/zudo-doc@16.0.1 tsconfig.base.json compiler options
+  // Snapshot of @takazudo/zudo-doc@17.0.0 tsconfig.base.json compiler options
   // (tag v15.0.0). The published compilerOptions match this file.
   // Upstream omits baseUrl; compiler-option reconciliation is a no-op.
   // baseUrl is omitted. This host keeps checkJs and skipLibCheck:false.
