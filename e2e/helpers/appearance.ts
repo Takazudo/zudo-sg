@@ -20,7 +20,10 @@ export async function setAppearanceTheme(
     // zudo-doc 17 opens a modal <dialog> with a scheme radiogroup; picking a
     // radio applies the scheme but leaves the dialog open, so close it to
     // release the page from the modal before the caller continues.
-    const dialog = page.getByRole("dialog", { name: "Appearance", exact: true });
+    const dialog = page.getByRole("dialog", {
+      name: "Appearance",
+      exact: true,
+    });
     await expect(dialog).toBeVisible();
     const choice = dialog
       .getByRole("radiogroup", { name: "Color scheme" })
