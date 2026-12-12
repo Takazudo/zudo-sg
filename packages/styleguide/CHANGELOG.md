@@ -4,6 +4,29 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.15.0] - 2026-12-12
+
+This release moves the engine onto ZFB 9.0.1, zudo-doc 17.0.0, and zdtp
+0.11.0, and narrows the peer ranges to those majors.
+
+### Breaking Changes
+
+- The peers are `@takazudo/zfb ^9.0.1`, `@takazudo/zudo-doc ^17.0.0`, and
+  `@takazudo/zdtp ^0.11.0`. Version 0.14.1 accepted `^8.3.0`, `^16.0.1`,
+  and `^0.10.5`. (#1136)
+
+### Other Changes
+
+- The generated starter pins ZFB 9.0.1, zudo-doc 17.0.0, and zdtp 0.11.0,
+  and picks up this engine release.
+- ZFB 9 changes adapter-mode `zfb preview` for the Cloudflare adapter. The
+  engine and the generated starter do not use that adapter, so no migration
+  is needed.
+- zudo-doc 17 registers loader plugins only for enabled optional peers.
+- The release and publish workflows use `actions/setup-node` 7.2.0. (#1116)
+- There are no `feat:` or `fix:` commits since 0.14.1. The 0.x minor records
+  the narrowed peer ranges.
+
 ## [0.14.1] - 2026-12-09
 
 This release prunes unused catalog sprite symbols and moves the tested
