@@ -4,6 +4,19 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.5.0] - 2026-12-12
+
+### Breaking Changes
+
+- Generated hosts use `@takazudo/zudo-sg ^0.15.0`, which requires
+  `@takazudo/zfb ^9.0.1`, `@takazudo/zudo-doc ^17.0.0`, and
+  `@takazudo/zdtp ^0.11.0`.
+
+### Changed
+
+- The generated host pins ZFB 9.0.1, zudo-doc 17.0.0, zdtp 0.11.0, and
+  vite 8.4.2.
+
 ## [0.4.1] - 2026-12-09
 
 ### Changed
