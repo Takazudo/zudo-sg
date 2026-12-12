@@ -64,7 +64,7 @@ test("contact preview MSW: real worker success, failure retry, reset, bypass and
   });
   await page.goto(withBase("/preview/contact"));
   await ready(page);
-  expect(await workerVersion(page)).toEqual({ packageVersion: "3.0.4", checksum: "0bd5af64c8dc112df5e0c5e9c8a2b15a" });
+  expect(await workerVersion(page)).toEqual({ packageVersion: "3.0.10", checksum: "72d2d51b82f40f2ffe4e808c86c74c9a" });
   await reviewEntry(page);
   const sent = page.waitForResponse((response) => response.url().endsWith(withBase("/preview/api/contact-demo/send")) && response.request().method() === "POST");
   await page.getByRole("button", { name: "Send this", exact: true }).click();
@@ -128,7 +128,7 @@ test("contact preview MSW: upgrades an existing MSW 2 registration before handli
   const evidence = diagnostics(page);
   await page.goto(withBase("/preview/contact"));
   await ready(page);
-  expect(await workerVersion(page)).toEqual({ packageVersion: "3.0.4", checksum: "0bd5af64c8dc112df5e0c5e9c8a2b15a" });
+  expect(await workerVersion(page)).toEqual({ packageVersion: "3.0.10", checksum: "72d2d51b82f40f2ffe4e808c86c74c9a" });
   await reviewEntry(page);
   await page.getByRole("button", { name: "Send this", exact: true }).click();
   await expect(page.locator('[data-contact-panel="complete"]')).toBeVisible();

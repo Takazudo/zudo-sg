@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 export type AppearanceTheme = "light" | "dark";
 
-/** Choose an explicit site appearance through zudo-doc's header menu. */
+/** Choose an explicit site appearance through zudo-doc's header Appearance dialog. */
 export async function setAppearanceTheme(
   page: Page,
   theme: AppearanceTheme,
@@ -17,9 +17,18 @@ export async function setAppearanceTheme(
 
   if ((await trigger.getAttribute("aria-label")) !== `Appearance: ${label}`) {
     await trigger.click();
-    const choice = page.getByRole("menuitemradio", { name: label, exact: true });
-    await expect(choice).toBeVisible();
+    // zudo-doc 17 opens a modal <dialog> with a scheme radiogroup; picking a
+    // radio applies the scheme but leaves the dialog open, so close it to
+    // release the page from the modal before the caller continues.
+    const dialog = page.getByRole("dialog", { name: "Appearance", exact: true });
+    await expect(dialog).toBeVisible();
+    const choice = dialog
+      .getByRole("radiogroup", { name: "Color scheme" })
+      .getByRole("radio", { name: label, exact: true });
     await choice.click();
+    await expect(choice).toHaveAttribute("aria-checked", "true");
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(dialog).toBeHidden();
   }
 
   await expect(trigger).toHaveAttribute("aria-label", `Appearance: ${label}`);
