@@ -1,5 +1,48 @@
 # Dependency audit register
 
+## ZFB 9.0.3 — 2026-12-14
+
+The workspace, engine, docs, demo, external fixtures, and generated starter
+move the ZFB family to 9.0.3. `@takazudo/zudo-doc` and
+`@takazudo/zudo-doc-history-server` stay on 17.0.0. `@takazudo/zdtp` stays
+on 0.11.0. npm `latest` for both is unchanged, so this lockfile does not
+adopt a newer zudo-doc or zdtp. The generated starter's `@takazudo/zudo-sg`
+range stays `^0.15.0` until the engine release that follows this pin. The
+engine zfb peer follows the installed version: `^9.0.3`. zudo-doc stays
+`^17.0.0` and zdtp stays `^0.11.0`. demo-ui's zfb peer is `^9.0.3`.
+
+`zfb-runtime` 9.0.3 peers `@takazudo/zfb` at the exact version `9.0.3`.
+`zfb-md-wasm` 9.0.3 and `zfb-slugify` 9.0.3 have no package-specific
+changes; their published `package.json` files move the version and
+`gitHead` only. The md-wasm tarball also replaces the four shipped wasm
+binaries and `dist/shipped-artifacts.json` (a rebuild of the same release
+commit). zudo-doc 17.0.0's ZFB peers are `^9.0.1`, which accept 9.0.3. Its
+optional zdtp peer stays `^0.11.0`. zdtp 0.11.0 keeps its optional
+`@takazudo/zfb` peer at `^9.0.1`.
+
+9.0.2 points the SSR diagnostic for a page whose first parameter is
+annotated `Request` at `ctx.request`, and `getCloudflareContext()` throws
+outside a Worker request. No project calls `getCloudflareContext()`. 9.0.3's
+only package-specific change is in `zfb-adapter-cloudflare`: packaging
+Build Output accepts a project root reached through a symlink. No workspace
+project depends on that adapter. The root, `doc/` and `apps/demo` stay
+assets-only Workers.
+
+Exact `minimumReleaseAgeExclude` entries for the 9.0.1 platform packages
+and `@takazudo/zfb-slugify@9.0.1` move to 9.0.3. Root name-only excludes for
+the Darwin carriers stay name-only. `@takazudo/zfb-darwin-arm64@9.0.3` and
+`@takazudo/zfb-darwin-x64@9.0.3` still publish no npm provenance
+attestation, so those exact exclusions are moved rather than dropped. There
+is no `trustPolicyExclude` entry for them. The starter template is
+regenerated with `pnpm sync:create-template`.
+
+The demo-ui Wind explain fixture records compiler 9.0.3 and the matching
+provenance hash. The 343 explanations are unchanged. Provenance: zfb
+tag `v9.0.3` (`gitHead` `fda56420b987fdd733ead82927811f9cff2138d9`,
+Takazudo/zudo-front-builder). `@takazudo/zfb@9.0.3` and
+`@takazudo/zfb-linux-x64-gnu@9.0.3` publish SLSA provenance; the Darwin
+optional packages do not.
+
 ## ZFB 9.0.1, zudo-doc 17.0.0 and zdtp 0.11.0 — 2026-12-12
 
 The workspace, engine, docs, demo, external fixtures, and generated starter
