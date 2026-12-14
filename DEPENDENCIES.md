@@ -1,5 +1,46 @@
 # Dependency audit register
 
+## zudo-doc 17.0.1 and zdtp 0.11.1 — 2026-12-14
+
+The workspace, engine, docs, external fixtures, and generated starter move
+`@takazudo/zudo-doc` and `@takazudo/zudo-doc-history-server` to 17.0.1 and
+`@takazudo/zdtp` to 0.11.1. zfb stays 9.0.3 (`^9.0.3`). The engine peer floors
+follow the installed versions: zudo-doc `^17.0.1`, zdtp `^0.11.1`. The
+generated starter's `@takazudo/zudo-sg` range stays `^0.15.0` until the engine
+release that follows this pin.
+
+17.0.1 is a patch. `zudo-doc eject` preserves import examples in comments,
+strings and JSX, and stops before copying files when `.zudo-doc.json` is
+unreadable. This host does not run eject. The package adds exports
+(`theme-pack-switcher`, `diff-loader-diagnostics`, `section-cue`,
+`chrome/island-data`, `mdx-components/vocabulary`) and points
+`./sidebar-tree-island` at `public.js`. The engine still imports
+`SidebarTree` from that subpath. ZFB peers are `^9.0.3`, which match this
+workspace. The optional zdtp peer stays `^0.11.0`, and the history-server
+peer stays `^17.0.0`, which accepts 17.0.1. history-server 17.0.1 has no
+package-specific changes.
+
+zdtp 0.11.1 publishes no gitHead. Its changelog records the doc host's ZFB
+9.0.1 / zudo-doc 17.0.0 adoption and an internal pin of the zfb family to
+9.0.3. The optional `@takazudo/zfb` peer stays `^9.0.1`. The published
+`package.json` otherwise moves the version. The tarball replaces hashed
+`dist` chunks. No host call site changes.
+
+`create-zudo-doc` 17.0.1 changes only `dist/scaffold.js` pins (ZFB 9.0.3,
+zdtp 0.11.1, zudo-doc and history-server `^17.0.1`). `templates/` is absent
+from the 17.0.0 → 17.0.1 tarball diff, so the skill forks and the setup
+script are not rewritten. `tsconfig.base.json` is absent from the
+`@takazudo/zudo-doc` tarball diff; snapshot comments move to 17.0.1.
+
+Exact starter `minimumReleaseAgeExclude` entries for zdtp and zudo-doc move
+to 0.11.1 and 17.0.1 when `pnpm sync:create-template` regenerates the
+template. Root name-only excludes for those packages stay name-only.
+
+Provenance: `create-zudo-doc@17.0.1` and history-server gitHead
+`1add3753a4654054834f7903d51eba4978ec4630` (zudolab/zudo-doc).
+`@takazudo/zudo-doc` publishes no gitHead. `@takazudo/zdtp@0.11.1` publishes
+no gitHead.
+
 ## ZFB 9.0.3 — 2026-12-14
 
 The workspace, engine, docs, demo, external fixtures, and generated starter
