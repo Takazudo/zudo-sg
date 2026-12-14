@@ -4,6 +4,17 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.5.1] - 2026-12-14
+
+### Changed
+
+- Generated hosts pin ZFB 9.0.3, zudo-doc 17.0.1, zdtp 0.11.1, and
+  `@takazudo/zudo-sg ^0.15.1`. Exact `minimumReleaseAgeExclude` entries move
+  with those pins, including `@takazudo/zudo-sg@0.15.1`.
+- There are no `feat:` or `fix:` commits since 0.5.0, and no breaking
+  commit. The engine bump is a patch, so this release ships because the
+  generated template changed.
+
 ## [0.5.0] - 2026-12-12
 
 ### Breaking Changes
