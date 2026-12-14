@@ -4,6 +4,24 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.15.1] - 2026-12-14
+
+This release raises the tested peer floors to ZFB 9.0.3, zudo-doc 17.0.1,
+and zdtp 0.11.1. The floors stay inside the 0.15.0 majors.
+
+### Other Changes
+
+- The peers are `@takazudo/zfb ^9.0.3`, `@takazudo/zudo-doc ^17.0.1`, and
+  `@takazudo/zdtp ^0.11.1`. Version 0.15.0 accepted `^9.0.1`, `^17.0.0`, and
+  `^0.11.0`.
+- The generated starter pins ZFB 9.0.3, zudo-doc 17.0.1, and zdtp 0.11.1,
+  and picks up this engine release (`@takazudo/zudo-sg ^0.15.1`).
+- zudo-doc 17.0.1 keeps the `sidebar-tree-island` subpath. Its ZFB peers are
+  `^9.0.3`. history-server 17.0.1 has no package-specific changes. zdtp
+  0.11.1 does not change the package API.
+- There are no `feat:` or `fix:` commits since 0.15.0, and no breaking
+  commit. The 0.x patch records the peer-floor pins.
+
 ## [0.15.0] - 2026-12-12
 
 This release moves the engine onto ZFB 9.0.1, zudo-doc 17.0.0, and zdtp
