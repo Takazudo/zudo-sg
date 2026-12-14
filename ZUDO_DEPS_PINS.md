@@ -1,5 +1,19 @@
 # ZUDO_DEPS_PINS
 
+## 2026-12-14 — ZFB 9.0.3
+
+`doc/`, the root host, `apps/demo`, the fixtures and the generated starter
+adopt the published ZFB 9.0.3 family (tag `v9.0.3`, gitHead
+`fda56420b987fdd733ead82927811f9cff2138d9`). `@takazudo/zudo-doc`,
+history-server, and `@takazudo/zdtp` stay at 17.0.0 and 0.11.0. The
+create-zudo-doc provenance entries and the TypeScript snapshot stay at
+17.0.0. The starter's `@takazudo/zudo-sg` range stays `^0.15.0`. No scaffold
+templates from create-zudo-doc are regenerated and no local customizations
+are re-applied. The create-zudo-sg starter is regenerated from
+`fixtures/engine-host` so its ZFB pins and release-age exclusions match
+9.0.3. `zfb-adapter-cloudflare` 9.0.3 canonicalizes a symlinked project root
+when packaging Build Output; this repo does not depend on that adapter.
+
 ## 2026-12-12 — ZFB 9.0.1, zudo-doc 17.0.0 and zdtp 0.11.0
 
 `doc/`, the root host, `apps/demo`, the fixtures and the generated starter
