@@ -39,6 +39,7 @@ export default defineConfig({
   },
   test: {
     include: [
+      "packages/react/tests/**/*.test.ts",
       "src/**/__tests__/**/*.test.ts",
       "src/**/__tests__/**/*.test.tsx",
       "scripts/__tests__/**/*.test.ts",
