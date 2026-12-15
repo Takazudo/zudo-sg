@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "zudo-sg gen-token-manifest && node catalog.mjs dev",
     "build": "zudo-sg gen-token-manifest && node catalog.mjs build",
-    "check": "zudo-sg gen-token-manifest && node catalog.mjs generate && tsc --noEmit"
+    "check": "zudo-sg gen-token-manifest && node catalog.mjs generate && tsc6 --noEmit"
   },
   "dependencies": {
     "@takazudo/zdtp": "0.11.1",

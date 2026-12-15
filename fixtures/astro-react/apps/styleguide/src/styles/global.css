@@ -8,3 +8,13 @@
 @import "@takazudo/zudo-doc/page-loading.css";
 @import "@takazudo/zdtp/dashboard/styles.css";
 @import "@takazudo/zudo-sg/styles.css";
+
+/* The CLI token input contains fixed sample colors. Chrome follows the active doc theme. */
+:root {
+  --color-bg: var(--zd-bg);
+  --color-fg: var(--zd-fg);
+  --color-surface: var(--zd-surface);
+  --color-muted: var(--zd-muted);
+  --color-accent: var(--zd-accent);
+  --color-accent-hover: var(--zd-accent-hover);
+}

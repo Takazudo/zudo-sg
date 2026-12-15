@@ -216,7 +216,9 @@ async function waitForCatalog(url: string, signal: AbortSignal) {
 
 export async function devCatalog(options: CatalogOptions) {
   const { base, root, host } = paths(options);
-  generateCatalog(options);
+  // zfb can return last-good HTML when a removed dynamic route fails to re-render.
+  const removed = new Set<string>();
+  let current = new Set(generateCatalog(options).descriptors.map(({ slug }) => slug));
   const port = await freePort();
   const server = await createViteServer({
     ...previewConfig(options),
@@ -227,7 +229,20 @@ export async function devCatalog(options: CatalogOptions) {
       watch: { ignored: ["**/.zfb-build/**", "**/dist/**", "**/.astro/**"] },
       fs: { allow: [root, host] },
       proxy: {
-        [`^(?!${base}frame/)`]: { target: `http://${loopback}:${port}`, ws: true },
+        [`^(?!${base}frame/)`]: {
+          target: `http://${loopback}:${port}`,
+          ws: true,
+          // zfb 9 strips the base before dispatching to zudo-doc 17’s base-prefixed middleware.
+          rewrite(path) {
+            return base !== "/" && path.startsWith(base + "theme-packs/")
+              ? base.slice(0, -1) + path
+              : path;
+          },
+          bypass(request) {
+            const path = request.url?.split("?")[0]?.replace(/\/(?:index\.html)?$/, "");
+            if (path && removed.has(path)) return false;
+          },
+        },
       },
     },
   });
@@ -252,7 +267,10 @@ export async function devCatalog(options: CatalogOptions) {
       clearTimeout(timer);
       timer = setTimeout(() => {
         try {
-          generateCatalog(options);
+          const next = new Set(generateCatalog(options).descriptors.map(({ slug }) => slug));
+          for (const slug of current) removed.add(`${base}components/${encodeURIComponent(slug)}`);
+          for (const slug of next) removed.delete(`${base}components/${encodeURIComponent(slug)}`);
+          current = next;
           server.ws.send({ type: "full-reload" });
         } catch (error) {
           const message = String(error);

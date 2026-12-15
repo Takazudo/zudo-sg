@@ -52,7 +52,7 @@ describe("root zfb integration contract", () => {
 
   it("keeps the root bundle boundary and image dimensions enabled", () => {
     expect(config.bundle).toEqual({
-      exclude: ["apps/demo/**", "doc/**"],
+      exclude: ["apps/demo/**", "doc/**", "fixtures/astro-react/**", "packages/create-zudo-sg/dist/astro-react/**"],
       mainFields: ["main", "module"],
       external: ["msw", "msw/browser"],
     });
