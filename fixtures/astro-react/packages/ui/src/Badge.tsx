@@ -10,7 +10,11 @@ export function ThemeProvider({ theme, children }: { theme: Theme; children: Rea
 
 export function Badge({ label }: { label: string }) {
   const theme = useContext(ThemeContext);
-  return <span data-ui="badge" data-theme={theme} className={styles.badge}>{label}</span>;
+  return (
+    <span data-ui="badge" data-theme={theme} className={styles.badge}>
+      {label}
+    </span>
+  );
 }
 
 const preference = "(prefers-color-scheme: dark)";
@@ -34,5 +38,9 @@ function currentTheme(): Theme {
 
 export function MemberBadge({ label }: { label: string }) {
   const theme = useSyncExternalStore(subscribe, currentTheme, (): Theme => "light");
-  return <ThemeProvider theme={theme}><Badge label={label} /></ThemeProvider>;
+  return (
+    <ThemeProvider theme={theme}>
+      <Badge label={label} />
+    </ThemeProvider>
+  );
 }

@@ -13,15 +13,25 @@ const versions = new Map(
 );
 
 // Keep build output, dev caches and local tarballs out of published starters.
-const paths = globSync([
-  ".gitignore", "package.json", "pnpm-workspace.yaml", "README.md",
-  "apps/*/{package,tsconfig}.json", "apps/*/*.mjs",
-  "apps/website/src/pages/*.astro",
-  "apps/styleguide/zfb.config.ts", "apps/styleguide/pages/**/*.tsx",
-  "apps/styleguide/src/styleguide/.gitkeep",
-  "apps/styleguide/src/config/*.ts", "apps/styleguide/src/styles/*.css",
-  "packages/ui/{package,tsconfig}.json", "packages/ui/src/*.{svg,tsx,css}",
-], { cwd: fixture });
+const paths = globSync(
+  [
+    ".gitignore",
+    "package.json",
+    "pnpm-workspace.yaml",
+    "README.md",
+    "apps/*/{package,tsconfig}.json",
+    "apps/*/*.mjs",
+    "apps/website/src/pages/*.astro",
+    "apps/styleguide/zfb.config.ts",
+    "apps/styleguide/pages/**/*.tsx",
+    "apps/styleguide/src/styleguide/.gitkeep",
+    "apps/styleguide/src/config/*.ts",
+    "apps/styleguide/src/styles/*.css",
+    "packages/ui/{package,tsconfig}.json",
+    "packages/ui/src/*.{svg,tsx,css}",
+  ],
+  { cwd: fixture },
+);
 for (const path of paths) {
   const source = join(fixture, path);
   const destination = join(target, path === ".gitignore" ? "_gitignore" : path);
