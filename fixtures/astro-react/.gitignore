@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.zfb/
+.zfb-build/
+.zudo-doc/
+.zudo-sg/
+.tarball/
+apps/styleguide/src/story-descriptors.ts
+apps/styleguide/src/styleguide/token-manifest.ts
+apps/styleguide/public/frame/

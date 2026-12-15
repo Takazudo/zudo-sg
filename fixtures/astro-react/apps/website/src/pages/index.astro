@@ -1,0 +1,37 @@
+---
+import "@example/ui/tokens.css";
+import { Button } from "@example/ui/Button";
+import { Card } from "@example/ui/Card";
+import { Counter } from "@example/ui/Counter";
+import { TextField } from "@example/ui/TextField";
+import { MemberBadge } from "@example/ui/Badge";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Field journal</title>
+  </head>
+  <body>
+    <main>
+      <h1>Field journal</h1>
+      <MemberBadge label="Member" client:load />
+      <Card title="Field notes" description="A morning in the mountains." />
+      <Counter label="Count" initial={0} client:load />
+      <TextField label="Email" />
+      <Button label="Contact us" disabled={false} />
+      <Button label="Contact us" disabled={true} />
+    </main>
+  </body>
+</html>
+<style>
+  main {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    max-width: 35rem;
+    margin-inline: auto;
+    padding: 1rem;
+  }
+</style>

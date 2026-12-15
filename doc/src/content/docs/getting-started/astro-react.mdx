@@ -1,0 +1,179 @@
+---
+title: Share React components with Astro
+sidebar_position: 3
+description: Serve existing React components in an Astro website and in a separate zudo-sg catalog with a Vite preview.
+---
+
+Use the default initializer for native zudo-react stories. Choose
+`astro-react` when an application already uses ordinary React components.
+The example has three directories.
+
+| Directory | Responsibility |
+| --- | --- |
+| `apps/website` | Astro and its official React integration render the website. |
+| `packages/ui` | One copy of each React component, its CSS and assets, and co-located stories. |
+| `apps/styleguide` | zfb serves the zudo-doc catalog and zudo-react controls. Vite serves the React iframe on the same origin. |
+
+The website imports UI modules directly. It can deploy without the catalog,
+its zudo-wind styles or the repository's Vite+ development tools. The preview
+uses ordinary Vite APIs. Its React root, context and CSS live inside the frame.
+
+## Try the packed example before release
+
+From a zudo-sg checkout with Node 26.13.1 and pnpm 12.26.0, install dependencies
+and provision Chromium for the browser checks.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+node scripts/verify-astro-react-install.mjs --keep
+```
+
+The verifier prints the generated project directory. It packs the initializer,
+runs its CLI outside the checkout, replaces the engine and both adapters with
+local tarballs, then installs the generated workspace. Keep the surrounding
+temporary directory while using this example because the tarballs are siblings
+of the generated project.
+
+Registry installation requires releases of `@takazudo/zudo-sg-react` and
+`@takazudo/zudo-sg-vite` in the template's compatible ranges and a release
+of `create-zudo-sg` containing the template. **After those releases**, use
+the following command in an empty parent directory.
+
+```sh
+pnpm create zudo-sg@latest journal --template astro-react --no-install
+cd journal
+pnpm install
+```
+
+## Run the two apps
+
+In the generated workspace run `pnpm check` to validate the library and catalog.
+Run `pnpm dev` to start zfb and Vite together. Open the printed catalog URL,
+select **Counter**, and click the counter. Change its label in the controls.
+The count should survive a label edit. Reset the preview to start over.
+
+In another terminal, run `pnpm dev:website` in the same workspace. Astro
+renders the static card and buttons on the server. The page uses
+`<Counter label="Count" initial={0} client:load />` to hydrate the counter.
+Edit `packages/ui/src/Counter.tsx` and `controls.module.css` to see both
+applications update. Story additions, renames and deletions trigger discovery
+again. A story edit can reload the frame and reset its local state.
+
+## Add the catalog to an existing Astro workspace
+
+1. Generate a sibling project. The initializer refuses a non-empty destination.
+   Keep your Astro configuration, routes and component implementations.
+2. Copy only its `apps/styleguide` into an unused workspace directory.
+   Include that directory in the workspace package globs. Carry over the
+   relevant generated-file exclusions from the example's `.gitignore`.
+3. Copy the React adapter and engine development dependency entries from the
+   example UI package into the package that owns stories. Keep React and
+   ReactDOM versions aligned across the library, website and catalog.
+   If using local tarballs, adjust file paths relative to each new manifest.
+4. In `apps/styleguide/catalog.mjs`, set `root` to the common source root
+   relative to the catalog directory. Set `stories` and `styles` relative
+   to that root. For example, for components under `apps/website/src/ui`
+   use the following options in the existing command dispatch.
+
+```js
+{
+  root: "../..",
+  stories: "apps/website/src/ui/**/*.stories.tsx",
+  styles: ["apps/website/src/styles/tokens.css"],
+  alias: { "@ui": "apps/website/src/ui" },
+  base: process.env.ZUDO_SG_BASE ?? "/",
+}
+```
+
+Run `pnpm install` from the workspace root, then
+`pnpm --dir apps/styleguide dev`. The existing Astro dev command stays the same.
+If a component needs a router, session or framework data, provide a React
+fixture or wrapper with representative values. Native Astro templates and
+server-only modules cannot run in a browser iframe. The example targets
+Astro. Next.js compatibility has not been verified.
+
+## Author a story beside a component
+
+Save this as `Button.stories.tsx` alongside the named `Button` export.
+
+```tsx
+import { defineStory, type StoryVariant } from "@takazudo/zudo-sg-react";
+import { Button } from "./Button";
+
+export default defineStory({
+  title: "Components/Button",
+  slug: "button",
+  component: Button,
+  controls: {
+    label: { type: "text" },
+    disabled: { type: "boolean" },
+  },
+});
+
+export const Primary = {
+  props: { label: "Contact us", disabled: false },
+} satisfies StoryVariant<typeof Button>;
+
+export const Disabled = {
+  props: { label: "Contact us", disabled: true },
+} satisfies StoryVariant<typeof Button>;
+```
+
+The title supplies the category and display name. Use `category`, `description`,
+`order` and `id` for explicit metadata. Keep the slug and variant export names
+stable because they identify bookmarks, source, loaders and captures.
+The Code panel displays the story source. Keep secrets and private data out
+of all published stories.
+
+Discovery reads syntax without importing components. Use inline JSON literals
+for metadata, controls and props. Give every control an initial prop in every
+variant. For callbacks, JSX or hooks, use a React fixture component accepting
+serializable props and construct complex values inside it. A variant may
+supply a `render` component. A story-level `wrapper` gets `children` and
+`theme` so it can mount a provider. See `Badge.stories.tsx` for the context
+example.
+
+Import CSS Modules in components and list global CSS in `styles`. Import the
+same token file in Astro. Scope overrides with `[data-theme="dark"]`.
+Use a relative `url()` in CSS for fonts and import an image with `?url`
+for a common URL string across both bundlers. The iframe cannot inherit
+catalog styles.
+
+## Build and deploy
+
+```sh
+pnpm build
+ZUDO_SG_BASE=/styleguide/ pnpm build:catalog
+```
+
+The first command builds both applications with a root catalog. The second
+rebuilds just the catalog below `/styleguide/`. Serve `apps/styleguide/dist`
+at the selected URL prefix including the frame and assets. For example,
+mount the contents of that directory at `/styleguide/` and visit
+`/styleguide/components/counter` for the second build. Deploy
+`apps/website/dist` independently. Keep the catalog and frame on one origin
+and preserve the configured path prefix. Static hosts should serve directory
+index files for page URLs.
+
+## Migrate a custom descriptor host
+
+Keep the zfb host and its token configuration. Move any existing
+`src/story-descriptors.ts` to a safe location before generating. The adapter
+refuses to overwrite authored files. Import `{ base }` from `"./.zudo-sg/base"`
+in `zfb.config.ts` and pass it to `zudoDoc` so both builds share the URL prefix. Replace handwritten descriptor
+and loader generation with the example's `catalog.mjs` commands. Configure
+`registry` with mode `descriptor` and module `./src/story-descriptors.ts`,
+and `externalPreview` with URL `/frame/` and runtime `external-v1`.
+The adapter reuses the engine protocol. Remove custom message listeners once
+the new frame handles each variant. Existing hosts can continue to supply
+their own [descriptor registry and preview](../reference/descriptor-mode.mdx).
+
+If the frame is empty, check the frame URL and origin, then confirm that
+the slug and named export match. For an invalid story, fix the file and
+line in the diagnostic and save again. For a render error, correct the
+offending control or reset the preview. A negative initial value in the
+example counter deliberately exercises this path. If the dev port is in use,
+set `ZUDO_SG_PORT` to a free port. Run the provided scripts before invoking
+zfb directly because they generate the base, descriptor module and token
+manifest.

@@ -60,8 +60,9 @@ export default defineConfig({
   // same reason (#649 doc-site split): it is a standalone zudo-doc workspace
   // with its own build/deploy, and root markdown-link resolution no longer
   // registers `doc/src/content/docs` as a link-resolution source.
+  // Only Vite can transform the Astro fixture’s asset imports and its packed template copy.
   bundle: {
-    exclude: ["apps/demo/**", "doc/**"],
+    exclude: ["apps/demo/**", "doc/**", "fixtures/astro-react/**", "packages/create-zudo-sg/dist/astro-react/**"],
     mainFields: ["main", "module"],
     external: ["msw", "msw/browser"],
   },

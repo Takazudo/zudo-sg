@@ -359,6 +359,10 @@ try {
     helper.validateExternalCatalogAssets({ manifest: outputs.manifest, projectRoot: host, assetRoot: path.join(host, "dist", base.slice(1)), captures });
     await assertReactDescriptorHostContracts({ hostDir: host, base, captures });
     await browserProof(browser, base);
+    if (process.env.ZUDO_SG_VISUALS === "1") {
+      const { captureCatalogVisuals } = await import("./verify-react-catalog-visuals.mjs");
+      await captureCatalogVisuals(browser, host, base);
+    }
   }
   }
   console.log("PASS: packed React descriptor host contract");

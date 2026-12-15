@@ -44,6 +44,11 @@ describe("parseArgs", () => {
     });
   });
 
+  it("restricts the template to bundled names", () => {
+    expect(parseArgs(["demo", "--template", "astro-react"]).template).toBe("astro-react");
+    expect(() => parseArgs(["demo", "--template", "../demo"])).toThrow(/--template/);
+  });
+
   it("rejects more than one project directory", () => {
     expect(() => parseArgs(["one", "two"])).toThrow(/at most one project directory/);
   });
@@ -62,6 +67,22 @@ describe("validateProjectName", () => {
 });
 
 describe("run", () => {
+  it("prints Astro commands and refuses to overwrite an existing project", async () => {
+    const cwd = await mkdtemp(join(tmpdir(), "create-zudo-sg-astro-"));
+    temporaryDirectories.push(cwd);
+    const output: string[] = [];
+    const options = {
+      argv: ["journal", "--template", "astro-react", "--no-install"],
+      cwd,
+      output: (message: string) => output.push(message),
+      templateDir: fixtureDir,
+    };
+    await run(options);
+    expect(output.at(-1)).toContain("pnpm dev:website");
+    expect(output.at(-1)).not.toContain("gen-registry");
+    await expect(run(options)).rejects.toThrow(/not empty/);
+  });
+
   it("scaffolds with no install by default and prints the exact next steps", async () => {
     const root = await mkdtemp(join(tmpdir(), "create-zudo-sg-cli-"));
     temporaryDirectories.push(root);

@@ -34,6 +34,7 @@ create-zudo-sg [project-dir] [options]
 | --- | --- |
 | `[project-dir]` | Directory to create. If omitted, the CLI prompts when it has a TTY. |
 | `--name <pkg-name>` | Package name written to the generated `package.json`; defaults to the directory basename. |
+| `--template <name>` | Choose `default` (zudo-react) or `astro-react` (shared React UI). |
 | `--install` | Run `pnpm install` after copying the template. |
 | `--no-install` | Do not install dependencies (the default). |
 | `--yes` | Do not prompt. A project directory is required with this flag. |
@@ -45,7 +46,24 @@ npm's lowercase package-name rules; scoped names are accepted with
 `--name @scope/project`. The initializer does not add feature prompts or
 overwrite an existing project.
 
-## What the scaffold contains
+## Astro and React workspace
+
+After the initializer and both adapters are released, use
+`pnpm create zudo-sg@latest example --template astro-react`. Until then,
+verify with packed local versions of the initializer, engine,
+`@takazudo/zudo-sg-react` and `@takazudo/zudo-sg-vite`.
+
+Run `pnpm install` and `pnpm check` in the generated directory. Use `pnpm dev`
+for the catalog and its preview and `pnpm dev:website` in a second terminal
+for Astro. Both consume the same TSX files under `packages/ui/src`. Use
+`pnpm build` for both static sites. The generated README covers subdirectory
+deployment and adding the catalog to an existing workspace.
+
+The package build stages this template from `fixtures/astro-react` into
+`dist/astro-react`. Keep fixture paths in `scripts/build-astro-template.mjs`
+synchronized when adding new file types.
+
+## What the default scaffold contains
 
 The template is a minimal host, not a copy of this repository's full site. It
 contains:
