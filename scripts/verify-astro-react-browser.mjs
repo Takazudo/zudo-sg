@@ -104,6 +104,27 @@ async function compare(page, web, catalog, prefix, scheme) {
   const results = {};
   await page.goto(catalog + "components");
   await check(page.locator("html")).toHaveAttribute("data-theme", scheme);
+  const chrome = await page
+    .locator("main h1")
+    .first()
+    .evaluate((el) => {
+      const context = document.createElement("canvas").getContext("2d");
+      function luminance(color) {
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data, (value) => {
+          const c = value / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+      const bg = luminance(getComputedStyle(document.body).backgroundColor);
+      const fg = luminance(getComputedStyle(el).color);
+      return { bg, contrast: (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05) };
+    });
+  assert(chrome.contrast >= 3, JSON.stringify(chrome));
+  assert.equal(chrome.bg < 0.5, scheme === "dark");
+  results.chrome = chrome;
   for (const slug of slugs) {
     await check(page.locator('a[href$="/components/' + slug + '"]').first()).toBeAttached();
   }
