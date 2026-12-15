@@ -69,6 +69,9 @@ async function counterChecks(page, frame, prefix) {
   const diagnostic = frame.locator("[data-sg-runtime-error]");
   await check(diagnostic).toContainText("Invalid count");
   assert.equal(await diagnostic.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
+  await check
+    .poll(() => diagnostic.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight))
+    .toBe(true);
   await section.screenshot({ ...opts, path: prefix + "-failure.png" });
   await initial.fill("2");
   await check(counter).toHaveText("Current: 2");

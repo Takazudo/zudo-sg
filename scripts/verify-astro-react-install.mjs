@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import {
   access,
+  cp,
   mkdir,
   mkdtemp,
   readFile,
@@ -116,42 +117,57 @@ function build(base) {
   });
 }
 
-async function verifyCaptures(browser, origin, base) {
+async function verifyCaptures(browser, base) {
   const require = createRequire(path.join(catalog, "package.json"));
   const installed = (name) => import(pathToFileURL(require.resolve(name)));
-  const { discoverStories } = await installed("@takazudo/zudo-sg-vite");
+  const { discoverStories, buildCatalog } = await installed("@takazudo/zudo-sg-vite");
   const api = await installed("@takazudo/zudo-sg/registry/external-catalog-node");
-  const outputs = discoverStories({
+  const options = {
     root: project,
     stories: "packages/ui/src/**/*.stories.tsx",
-    capture: { width: 640, height: 400 },
-  });
+    catalogRoot: catalog,
+    base,
+    styles: ["packages/ui/src/tokens.css", "apps/styleguide/src/styles/runtime.css"],
+  };
+  const size = { width: 640, height: 400 };
+  const outputs = discoverStories({ ...options, capture: size });
   const manifest = api.validateExternalCatalogOutputs(outputs);
   assert.equal(manifest.length, 6);
-  const assetRoot = path.join(evidence, base === "/" ? "root" : "sub");
-  await mkdir(assetRoot);
+  const assetRoot = path.join(catalog, "dist");
+  const receipts = path.join(evidence, base === "/" ? "root" : "sub");
+  await mkdir(receipts);
   const assets = { manifest, projectRoot: project, assetRoot };
   const page = await browser.newPage();
   try {
-    const captures = await api.captureExternalCatalogImages({
-      ...assets,
-      origin,
-      base,
-      previewUrl: "/frame/",
-      page: {
-        goto: (url) => page.goto(url),
-        setViewportSize: (size) => page.setViewportSize(size),
-        whenStable: async () => {
-          await page.waitForFunction(() => window.zudoSgPreview?.getSnapshot().ready);
-          return page.evaluate(() => window.zudoSgPreview.whenStable());
+    const captures = await buildCatalog({
+      ...options,
+      capture: {
+        ...size,
+        page: {
+          goto: (url) => page.goto(url),
+          setViewportSize: (size) => page.setViewportSize(size),
+          whenStable: async () => {
+            await page.waitForFunction(() => window.zudoSgPreview?.getSnapshot().ready);
+            return page.evaluate(() => window.zudoSgPreview.whenStable());
+          },
+          getSnapshot: () => page.evaluate(() => window.zudoSgPreview.getSnapshot()),
+          screenshot: (options) => page.screenshot(options),
         },
-        getSnapshot: () => page.evaluate(() => window.zudoSgPreview.getSnapshot()),
-        screenshot: (options) => page.screenshot(options),
       },
     });
     assert.equal(captures.length, manifest.length);
     api.validateExternalCatalogAssets({ ...assets, captures });
-    await writeFile(path.join(assetRoot, "captures.json"), JSON.stringify(captures, null, 2));
+    const index = await readFile(path.join(assetRoot, "components/index.html"), "utf8");
+    for (const { slug } of outputs.descriptors) {
+      assert(
+        index.includes(base + "frame/captures/" + slug + "/Primary.png"),
+        slug + " has no thumbnail",
+      );
+    }
+    await cp(path.join(assetRoot, "frame/captures"), path.join(receipts, "frame/captures"), {
+      recursive: true,
+    });
+    await writeFile(path.join(receipts, "captures.json"), JSON.stringify(captures, null, 2));
   } finally {
     await page.close();
   }
@@ -173,7 +189,6 @@ try {
     try {
       const sg = await startBuiltHost(path.join(catalog, "dist"), base);
       try {
-        await verifyCaptures(browser, sg.origin, base);
         await verifyProduction({ browser, site: site.origin, catalog: sg.origin + base, evidence });
       } finally {
         await sg.close();
@@ -181,6 +196,7 @@ try {
     } finally {
       await site.close();
     }
+    await verifyCaptures(browser, base);
   }
   await verifyDev({ browser, project, evidence });
   console.log("PASS: packed Astro + React catalog");
