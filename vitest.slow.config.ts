@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite-plus";
 
 // Slow tier: real `zfb build` / `zfb dev` runs against a temp copy of the host
 // (`pnpm test:slow`). Excluded from `pnpm test:unit` by vitest.config.ts.

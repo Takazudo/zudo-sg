@@ -40,6 +40,15 @@ router) is covered by T0 unit tests today, with L4 E2E coverage added in T1.
 
 ## Commands
 
+Use Node 26.13.1 and pnpm 12.26.0. Run `pnpm install --frozen-lockfile` and
+`pnpm check:tooling` before pushing. This runs Oxlint and Oxfmt via the local
+Vite+ CLI with task caching off. Reduce the 22-warning baseline as existing
+findings are addressed. Formatting starts with the Vite and Vitest configs
+and setup files to avoid rewriting legacy source. Run `pnpm fmt` to fix them.
+Lefthook continues to format Markdown. `pnpm test:unit` and `pnpm test:slow`
+use `vp test` with separate configurations. Keep using `pnpm dev` and
+`pnpm build` for the zfb catalog.
+
 ### T0 — Inner loop (run constantly while implementing)
 
 ```bash

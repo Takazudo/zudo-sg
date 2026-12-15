@@ -65,6 +65,9 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
+      - name: Oxlint and Oxfmt
+        run: pnpm check:tooling
+
       - name: Design token lint
         run: pnpm run lint:tokens
 

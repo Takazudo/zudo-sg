@@ -37,8 +37,12 @@
     "check:token-manifest": "node scripts/ensure-styleguide-build.mjs && zudo-sg gen-token-manifest --check",
     "contrast:audit": "tsx scripts/contrast-audit.ts",
     "lint:tokens": "node $(realpath node_modules/@takazudo/zudo-design-token-lint/dist/cli.js)",
-    "test:unit": "node scripts/ensure-styleguide-build.mjs && vitest run",
-    "test:slow": "node scripts/ensure-styleguide-build.mjs && vitest run --config vitest.slow.config.ts",
+    "lint": "vp lint --max-warnings 22",
+    "fmt": "vp fmt vite.config.ts vitest*.ts packages/*/vitest*.ts",
+    "fmt:check": "vp fmt --check vite.config.ts vitest*.ts packages/*/vitest*.ts",
+    "check:tooling": "vp run --no-cache lint && vp run --no-cache fmt:check",
+    "test:unit": "node scripts/ensure-styleguide-build.mjs && vp test run",
+    "test:slow": "node scripts/ensure-styleguide-build.mjs && vp test run --config vitest.slow.config.ts",
     "test:e2e": "node scripts/ensure-styleguide-build.mjs && playwright test",
     "test:e2e:ci": "node scripts/ensure-styleguide-build.mjs && playwright test",
     "b4push": "bash scripts/run-b4push.sh",
@@ -74,8 +78,9 @@
     "tsx": "^4.23.15",
     "@typescript/native": "npm:typescript@^7.0.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "8.4.2",
-    "vitest": "5.1.2"
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
   },
   "msw": {
     "workerDirectory": [

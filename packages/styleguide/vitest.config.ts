@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite-plus";
 
 // Package-scoped config: `pnpm --filter @takazudo/zudo-sg test`. The root
 // vitest config also includes `packages/styleguide/src/**/__tests__/**`, so

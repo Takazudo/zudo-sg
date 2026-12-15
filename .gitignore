@@ -43,3 +43,4 @@ worktrees/
 
 # zfb dev/build writes a transient Tailwind entry into src/styles/
 src/styles/zfb-tailwind-entry-*.css
+.vitest/
