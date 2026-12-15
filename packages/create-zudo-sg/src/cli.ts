@@ -14,6 +14,7 @@ export const VERSION = "0.1.0";
 
 export interface CliArgs {
   destination?: string;
+  template?: "default" | "astro-react";
   name?: string;
   install?: boolean;
   yes?: boolean;
@@ -41,6 +42,7 @@ export function parseArgs(argv: string[] = process.argv.slice(2)): CliArgs {
       help: { type: "boolean" },
       install: { type: "boolean" },
       name: { type: "string" },
+      template: { type: "string" },
       noInstall: { type: "boolean" },
       version: { type: "boolean" },
       yes: { type: "boolean" },
@@ -59,6 +61,12 @@ export function parseArgs(argv: string[] = process.argv.slice(2)): CliArgs {
   const args: CliArgs = {};
   const [destination] = parsed.positionals;
   if (destination !== undefined) args.destination = destination;
+  if (values.template !== undefined) {
+    if (values.template !== "default" && values.template !== "astro-react") {
+      throw new CliUsageError("Expected --template default or astro-react");
+    }
+    args.template = values.template;
+  }
   if (typeof values.name === "string") args.name = values.name;
   if (values.help === true) args.help = true;
   if (values.version === true) args.version = true;
@@ -128,6 +136,7 @@ export function printHelp(output: (message: string) => void = console.log): void
 Create a new pnpm-based zudo-sg styleguide project.
 
 Options:
+  --template <name>  Choose default or astro-react
   --name <pkg-name>  Package name written to package.json
   --install          Run pnpm install after scaffolding
   --no-install       Do not install dependencies (the default)
@@ -203,7 +212,9 @@ export async function run(options: RunOptions = {}): Promise<string | undefined>
   const scaffoldOptions: ScaffoldOptions = {
     targetDir,
     projectName,
-    templateDir: options.templateDir ?? DEFAULT_TEMPLATE_DIR,
+    templateDir: options.templateDir ?? (args.template === "astro-react"
+      ? resolve(DEFAULT_TEMPLATE_DIR, "../../dist/astro-react")
+      : DEFAULT_TEMPLATE_DIR),
   };
   await scaffold(scaffoldOptions);
 
@@ -216,7 +227,19 @@ export async function run(options: RunOptions = {}): Promise<string | undefined>
   }
 
   output(`Created ${displayDestination}`);
-  printNextSteps(displayDestination, output);
+  if (args.template === "astro-react") {
+    output([
+      `cd ${shellEscapePath(displayDestination)}`,
+      "pnpm install",
+      "pnpm check",
+      "pnpm build",
+      "pnpm dev",
+      "# In a second terminal in the project directory",
+      "pnpm dev:website",
+    ].join("\n"));
+  } else {
+    printNextSteps(displayDestination, output);
+  }
   return targetDir;
 }
 

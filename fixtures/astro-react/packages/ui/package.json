@@ -1,0 +1,26 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@example/ui",
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./*": "./src/*.tsx"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/node": "26.6.11",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vite": "8.4.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@takazudo/zudo-sg": "file:../../.tarball/zudo-sg-engine.tgz",
+    "@takazudo/zudo-sg-react": "file:../../.tarball/zudo-sg-react.tgz"
+  }
+}

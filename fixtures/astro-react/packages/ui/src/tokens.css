@@ -1,0 +1,13 @@
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#ffffff, #0f172a);
+  --ink: light-dark(#0f172a, #f8fafc);
+  --action: light-dark(#1e40af, #93c5fd);
+  --focus: light-dark(#2563eb, #facc15);
+  font: 16px/1.5 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+}
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+body { margin: 0; }

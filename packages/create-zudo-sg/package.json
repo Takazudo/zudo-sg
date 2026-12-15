@@ -43,7 +43,7 @@
   ],
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "build": "pnpm clean && tsc",
+    "build": "pnpm clean && tsc && node scripts/build-astro-template.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vp test run",
     "check": "pnpm typecheck && pnpm build && pnpm test"

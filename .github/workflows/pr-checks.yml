@@ -219,7 +219,36 @@ jobs:
         run: pnpm exec playwright install chromium --with-deps
 
       - name: Verify React descriptor-host foreign install
-        run: pnpm verify:react-descriptor-host-install
+        env:
+          ZUDO_SG_VISUALS: "1"
+        run: pnpm verify:react-descriptor-host-install --keep
+
+      - name: Retain React laboratory screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: laboratory-${{ github.event.pull_request.head.sha }}
+          path: /tmp/react-descriptor-host-*/artifacts/visuals
+          retention-days: 14
+
+  astro-react-install:
+    name: Packed Astro and React catalog
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install chromium --with-deps
+      - run: pnpm verify:astro-react-install --keep
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+      - name: Retain matched Astro and catalog screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: astro-react-${{ github.event.pull_request.head.sha }}
+          path: /tmp/astro-zudo-sg-*/artifacts
+          retention-days: 14
 
   # ---------------------------------------------------------------------------
   # Job: create-zudo-sg initializer foreign-install proof (#737)

@@ -1,0 +1,14 @@
+{
+  "name": "astro-react-example",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": { "node": ">=26.13.1 <27" },
+  "scripts": {
+    "dev": "pnpm --dir apps/styleguide dev",
+    "dev:website": "pnpm --dir apps/website dev",
+    "build": "pnpm build:website && pnpm build:catalog",
+    "build:website": "pnpm --dir apps/website build",
+    "build:catalog": "pnpm --dir apps/styleguide build",
+    "check": "pnpm --dir packages/ui check && pnpm --dir apps/styleguide check"
+  }
+}
