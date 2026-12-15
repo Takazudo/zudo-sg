@@ -1,4 +1,4 @@
-import { configDefaults, defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vite-plus";
 import { resolve } from "node:path";
 
 const rootDir = import.meta.dirname;

@@ -65,6 +65,9 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
+      - name: Oxlint and Oxfmt
+        run: pnpm check:tooling
+
       - name: Design token lint
         run: pnpm run lint:tokens
 
@@ -130,6 +133,8 @@ jobs:
 
       - name: Run unit tests
         run: pnpm test:unit
+      - name: Verify injected islands in production and dev
+        run: pnpm test:slow
 
   # ---------------------------------------------------------------------------
   # Job: Styleguide engine foreign-install proof (#665)

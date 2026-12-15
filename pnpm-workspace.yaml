@@ -1,6 +1,8 @@
 trustPolicyExclude:
   - undici-types@6.21.0
 overrides:
+  vite@*: "catalog:"
+  vitest@*: "catalog:"
   "@codemirror/view": "6.44.3"
 packages:
   - "."
@@ -36,3 +38,7 @@ minimumReleaseAgeExclude:
   - '@playwright/test@1.65.2'
   - playwright-core@1.65.2
   - playwright@1.65.2
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vitest: 5.1.2
+  vite-plus: 1.10.0

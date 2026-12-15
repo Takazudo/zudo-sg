@@ -14,7 +14,7 @@
   },
   "scripts": {
     "typecheck": "node ../../scripts/ensure-styleguide-build.mjs && tsc --noEmit",
-    "test": "node ../../scripts/ensure-styleguide-build.mjs && vitest run --config vitest.config.ts",
+    "test": "node ../../scripts/ensure-styleguide-build.mjs && vp test run --config vitest.config.ts",
     "check": "pnpm run typecheck && pnpm run test"
   },
   "dependencies": {
@@ -33,8 +33,9 @@
     "jsdom": "^31.2.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "8.4.2",
-    "vitest": "5.1.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:",
     "postcss": "^8.5.34"
   },
   "engines": {
