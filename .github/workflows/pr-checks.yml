@@ -133,6 +133,8 @@ jobs:
 
       - name: Run unit tests
         run: pnpm test:unit
+      - name: Verify injected islands in production and dev
+        run: pnpm test:slow
 
   # ---------------------------------------------------------------------------
   # Job: Styleguide engine foreign-install proof (#665)
