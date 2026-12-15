@@ -147,7 +147,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json",
+    "build": "vp pack && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vp test run --config vitest.config.ts",
     "check:no-host-alias": "node scripts/check-no-host-alias.mjs",
@@ -182,7 +182,6 @@
     "@types/node": "^26.6.12",
     "culori": "^4.0.2",
     "happy-dom": "21.0.4",
-    "tsup": "^9.0.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "catalog:",

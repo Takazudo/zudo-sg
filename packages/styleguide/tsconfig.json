@@ -19,7 +19,7 @@
   },
   "include": [
     "src/**/*",
-    "tsup.config.ts",
+    "vite.config.ts",
     "vitest.config.ts",
     // Ambient types for virtual:zudo-doc-route-context / -chrome-bindings (src/routes/_chrome.tsx).
     "node_modules/@takazudo/zudo-doc/virtual-modules.d.ts"

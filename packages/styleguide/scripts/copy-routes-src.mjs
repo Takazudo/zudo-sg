@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Mirrors `src/routes/*.{ts,tsx}` → `routes-src/` (ADR
 // docs/adr/styleguide-engine.md decision 2), rewriting parent-relative imports
-// to bare `@takazudo/zudo-sg/*` specifiers. Runs in the tsup `onSuccess` chain.
+// to bare `@takazudo/zudo-sg/*` specifiers. Runs in the tsdown `onSuccess` chain.
 // Model: zudo-doc's scripts/copy-routes-src.mjs.
 //
 // Why `.tsx` source: zfb extracts a dynamic route's `paths()` by AST from the

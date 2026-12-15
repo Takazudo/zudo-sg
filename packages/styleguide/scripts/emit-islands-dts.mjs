@@ -3,7 +3,7 @@
 // subpath. `src/islands.ts` is excluded from tsconfig.build.json because its
 // `../routes-src/_preview-app.tsx` import would pull route sources (outside
 // `rootDir`, typed by zfb virtual modules) into the declaration pass. Runs in
-// the tsup `onSuccess` chain.
+// the tsdown `onSuccess` chain.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
