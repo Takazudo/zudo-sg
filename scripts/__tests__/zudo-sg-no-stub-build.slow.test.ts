@@ -54,6 +54,23 @@ function attr(name: string, value: string): RegExp {
   return new RegExp(`${name}=(?:"${escaped}"|${escaped}(?=[\\s>]))`);
 }
 
+// zfb 9 emits basenames for package sources outside the copied host and
+// Rolldown may use template literals in place of quoted string literals.
+function assertIslandRegistrations(bundle: string): void {
+  const registrations = Array.from(
+    bundle.matchAll(/__zfb_register\(\s*[^,]+,\s*["'`][^"'`]+["'`],\s*["'`]([^"'`]+)["'`],\s*["'`]([^"'`]+)["'`]\s*\)/g),
+    ([, name, source]) => ({ name, source }),
+  );
+  for (const name of ENGINE_ISLANDS) {
+    const entries = registrations.filter((entry) => entry.name === name);
+    expect(entries, name).toHaveLength(1);
+    if (name === "ConfiguredPreviewApp") {
+      expect(entries[0]!.source).toMatch(/^(?:.*\/routes-src\/)?_preview-app\.tsx$/);
+      expect(existsSync(join(hostDir, "node_modules/@takazudo/zudo-sg/routes-src/_preview-app.tsx"))).toBe(true);
+    }
+  }
+}
+
 let hostDir: string;
 let buildLog = "";
 let devServer: ChildProcess | undefined;
@@ -217,7 +234,7 @@ describe("no-stub build: engine routes own /components, /components/[slug], /com
     const manifests = readdirSync(join(hostDir, "dist/assets")).filter((f) => /^islands-.*\.js$/.test(f));
     expect(manifests.length).toBeGreaterThan(0);
     const bundle = manifests.map((f) => read(`dist/assets/${f}`)).join("\n");
-    for (const name of ENGINE_ISLANDS) expect(bundle).toContain(`"${name}"`);
+    assertIslandRegistrations(bundle);
   });
 
   it("renders the token dashboards and the Preview tokens island on /tokens", () => {
@@ -255,10 +272,7 @@ describe("no-stub dev: zfb dev registers the engine islands from the injected ro
       expect(preview).toMatch(/<script[^>]+src="?\/assets\/islands\.js/);
 
       const bundle = await (await fetch(`${origin}/assets/islands.js`)).text();
-      for (const name of ENGINE_ISLANDS) expect(bundle).toContain(name);
-      // Proves the entry comes from the package route source (the injected
-      // route entrypoint), not from a host-side import — the seed is gone.
-      expect(bundle).toMatch(/__zfb_register\([^)]*"ConfiguredPreviewApp",\s*"[^"]*\/routes-src\/_preview-app\.tsx"\)/);
+      assertIslandRegistrations(bundle);
       expect(log).not.toMatch(/island marker name collision/);
       expect(log).not.toMatch(NO_REGISTRY_ENTRY);
     } finally {
