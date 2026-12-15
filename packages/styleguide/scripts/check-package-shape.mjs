@@ -10,10 +10,10 @@
 //
 // Usage: node scripts/check-package-shape.mjs   (exit 1 on any violation)
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { frameworkFreeViolations } from "./import-graph.mjs";
+import { frameworkFreeViolations, importSpecifiers } from "./import-graph.mjs";
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(readFileSync(join(PKG_ROOT, "package.json"), "utf8"));
@@ -32,6 +32,32 @@ const FRAMEWORK_FREE_EXPORTS = {
 };
 
 const errors = [];
+
+// zfb discovers islands by walking emitted module paths and reading directives.
+const sourceRoot = join(PKG_ROOT, "src");
+const modules = globSync("**/*.{ts,tsx}", {
+  cwd: sourceRoot,
+  exclude: ["routes/**", "**/__tests__/**", "**/*.test.{ts,tsx}", "**/*.d.ts"],
+});
+const clientDirective = /^\s*["']use client["'];/;
+for (const source of modules) {
+  const output = join(PKG_ROOT, "dist", source.replace(/\.tsx?$/, ".js"));
+  if (!existsSync(output)) {
+    errors.push(`missing compiled module for ${source}`);
+    continue;
+  }
+  const js = readFileSync(output, "utf8");
+  if (clientDirective.test(readFileSync(join(sourceRoot, source), "utf8")) !== clientDirective.test(js)) {
+    errors.push(`"use client" mismatch in ${output}`);
+  }
+  for (const specifier of importSpecifiers(js)) {
+    if (!specifier.startsWith(".")) continue;
+    const route = source === "islands.ts" && specifier === "../routes-src/_preview-app.tsx";
+    if ((!route && !specifier.endsWith(".js")) || !existsSync(resolve(dirname(output), specifier))) {
+      errors.push(`invalid relative import "${specifier}" in ${output}`);
+    }
+  }
+}
 
 function walk(subpath, node) {
   if (typeof node === "string") {

@@ -2,7 +2,7 @@
 // Generates the package-root `virtual-modules.d.ts` from
 // `src/routes/_virtual.d.ts`, rewriting parent-relative `import("../…")` type
 // specifiers to bare `@takazudo/zudo-sg/*` subpaths (same mapping as
-// copy-routes-src.mjs). Runs in the tsup `onSuccess` chain; the output is
+// copy-routes-src.mjs). Runs in the tsdown `onSuccess` chain; the output is
 // gitignored and published via `files`. Edit the source, never the output.
 // Model: zudo-doc's scripts/copy-virtual-modules.mjs.
 
@@ -17,7 +17,7 @@ const DEST = join(PKG_ROOT, "virtual-modules.d.ts");
 
 const BANNER = `// GENERATED FILE — DO NOT EDIT.
 // Built from src/routes/_virtual.d.ts by scripts/copy-virtual-modules.mjs
-// (tsup onSuccess). Host code importing virtual:zudo-sg-context /
+// (tsdown onSuccess). Host code importing virtual:zudo-sg-context /
 // virtual:zudo-sg-registry typechecks by referencing this file.
 
 `;
