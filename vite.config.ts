@@ -14,7 +14,7 @@ const ignorePatterns = [
   "**/test-results/**",
   "**/playwright-report/**",
   "_temp-resource/**",
-  "packages/create-zudo-sg/template/**",
+  "packages/create-zudo-sg/templates/**",
 ];
 
 export default defineConfig({
