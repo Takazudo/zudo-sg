@@ -158,7 +158,10 @@ index files for page URLs.
 
 ## Migrate a custom descriptor host
 
-Keep the zfb host and its token configuration. Replace handwritten descriptor
+Keep the zfb host and its token configuration. Move any existing
+`src/story-descriptors.ts` to a safe location before generating. The adapter
+refuses to overwrite authored files. Import `{ base }` from `"./.zudo-sg/base"`
+in `zfb.config.ts` and pass it to `zudoDoc` so both builds share the URL prefix. Replace handwritten descriptor
 and loader generation with the example's `catalog.mjs` commands. Configure
 `registry` with mode `descriptor` and module `./src/story-descriptors.ts`,
 and `externalPreview` with URL `/frame/` and runtime `external-v1`.

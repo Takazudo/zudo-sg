@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { dirname, relative, resolve } from "node:path";
@@ -49,11 +49,30 @@ function writeGenerated(file: string, text: string) {
   writeFileSync(file, next);
 }
 
+function checkOutputs(host: string) {
+  for (const path of [
+    "src/story-descriptors.ts",
+    ".zudo-sg/base.ts",
+    ".zudo-sg/frame/entry.js",
+    ".zudo-sg/frame/index.html",
+    "dist/frame",
+  ]) {
+    let file = host;
+    for (const segment of path.split("/")) {
+      file = resolve(file, segment);
+      if (lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) {
+        throw new Error(`Refusing to generate catalog through symlink: ${file}`);
+      }
+    }
+  }
+}
+
 function paths(options: CatalogOptions) {
   const base = options.base ?? "/";
   if (!/^\/(?:[\w-]+\/)*$/.test(base))
     throw new Error(`Invalid catalog base: ${base}. Use / or /styleguide/.`);
   const host = resolve(options.catalogRoot ?? ".");
+  checkOutputs(host);
   return {
     host,
     base,
@@ -80,8 +99,10 @@ export function generateCatalog(options: CatalogOptions, capture?: DiscoveryOpti
   });
   const { manifest } = catalog;
   writeGenerated(resolve(frame, "..", "base.ts"), `export const base = ${JSON.stringify(base)};\n`);
-  const specifier = (file: string) =>
-    JSON.stringify(normalizePath(relative(frame, resolve(root, file))));
+  const specifier = (file: string) => {
+    const path = normalizePath(relative(frame, resolve(root, file)));
+    return JSON.stringify(path.startsWith("../") ? path : "./" + path);
+  };
   const loaders = manifest.map(
     ({ loader }) => `  ${JSON.stringify(loader.key)}: () => import(${specifier(loader.module)}),`,
   );
@@ -161,6 +182,7 @@ export async function buildCatalog(
   const catalog = generateCatalog(options, options.capture);
   const [code, signal] = await startZfb(host, "build").done;
   if (code !== 0) throw new Error(`zfb build failed (${signal ?? code})`);
+  checkOutputs(host);
   await build(config);
   const assets = { manifest: catalog.manifest, projectRoot: root, assetRoot: output };
   if (!options.capture) {

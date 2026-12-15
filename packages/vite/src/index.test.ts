@@ -1,5 +1,14 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  symlinkSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
@@ -65,4 +74,19 @@ it("rejects unsafe bases and preserves hand-authored descriptors", () => {
   writeFileSync(file, "export default [];");
   expect(() => generateCatalog(opts)).toThrow(/Refusing to overwrite/);
   expect(readFileSync(file, "utf8")).toEqual("export default [];");
+});
+
+it("rejects generated files and directories redirected by links", () => {
+  const opts = options();
+  const target = join(root, "outside.ts");
+  mkdirSync(join(opts.catalogRoot, "src"), { recursive: true });
+  symlinkSync(target, join(opts.catalogRoot, "src/story-descriptors.ts"));
+  expect(() => generateCatalog(opts)).toThrow(/symlink/);
+  expect(existsSync(target)).toBe(false);
+
+  const alternate = join(root, "second");
+  mkdirSync(alternate);
+  symlinkSync(root, join(alternate, ".zudo-sg"), "dir");
+  expect(() => generateCatalog({ ...opts, catalogRoot: alternate })).toThrow(/symlink/);
+  expect(existsSync(join(root, "base.ts"))).toBe(false);
 });
