@@ -529,6 +529,37 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(happy-dom@21.0.4)(jsdom@31.2.0)(msw@3.0.10(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))
 
+  packages/vite:
+    dependencies:
+      '@vitejs/plugin-react':
+        specifier: ^6.3.1
+        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      typescript:
+        specifier: npm:@typescript/typescript6@^6.0.2
+        version: '@typescript/typescript6@6.0.2'
+    devDependencies:
+      '@takazudo/zfb':
+        specifier: 9.0.3
+        version: 9.0.3
+      '@takazudo/zudo-sg':
+        specifier: workspace:*
+        version: link:../styleguide
+      '@takazudo/zudo-sg-react':
+        specifier: workspace:*
+        version: link:../react
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.10.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(jsdom@31.2.0)(msw@3.0.10(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))(playwright@1.65.2)(tsx@4.23.15)(yaml@2.9.1)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(happy-dom@21.0.4)(jsdom@31.2.0)(msw@3.0.10(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))
+
 packages:
 
   '@adobe/css-tools@4.5.0':
@@ -1203,6 +1234,9 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
+  '@rolldown/pluginutils@1.1.2':
+    resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
+
   '@rollup/rollup-android-arm-eabi@4.63.2':
     resolution: {integrity: sha512-Xa6RDoWa+hNiX6PgsljlH6W75RaONx3y6PVlbLhkEWW+GaPQ3dP5gwbL/erAzQHWwkvW5UxdD5l87Qx2FAQ/4A==}
     cpu: [arm]
@@ -1867,6 +1901,22 @@ packages:
   '@typescript/typescript6@6.0.2':
     resolution: {integrity: sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==}
     hasBin: true
+
+  '@vitejs/plugin-react@6.3.1':
+    resolution: {integrity: sha512-kYc/mQZ8hnpFXNJXdrbm6kUbLya+V+Q5o3V2j06tR+4lVSyY9Pgx0eBw+eYTVseNUiMY2hr/3PM/EHVOYNKuHw==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    peerDependencies:
+      '@rolldown/plugin-babel': ^0.1.7 || ^0.2.0 || ^0.3.0
+      babel-plugin-react-compiler: ^1.0.0
+      oxc-transform-react: '>=0.152.0 <0.157.0'
+      vite: ^8.0.0
+    peerDependenciesMeta:
+      '@rolldown/plugin-babel':
+        optional: true
+      babel-plugin-react-compiler:
+        optional: true
+      oxc-transform-react:
+        optional: true
 
   '@vitest/browser-preview@5.1.2':
     resolution: {integrity: sha512-yWYlm5Km1n/0k/NBy9tYO+XP6gqEIGzgcozaQUb2VI5CXFQVFVkmUNbXTgYeDHTn1Wmpry7WGuFJP55ZrvjymA==}
@@ -3731,6 +3781,8 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
+  '@rolldown/pluginutils@1.1.2': {}
+
   '@rollup/rollup-android-arm-eabi@4.63.2':
     optional: true
 
@@ -4171,6 +4223,11 @@ snapshots:
   '@typescript/typescript6@6.0.2':
     dependencies:
       '@typescript/old': typescript@6.0.3
+
+  '@vitejs/plugin-react@6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))':
+    dependencies:
+      '@rolldown/pluginutils': 1.1.2
+      vite: '@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)'
 
   '@vitest/browser-preview@5.1.2(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))(msw@3.0.10(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))(vitest@5.1.2)':
     dependencies:
