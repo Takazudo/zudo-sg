@@ -113,7 +113,7 @@ context for the npm-vs-git-spec naming choice.
 
 ### 2. Dist build, shipped route sources
 
-tsup with `bundle: false` (1:1 `src/<path>.ts(x)` → `dist/<path>.js`, keeps
+Vite+ Pack (tsdown) with `unbundle: true` (1:1 `src/<path>.ts(x)` → `dist/<path>.js`, keeps
 `"use client"` directives), declarations by a separate
 `tsc -p tsconfig.build.json` pass, `exports` map append-only (one subpath per
 feature dir; types + default per entry). Route entrypoints are shipped as
@@ -130,9 +130,9 @@ even inside the workspace; `scripts/run-root-build.mjs` gains an
 shape: every literal `./dist/**` exports target must exist, else build).
 The pre-step also catches staleness, not just absence: a content-hash stamp
 (`dist/.build-stamp`, gitignored with the rest of `dist/`) over `src/**`,
-`package.json`, `tsconfig*.json` and the tsup build pipeline's own scripts is
+`package.json`, `tsconfig*.json` and the tsdown build pipeline's own scripts is
 written by the pre-step after each successful build it runs (a direct package
-build wipes it via tsup `clean`; `files` excludes it from the tarball), and a
+build wipes it via tsdown `clean`; `files` excludes it from the tarball), and a
 mismatch (or missing stamp)
 triggers a rebuild the same as a missing dist target does — mtimes are
 unreliable across branch switches, so the check is content, not time

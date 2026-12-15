@@ -2676,7 +2676,7 @@ handled by zfb 2.17's embedded Tailwind stylesheet resolver.
 | `msw` | KEEP: the contact-form demo dynamically imports `msw` and `msw/browser`. `msw.workerDirectory`, the allowed postinstall, and the documented `bundle.mainFields` setting preserve the worker and resolver contract. |
 | `@takazudo/mdx-formatter` | KEEP: Lefthook and `scripts/run-b4push.sh` invoke its `mdx-formatter` binary through `pnpm exec`. |
 | `@takazudo/zudo-design-token-lint` | KEEP: root `lint:tokens` resolves and runs its installed `dist/cli.js`. Knip's separate `realpath` warning is the system utility used by that script. |
-| `tsup` | KEEP: the engine build script invokes it, and `tsup.config.ts` imports it. Its build callback copies routes/types and generates the package safelist. |
+| `vite-plus` | Development only. `vp pack` runs tsdown in unbundle mode and copies routes and types after compilation. |
 | `culori`, `@types/culori` | KEEP: root contrast utilities and `scripts/ui-contrast-pairs.ts` use its color conversions; the engine token-manifest tests use it as an independent color oracle. Deleting the migration script does not retire these consumers. |
 | `happy-dom`, `jsdom` | KEEP: root/demo-ui Vitest config and engine test annotations select happy-dom. The root suite also runs demo-ui's explicit jsdom sanitizer tests; those tests document that happy-dom 16 does not exercise DOMPurify faithfully. These are deliberately different test environments. |
 | `@takazudo/zfb`, `@takazudo/zfb-runtime`, `@takazudo/zfb-md-wasm` | KEEP the aligned 2.21.1 host pins. They provide the CLI, collection/config modules, router, and Markdown runtime. Demo-ui dynamically imports the WASM renderer. Required zudo-doc peers also explain declarations with no local imports. |

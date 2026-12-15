@@ -14,10 +14,10 @@
 // gitignored) catches source edits that existence checks can't: mtimes are
 // unreliable across branch switches, so `buildInputsHash()` hashes the
 // contents of `src/**`, `package.json`, `tsconfig*.json` and the build
-// pipeline's own scripts (tsup config + its `onSuccess` steps) instead. A
+// pipeline's own scripts (tsdown config + its `onSuccess` steps) instead. A
 // missing or mismatched stamp triggers a rebuild; a match skips it. Only this
 // script writes the stamp: a direct `pnpm --filter @takazudo/zudo-sg build`
-// wipes it (tsup `clean`), so the next run here rebuilds once more — use
+// wipes it (tsdown `clean`), so the next run here rebuilds once more — use
 // `--force` here instead to rebuild and stamp in one go. The stamp is excluded
 // from the published tarball (`!dist/.build-stamp` in the package's `files`).
 //
@@ -35,12 +35,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGE = { name: "@takazudo/zudo-sg", dir: "packages/styleguide" };
 const STAMP_REL_PATH = "dist/.build-stamp";
 
-// The build pipeline's own scripts, beyond `src/**`: tsup's config plus the
-// `onSuccess` steps it runs after compiling (tsup.config.ts's onSuccess
+// The build pipeline's own scripts, beyond `src/**`: tsdown's config plus the
+// `onSuccess` steps it runs after compiling (vite.config.ts's onSuccess
 // line). Declarations come from tsconfig.build.json, already covered by the
 // tsconfig* glob below.
 const BUILD_SCRIPT_FILES = [
-  "tsup.config.ts",
+  "vite.config.ts",
   "scripts/copy-routes-src.mjs",
   "scripts/copy-virtual-modules.mjs",
   "scripts/emit-islands-dts.mjs",
