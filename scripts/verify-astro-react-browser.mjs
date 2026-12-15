@@ -283,7 +283,9 @@ async function devServer(project, website, run) {
   const origin = "http://127.0.0.1:" + port;
   const child = spawn(
     "pnpm",
-    website ? ["dev:website", "--host", "127.0.0.1", "--port", String(port)] : ["dev"],
+    website
+      ? ["dev:website", "--ignore-lock", "--host", "127.0.0.1", "--port", String(port)]
+      : ["dev"],
     {
       cwd: project,
       env: { ...process.env, ZUDO_SG_PORT: String(port), ZUDO_SG_BASE: "/" },
@@ -323,10 +325,17 @@ async function verifyStoryChanges(catalog, src) {
   await writeFile(file, story("seasonal"), { flag: "wx" });
   try {
     await routes.poll(() => index("seasonal")).toBe(true);
+    const status = async () => {
+      const res = await fetch(catalog + "/components/seasonal");
+      await res.body?.cancel();
+      return res.status;
+    };
+    await routes.poll(status).toBe(200);
     await rename(file, renamed);
     await writeFile(renamed, story("winter"));
     await routes.poll(() => index("winter")).toBe(true);
     await routes.poll(() => index("seasonal")).toBe(false);
+    await routes.poll(status).toBe(404);
   } finally {
     for (const name of [file, renamed]) {
       await unlink(name).catch((error) => {
@@ -351,9 +360,18 @@ export async function verifyDev({ browser, project, evidence }) {
       for (const doc of [page, web]) doc.on("pageerror", (error) => errors.push(error.message));
       try {
         await web.goto(site);
+        await check(web.locator('astro-island:not([ssr]) [data-ui="counter"]')).toBeVisible();
         await page.goto(catalog + "/components/counter");
         const frame = preview(page, "counter");
         const counters = [ui(web, "counter"), ui(frame, "counter")];
+        await check
+          .poll(() =>
+            counters[1].evaluate(() => {
+              const snapshot = window.zudoSgPreview.getSnapshot();
+              return snapshot.ready && !snapshot.identity.sessionId.startsWith("standalone-");
+            }),
+          )
+          .toBe(true);
         for (const counter of counters) {
           await check(counter).toHaveText("Count: 0");
           await counter.click();
@@ -370,6 +388,9 @@ export async function verifyDev({ browser, project, evidence }) {
         await counters[1].screenshot({ ...opts, path: path.join(evidence, "hmr-catalog.png") });
         assert.deepEqual(errors, []);
         await verifyStoryChanges(catalog, src);
+      } catch (error) {
+        console.error("Dev browser errors", errors);
+        throw error;
       } finally {
         await page.close();
         await web.close();
