@@ -1,7 +1,7 @@
 ---
 title: Descriptor mode & external preview
 sidebar_position: 4
-description: Adopting the catalog into a non-Preact host via registry descriptor mode, externalPreview, and the protocol v1 preview contract.
+description: Use a descriptor registry and an external preview to render stories with another framework.
 ---
 
 Everything on this page is about the **second registry source** the engine
@@ -13,8 +13,8 @@ see [Story Spec](./story-spec) instead.
 ## What descriptor mode is for
 
 Module mode's stories are `StoryModule`s: real objects whose variants carry a
-`render` function the engine's own Preact preview app invokes inside an
-in-engine iframe (`/components/preview`). That only works for a Preact host.
+`render` function the engine's own zudo-react preview app invokes inside an
+in-engine iframe (`/components/preview`). That only works for a zudo-react host.
 
 Descriptor mode replaces `render` with plain, JSON-serializable metadata —
 a `StoryDescriptor` — and hands the actual rendering to a preview document
@@ -25,7 +25,7 @@ tabs, layout grid). Only the preview iframe's *contents* move to the host.
 
 This is the seam a foreign-framework host (a React app, or any other
 framework zfb doesn't render) uses to adopt the catalog without adopting
-Preact. See `docs/adr/styleguide-engine.md` decision 8's amendment for why
+zudo-react. See `docs/adr/styleguide-engine.md` decision 8's amendment for why
 this replaced the earlier `previewRendererModule` sketch, and decisions 16–17
 for the protocol and route-visibility rules referenced below.
 
@@ -74,10 +74,11 @@ module living outside it would not travel into that shadow with the rest of
 the project's source.
 
 In descriptor mode, `componentsRoots` and `registryOut` (module mode's own
-fields) are accepted but ignored — descriptor stories have no
-`*.stories.tsx` files for `gen-registry` to discover and no generated
-registry key to pair a component-docs collection against, so `componentDocs`
-also has no effect and renders no per-component MDX docs.
+fields) are accepted but ignored. The host supplies descriptors directly.
+The [React adapter](../getting-started/astro-react.mdx) can generate them
+from co-located stories without running `gen-registry`. Descriptor mode has
+no generated registry key to pair a component-docs collection against, so
+`componentDocs` has no effect and renders no per-component MDX docs.
 
 ## The `StoryDescriptor` / `ThumbnailDescriptor` shapes
 
@@ -193,7 +194,7 @@ failing the build. Tracked upstream at
 
 The whole contract is exported from a leaf module with no imports of its
 own, `@takazudo/zudo-sg/preview/messages`, so an `externalPreview` document
-can implement it in any framework (or none) without depending on Preact.
+can implement it in any framework (or none) without depending on zudo-react.
 
 ```ts
 import {

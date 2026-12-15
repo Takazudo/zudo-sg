@@ -357,6 +357,16 @@ source changes refresh without a restart. Host config or imported token-config
 changes require zfb config reload/restart so the snapshot contains fresh data.
 This token precedence rule does not isolate every host stylesheet selector.
 
+## Optional React adapter
+
+Native zudo-react stories remain the default. An external React project can
+use `@takazudo/zudo-sg-react` for typed stories and lifecycle management and
+`@takazudo/zudo-sg-vite` for static discovery, development and builds. Both
+are separate packages. Use locally packed builds until they are released.
+See the [Astro guide](https://github.com/Takazudo/zudo-sg/blob/main/doc/src/content/docs/getting-started/astro-react.mdx)
+for the initializer, migration from a custom host and deployment under a
+subdirectory. Existing external-v1 hosts can keep their own renderers.
+
 ## External runtime contracts
 
 The public leaf modules `@takazudo/zudo-sg/preview/external-runtime` and

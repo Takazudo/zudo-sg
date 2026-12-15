@@ -17,6 +17,28 @@ contains a short, self-contained Overview of the styleguide host. The `doc/`
 workspace owns generated Claude resources, the doc-lookup skill wiring, and the
 full zudo-sg documentation.
 
+## Catalog ordinary React components
+
+Use the native zudo-react mode for the existing demo. For ordinary React
+components, [the Astro walkthrough](doc/src/content/docs/getting-started/astro-react.mdx)
+shows how a separate catalog and website share one UI library. The
+[architecture decision](docs/adr/external-react.md) describes the runtime
+boundary. The engine stays on zfb. Vite serves the React preview.
+
+Before the two adapters and updated initializer reach npm, run the packed
+example from this checkout with Node 26.13.1 and pnpm 12.26.0.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm verify:astro-react-install --keep
+```
+
+In the printed demo directory use `pnpm dev` for the catalog and
+`pnpm dev:website` in another terminal for Astro. Use `pnpm build` for both
+static outputs. Run `pnpm check:tooling` in the repository for Vite+ lint
+and formatting checks.
+
 ## Repository ownership
 
 This repository owns the styleguide, its component stories, and the
