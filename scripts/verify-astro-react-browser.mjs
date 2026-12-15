@@ -294,7 +294,13 @@ async function devServer(project, website, run) {
       : ["dev"],
     {
       cwd: project,
-      env: { ...process.env, ZUDO_SG_PORT: String(port), ZUDO_SG_BASE: "/" },
+      // The in-process Vite capture build sets NODE_ENV to production.
+      env: {
+        ...process.env,
+        NODE_ENV: "development",
+        ZUDO_SG_PORT: String(port),
+        ZUDO_SG_BASE: "/",
+      },
       detached: true,
       stdio: "inherit",
     },
