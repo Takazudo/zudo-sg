@@ -4,7 +4,7 @@ const commands = { build: buildCatalog, dev: devCatalog, generate: generateCatal
 await commands[process.argv[2]]({
   root: "../..",
   stories: "packages/ui/src/**/*.stories.tsx",
-  styles: ["packages/ui/src/tokens.css"],
+  styles: ["packages/ui/src/tokens.css", "apps/styleguide/src/styles/runtime.css"],
   base: process.env.ZUDO_SG_BASE ?? "/",
-  port: Number(process.env.ZUDO_SG_PORT ?? 5173),
+  port: Number(process.env.ZUDO_SG_PORT ?? 0),
 });
