@@ -4,6 +4,24 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.5.2] - 2026-12-16
+
+### Added
+
+- `create-zudo-sg --template astro-react` scaffolds a host that shares Astro
+  components. The default template is unchanged. The Astro template prints
+  `pnpm dev` and `pnpm dev:website` as the next steps.
+
+### Changed
+
+- Generated hosts pin ZFB 9.1.0, zudo-doc 17.0.2, zdtp 0.11.2, and
+  `@takazudo/zudo-sg ^0.15.2`. Node.js is `>=26.15.0 <27` and the package
+  manager is pnpm 12.29.0. Exact `minimumReleaseAgeExclude` entries move
+  with those pins, including `@takazudo/zudo-sg@0.15.2`.
+- There is one `feat:` commit since 0.5.1 and no breaking commit. The 0.x
+  bump is a patch. The engine release is also a patch; this package ships
+  because the initializer and its generated template changed.
+
 ## [0.5.1] - 2026-12-14
 
 ### Changed
