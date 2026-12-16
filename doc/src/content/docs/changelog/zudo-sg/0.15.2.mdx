@@ -1,0 +1,29 @@
+---
+title: 0.15.2
+description: Pins ZFB 9.1.0, zudo-doc 17.0.2, and zdtp 0.11.2.
+sidebar_position: 46
+pagination_next: null
+---
+
+Released: 2026-12-16
+
+This release pins ZFB 9.1.0, zudo-doc 17.0.2, and zdtp 0.11.2, and raises
+the tested peer floors to those versions. Node.js 26.15.0 and pnpm 12.29.0
+are the toolchain pins. The floors stay inside the 0.15.0 majors.
+
+### Other Changes
+
+- The peers are `@takazudo/zfb ^9.1.0`, `@takazudo/zudo-doc ^17.0.2`, and
+  `@takazudo/zdtp ^0.11.2`. Version 0.15.1 accepted `^9.0.3`, `^17.0.1`, and
+  `^0.11.1`.
+- The generated starter pins ZFB 9.1.0, zudo-doc 17.0.2, and zdtp 0.11.2,
+  and picks up this engine release (`@takazudo/zudo-sg ^0.15.2`). Its Node.js
+  engine is `>=26.15.0 <27` and its package manager is pnpm 12.29.0.
+- zudo-doc 17.0.2 requires Node.js `>=26.15.0` and ZFB peers `^9.1.0`. Its
+  published CSS includes the zudo-wind elevation rings. history-server 17.0.2
+  moves `engines.node` to the same floor. zdtp 0.11.2 keeps its optional
+  `@takazudo/zfb` peer at `^9.0.1` and does not change the package API.
+- The engine package build uses Vite+ (`vp pack`) so published island modules
+  stay in the tarball.
+- There are no `feat:` or `fix:` commits since 0.15.1, and no breaking
+  commit. The 0.x patch records the peer-floor pins and the package build.
