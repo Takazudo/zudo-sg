@@ -1,19 +1,24 @@
-# Code panel → `@takazudo/zudo-editor` (blocked on 0.1.4)
+# Code panel → `@takazudo/zudo-editor`
 
-Status: **blocked**. No runtime change in this branch. `@takazudo/zudo-sg@0.15.2`
-still mounts the source panel with its own CodeMirror modules. Shipping a
-switch onto the published editor would drop TSX/CSS highlighting and the
-`--sg-code-*` theme.
+Status: **implemented** against `@takazudo/zudo-editor@0.1.5`, which publishes
+the `./code` entry specified below. The notes under "Required change" are the
+request that 0.1.5 fulfilled; the follow-up section is what this branch does.
+Version stays `0.15.2` until `release.mjs prepare`. Recommended release:
+**0.16.0** (pre-1.0 minor), because the five CodeMirror packages move from
+engine dependencies to required host peers.
 
 Inspected package: `@takazudo/zudo-editor@0.1.4` (npm `latest`, published
 2026-12-16). It is a Markdown / plain-text editor. CodeMirror is **not
 bundled**; `dist/index.js` imports the peers below, and `package.json` has
 no `dependencies` field.
 
-## Inventory (zudo-sg)
+## Inventory (zudo-sg 0.15.2, before this branch)
 
 Direct runtime dependencies, `packages/styleguide/package.json` only.
-`create-zudo-sg` templates and fixtures do not declare CodeMirror or Lezer.
+Before this branch, `create-zudo-sg` templates and fixtures did not declare
+CodeMirror or Lezer. The tables below are that baseline. This branch removes
+the seven direct dependencies, deletes `editor-theme.ts`, and mounts
+`createCodeEditor` from `@takazudo/zudo-editor/code`.
 
 | Specifier | Range | Lock |
 | --- | --- | --- |
@@ -222,7 +227,7 @@ Either way zudo-sg must not declare them.
 
 ## zudo-sg follow-up once that entry exists
 
-Not done here. Mapping:
+Done on this branch (`@takazudo/zudo-editor@0.1.5`). The mapping is what landed:
 
 | Today | Replacement |
 | --- | --- |

@@ -130,8 +130,12 @@ the engine into a zudo-react/zfb host.
 
 ## Recover highlighting in an existing consumer lock
 
-An existing lock can retain two `@lezer/common` module identities even after
-installing compatible engine/editor versions. The visible symptom is missing
+The code panel highlights through `@takazudo/zudo-editor/code` on the host's
+CodeMirror peers (`@codemirror/view ^6.43.8` and the matching commands,
+language, state, and lang-markdown peers). The engine does not ship its own
+CodeMirror copy. An existing lock can still retain two `@lezer/common` module
+identities, or two `@codemirror/view` copies, after installing compatible
+versions. The visible symptom is missing
 TSX or editable CSS highlighting with a CodeMirror plugin error
 `tags is not iterable` (the variable name can differ in a minified bundle);
 successful editor construction or typing does not

@@ -1,13 +1,12 @@
 "use client";
 
-// CodeMirror-backed source editor. SSR-safe: the heavy `@codemirror/*` graph is
+// Source editor backed by `@takazudo/zudo-editor/code`. SSR-safe: that graph is
 // pulled only by the inner dynamic `import('./editor-setup')`, so this island
-// never drags CodeMirror onto zfb's neutral SSR platform. Renders a plain <pre>
+// never drags the editor onto zfb's neutral SSR platform. Renders a plain <pre>
 // fallback until the editor mounts.
 
 import { computed, getScope, signal, Show } from "@takazudo/zfb/zudo-react";
-import type { EditorView } from "@codemirror/view";
-import type { Extension } from "@codemirror/state";
+import type { CodeEditor, Extension } from "@takazudo/zudo-editor/code";
 
 export interface SourceEditorProps {
   value: string;
@@ -35,7 +34,7 @@ export default function SourceEditor({
   extensions,
 }: SourceEditorProps) {
   const containerRef = { current: null as HTMLDivElement | null };
-  let view: EditorView | null = null;
+  let view: CodeEditor | null = null;
   const loaded = signal(false);
   const scope = getScope();
 

@@ -50,6 +50,11 @@
     "prepare": "lefthook install"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.10.4",
+    "@codemirror/lang-markdown": "^6.5.0",
+    "@codemirror/language": "^6.12.4",
+    "@codemirror/state": "^6.7.1",
+    "@codemirror/view": "^6.43.8",
     "@takazudo/zdtp": "0.11.2",
     "@takazudo/zfb": "9.1.0",
     "@takazudo/zfb-md-wasm": "9.1.0",

@@ -7,7 +7,7 @@ import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it } from "vitest";
 import { createEditorView, type CreateEditorOptions } from "../editor-setup.js";
 
-const views: EditorView[] = [];
+const views: Array<{ destroy(): void }> = [];
 
 function mount(opts: Partial<CreateEditorOptions> = {}): HTMLElement {
   const parent = document.createElement("div");

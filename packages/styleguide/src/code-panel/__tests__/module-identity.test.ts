@@ -9,7 +9,10 @@ import { describe, expect, it } from "vitest";
 describe("CodeMirror/Lezer module identity", () => {
   const from = (specifier: string, base: string): string =>
     realpathSync(createRequire(base).resolve(specifier));
-  const engine = createRequire(import.meta.url).resolve("../editor-setup.ts");
+  // Identity-sensitive modules are imported by `@takazudo/zudo-editor/code`,
+  // which editor-setup reaches. Resolve from that entry, not from this package.
+  const setup = createRequire(import.meta.url).resolve("../editor-setup.ts");
+  const engine = from("@takazudo/zudo-editor/code", setup);
 
   const language = from("@codemirror/language", engine);
   const langCss = from("@codemirror/lang-css", engine);
@@ -34,6 +37,7 @@ describe("CodeMirror/Lezer module identity", () => {
     ["@lezer/highlight", [engine, language, lezerCss, lezerJs]],
     ["@codemirror/language", [engine, langCss, langJs, from("@codemirror/commands", engine)]],
     ["@codemirror/state", [engine, language, langCss, langJs, from("@codemirror/view", engine)]],
+    ["@codemirror/view", [engine, language, langJs, from("@codemirror/commands", engine)]],
   ])("resolves a single %s instance", (specifier, bases) => {
     expect(new Set(bases.map((base) => from(specifier, base))).size).toBe(1);
   });

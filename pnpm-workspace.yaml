@@ -3,7 +3,6 @@ trustPolicyExclude:
 overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
-  "@codemirror/view": "6.44.3"
 packages:
   - "."
   - "packages/*"
@@ -21,6 +20,7 @@ minimumReleaseAgeExclude:
   # against package names.
   - '@takazudo/zudo-doc'
   - '@takazudo/zudo-doc-history-server'
+  - '@takazudo/zudo-editor'
   - '@takazudo/zdtp'
   - '@takazudo/zudo-design-token-lint'
   # Locked zfb packages and their optional native binaries may be newly

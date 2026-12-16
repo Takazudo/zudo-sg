@@ -1,5 +1,33 @@
 # Dependency audit register
 
+## Code panel editor stack — `@takazudo/zudo-editor` 0.1.5 — 2026-12-16
+
+`@takazudo/zudo-sg` stops depending on CodeMirror and Lezer. The code panel
+mounts `@takazudo/zudo-editor/code` (`createCodeEditor`, default
+`sgCodeTheme`). `@takazudo/zudo-editor@^0.1.5` is the engine dependency.
+`@codemirror/lang-javascript`, `@codemirror/lang-css`, and `@lezer/highlight`
+stay dependencies of zudo-editor, not of this repo.
+
+The five packages zudo-editor requires as peers are now required peers of
+the engine, at zudo-editor's ranges (not the old engine floors):
+
+| Peer | Range | Resolved in this lock |
+| --- | --- | --- |
+| `@codemirror/commands` | `^6.10.4` | 6.11.2 |
+| `@codemirror/lang-markdown` | `^6.5.0` | 6.5.3 |
+| `@codemirror/language` | `^6.12.4` | 6.13.1 |
+| `@codemirror/state` | `^6.7.1` | 6.7.6 |
+| `@codemirror/view` | `^6.43.8` | 6.44.3 |
+
+`@codemirror/view` is `^6.43.8` on purpose. The previous dependency floor
+`^6.44.2` plus the workspace override `6.44.3` is removed, so a host can pin
+the 6.43.15 line and still share one `EditorView` with the code panel.
+Root, engine `devDependencies`, the dogfood fixtures, and the generated
+starter declare the same five ranges. `@takazudo/zudo-editor` is on
+`minimumReleaseAgeExclude` (name only) in the root and those fixtures.
+The engine version stays `0.15.2`; `release.mjs prepare` writes the
+changelog page. Recommended release is `0.16.0`.
+
 ## zudo-doc 17.0.2 and zdtp 0.11.2 — 2026-12-16
 
 The workspace, engine, docs, external fixtures, and generated starter move
