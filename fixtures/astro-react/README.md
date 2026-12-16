@@ -1,6 +1,6 @@
 # A shared React library in Astro and zudo-sg
 
-Node 26.13.1 and pnpm 12.26.0 run this workspace. The repository fixture expects
+Node 26.15.0 and pnpm 12.29.0 run this workspace. The repository fixture expects
 packed engine, React adapter and Vite adapter tarballs in `.tarball/` named
 `zudo-sg-engine.tgz`, `zudo-sg-react.tgz` and `zudo-sg-vite.tgz`. The initializer
 replaces these file references with package ranges for published consumers.

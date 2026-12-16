@@ -253,7 +253,7 @@ async function main() {
       await mkdir(path.join(host, ".tarball"), { recursive: true });
       await cp(tarball, path.join(host, ".tarball/zudo-sg-engine.tgz"));
       report.runtime.pnpm = (await runCapture("corepack", ["pnpm", "--version"], host)).trim();
-      assert(report.runtime.pnpm === "12.26.0", "diagnostic requires pnpm 12.26.0");
+      assert(report.runtime.pnpm === "12.29.0", "diagnostic requires pnpm 12.29.0");
       await pnpm(["install", "--no-frozen-lockfile"], "control-install");
       await assertForeignPackage(host);
       sharedCommon = sharedCommonFromLock(await lock());

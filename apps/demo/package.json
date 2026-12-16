@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": ">=26.13.1 <27"
+    "node": ">=26.15.0 <27"
   },
   "scripts": {
     "dev": "zfb dev",
@@ -14,8 +14,8 @@
     "typecheck": "zfb check"
   },
   "dependencies": {
-    "@takazudo/zfb": "9.0.3",
-    "@takazudo/zfb-runtime": "9.0.3",
+    "@takazudo/zfb": "9.1.0",
+    "@takazudo/zfb-runtime": "9.1.0",
     "@zudo-sg/demo-ui": "workspace:*",
     "zod": "^4.6.7"
   },

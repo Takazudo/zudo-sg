@@ -30,7 +30,7 @@ pnpm --dir tools/deploy install --frozen-lockfile
 The exact CLI version lives in `tools/deploy/package.json`, with transitive
 dependencies locked in `tools/deploy/pnpm-lock.yaml`. This private, separate
 pnpm workspace installs only deployment tools. CI's `setup-deploy` action uses
-Node 26.13.1 and pnpm 12.26.0 from that manifest.
+Node 26.15.0 and pnpm 12.29.0 from that manifest.
 
 Each wrapper starts the installed CLI in the corresponding site's directory.
 It fails if the tools are absent instead of fetching an unreviewed fallback.

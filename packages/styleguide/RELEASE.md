@@ -40,7 +40,7 @@ Both publishers authenticate to npm **only** through npm Trusted Publishing
 PAT anywhere in the release path. The `publish` job alone holds
 `id-token: write`.
 
-pnpm (the repo's `packageManager`, 12.26.0) publishes natively and performs
+pnpm (the repo's `packageManager`, 12.29.0) publishes natively and performs
 the GitHub OIDC → npm token exchange itself; the exchanged token takes
 precedence over any configured credential. (An npm CLI upgrade would not
 change pnpm's behaviour.) Publication keeps `pnpm publish`, so `workspace:`
@@ -465,7 +465,7 @@ Actions runs, and **dispatch** `release.yml`. Until an owner-started Cloud
 session passes the acceptance below, Cloud runtime acceptance is **pending**
 (tracked in #1072).
 
-**Environment setup** (Cloud environment settings): Node 26.13.1. Node 26 does
+**Environment setup** (Cloud environment settings): Node 26.15.0. Node 26 does
 not ship Corepack, so install it with `npm install --global corepack@0.37.0`
 and run `corepack enable` before the setup script
 `pnpm install --frozen-lockfile`. The session also needs
