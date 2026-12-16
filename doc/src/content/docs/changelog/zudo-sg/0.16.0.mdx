@@ -1,0 +1,42 @@
+---
+title: 0.16.0
+description: Mounts the code panel through @takazudo/zudo-editor/code and requires five CodeMirror peers.
+sidebar_position: 47
+pagination_next: null
+---
+
+Released: 2026-12-17
+
+This release moves the source code panel from the engine's own CodeMirror
+modules to `createCodeEditor` from `@takazudo/zudo-editor/code`. The engine
+no longer depends on CodeMirror or Lezer directly, and hosts now provide the
+single CodeMirror stack that the code panel shares with zudo-editor.
+
+### Breaking Changes
+
+- The engine declares five required CodeMirror peerDependencies:
+  `@codemirror/commands ^6.10.4`, `@codemirror/lang-markdown ^6.5.0`,
+  `@codemirror/language ^6.12.4`, `@codemirror/state ^6.7.1`, and
+  `@codemirror/view ^6.43.8`. Hosts upgrading from 0.15.2 must install these
+  five packages themselves, for example
+  `pnpm add @codemirror/commands@^6.10.4 @codemirror/lang-markdown@^6.5.0 @codemirror/language@^6.12.4 @codemirror/state@^6.7.1 @codemirror/view@^6.43.8`.
+  (#1157)
+- The engine no longer ships its own CodeMirror copy. Install the five peers
+  once on the host so there is exactly one `@codemirror/view`; a second copy
+  drops source-panel highlighting. (#1157)
+
+### Features
+
+- The source code panel mounts through `createCodeEditor` from
+  `@takazudo/zudo-editor/code` (`@takazudo/zudo-editor ^0.1.5`), which brings
+  the TSX and CSS languages and the `--sg-code-*` theme. (#1157)
+
+### Other Changes
+
+- The engine's direct dependencies on `@codemirror/commands`,
+  `@codemirror/lang-css`, `@codemirror/lang-javascript`,
+  `@codemirror/language`, `@codemirror/state`, `@codemirror/view`, and
+  `@lezer/highlight` are removed, and the workspace override that pinned
+  `@codemirror/view` to 6.44.3 is gone.
+- The generated starter declares the same five CodeMirror peers and picks up
+  this engine release (`@takazudo/zudo-sg ^0.16.0`).
