@@ -4,6 +4,21 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.5.3] - 2026-12-17
+
+### Changed
+
+- Generated hosts use `@takazudo/zudo-sg ^0.16.0`. That engine mounts the
+  source code panel through `@takazudo/zudo-editor/code` and requires five
+  CodeMirror peers: `@codemirror/commands ^6.10.4`,
+  `@codemirror/lang-markdown ^6.5.0`, `@codemirror/language ^6.12.4`,
+  `@codemirror/state ^6.7.1`, and `@codemirror/view ^6.43.8`. The generated
+  host declares those five packages, so a fresh scaffold installs them. The
+  exact `minimumReleaseAgeExclude` entry moves to `@takazudo/zudo-sg@0.16.0`.
+- There is one `feat:` commit since 0.5.2 and no breaking commit. The 0.x
+  bump is a patch. This package ships because the engine release is a minor
+  and the generated template's `^0.15.2` range cannot reach 0.16.0.
+
 ## [0.5.2] - 2026-12-16
 
 ### Added
