@@ -1,5 +1,71 @@
 # Dependency audit register
 
+## ZFB 9.1.0, Node.js 26.15.0, and pnpm 12.29.0 — 2026-12-16
+
+The workspace, engine, docs, demo, external fixtures, and generated starter
+move the ZFB family to 9.1.0. Toolchain pins move to Node.js 26.15.0 and
+pnpm 12.29.0. Engines that were `>=26.13.1 <27` are now `>=26.15.0 <27`.
+`doc/` keeps an open floor, now `>=26.15.0`. `tools/deploy` keeps the
+Wrangler minimum `>=22.12.0` and pins the same pnpm. CI installs Node
+26.15.0 exactly. `@takazudo/zudo-doc` and
+`@takazudo/zudo-doc-history-server` stay on 17.0.1. `@takazudo/zdtp` stays
+on 0.11.1. npm `latest` for both is unchanged, so this lockfile does not
+adopt a newer zudo-doc or zdtp. The generated starter's `@takazudo/zudo-sg`
+range stays `^0.15.1` until the engine release that follows this pin. The
+engine zfb peer follows the installed version: `^9.1.0`. zudo-doc stays
+`^17.0.1` and zdtp stays `^0.11.1`. demo-ui and `@takazudo/zudo-sg-vite`
+use zfb peer `^9.1.0`.
+
+`zfb-runtime` 9.1.0 peers `@takazudo/zfb` at the exact version `9.1.0`.
+The published zfb tarball changes `package.json` (version, `gitHead`,
+`zfb-slugify`, and the optional native pins) and adds optional `WindConfig`
+theme fields `animations`, `blurs`, `dropShadows`, and `keyframes` in
+`dist/config.d.ts`. No export, bin, or peer field moves. The zfb-runtime
+tarball changes `package.json` only (version, exact peer, devDependency,
+`gitHead`). zudo-doc 17.0.1's ZFB peers are `^9.0.3`, which accept 9.1.0.
+Its optional zdtp peer stays `^0.11.0`. zdtp 0.11.1 keeps its optional
+`@takazudo/zfb` peer at `^9.0.1`. zudo-doc 17.0.1 still requires Node.js
+`>=26.13.1`; this repo's hosts pin the newer toolchain.
+
+9.1.0's package-specific changes are zudo-wind: language revision 15,
+additional utilities, diagnostics ZW017 and ZW018, and rejection of
+conflicting defaults. No host config rename is required. If a build errors
+on conflicting wind defaults, fix the config. The v9.1.0 release notes
+record no package-specific changes for `zfb-runtime`, `zfb-md-wasm`,
+`zfb-adapter-cloudflare`, or `zfb-slugify`. The md-wasm tarball still
+replaces the four shipped wasm binaries and `dist/shipped-artifacts.json`
+(a rebuild on the same release commit); its `package.json` moves the
+version and `gitHead` only. The adapter tarball's README documents passing
+`dist/` between CI jobs, including `dist/.zfb-cloudflare-modules.json`.
+No workspace project depends on that adapter. `zfb-slugify`'s tarball
+changes `package.json` only. The root, `doc/`, and `apps/demo` stay
+assets-only Workers.
+
+Exact `minimumReleaseAgeExclude` entries for the 9.0.3 platform packages
+and `@takazudo/zfb-slugify@9.0.3` move to 9.1.0. Root name-only excludes
+for the Darwin carriers stay name-only. `@takazudo/zfb-darwin-arm64@9.1.0`
+and `@takazudo/zfb-darwin-x64@9.1.0` still publish no npm provenance
+attestation, so those exact exclusions are moved rather than dropped.
+There is no `trustPolicyExclude` entry for them. `@takazudo/zfb@9.1.0`,
+`@takazudo/zfb-linux-x64-gnu@9.1.0`, and `@takazudo/zfb-slugify@9.1.0`
+publish attestations, and 9.1.0 was published 2026-12-15T17:12:28Z, so
+their exact exclusions are moved rather than dropped while the release is
+inside a one-day `minimumReleaseAge` window. pnpm 12.29.0 was published
+2026-12-10 and needs no release-age exclusion. The starter template is
+regenerated with `pnpm sync:create-template`.
+
+The demo-ui Wind explain fixture records compiler 9.1.0 and the matching
+config hash after `packages/demo-ui/scripts/refresh-authored-class-coverage.ts`.
+The 343 candidates are unchanged. Explanations move to language revision 15.
+Catalog ranks shift because the utility catalog grew. Three arbitrary
+`shadow-*` utilities also set `--zw-elevation` and compose `box-shadow`
+from the new ring layers. Outcomes stay `resolved_utility`. No class was
+suppressed and no conflicting-default diagnostic fired.
+
+Provenance: tag `v9.1.0` (`gitHead`
+`6d2f15d6fb03649d429e295177cbaeec549b7753`, verified on
+Takazudo/zudo-front-builder).
+
 ## zudo-doc 17.0.1 and zdtp 0.11.1 — 2026-12-14
 
 The workspace, engine, docs, external fixtures, and generated starter move

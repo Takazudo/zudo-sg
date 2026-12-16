@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": ">=26.13.1"
+    "node": ">=26.15.0"
   },
   "scripts": {
     "dev": "run-parallel dev:zfb dev:sources",
@@ -25,9 +25,9 @@
     "setup:doc-skill:both": "bash scripts/setup-doc-skill.sh --target both"
   },
   "dependencies": {
-    "@takazudo/zfb": "9.0.3",
-    "@takazudo/zfb-runtime": "9.0.3",
-    "@takazudo/zfb-md-wasm": "9.0.3",
+    "@takazudo/zfb": "9.1.0",
+    "@takazudo/zfb-runtime": "9.1.0",
+    "@takazudo/zfb-md-wasm": "9.1.0",
     "@takazudo/zudo-doc": "17.0.1",
     "zod": "^4.6.7",
     "katex": "^0.19.1",

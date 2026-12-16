@@ -207,8 +207,8 @@ checks each optional package independently.
 ## Host requirements and caveats
 
 The starter targets zudo-react + zfb hosts on zudo-doc 15, so the generated
-project requires Node.js 26.13.1 (`"engines": { "node": ">=26.13.1 <27" }`) and installs
-KaTeX 0.19. The `create-zudo-sg` CLI itself also requires Node.js 26.13.1.
+project requires Node.js 26.15.0 (`"engines": { "node": ">=26.15.0 <27" }`) and installs
+KaTeX 0.19. The `create-zudo-sg` CLI itself also requires Node.js 26.15.0.
 
 Keep these dependencies in a host that adopts the engine:
 

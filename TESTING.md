@@ -40,7 +40,7 @@ router) is covered by T0 unit tests today, with L4 E2E coverage added in T1.
 
 ## Commands
 
-Use Node 26.13.1 and pnpm 12.26.0. Run `pnpm install --frozen-lockfile` and
+Use Node 26.15.0 and pnpm 12.29.0. Run `pnpm install --frozen-lockfile` and
 `pnpm check:tooling` before pushing. This runs Oxlint and Oxfmt via the local
 Vite+ CLI with task caching off. Reduce the 22-warning baseline as existing
 findings are addressed. Formatting starts with the Vite and Vitest configs

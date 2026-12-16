@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "compilerVersion": "9.0.3",
-  "windConfigSha256": "0b7f8b149a8fd572ec2d02dcc63baf7a1ddaf21e02ba4edeeb527adf03d50e90",
+  "compilerVersion": "9.1.0",
+  "windConfigSha256": "7298c0fcaededd9cfc047bd80cd58c5d45165620e90168a71620484256f49d12",
   "candidateSetSha256": "478478942a02c3aded0a7136427019391d5362c1808c095091ccbb46f33cfd2a",
   "candidates": [
     "-translate-y-1/2",
@@ -367,7 +367,7 @@
         "candidate": "-translate-y-1/2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "translate-y-1",
@@ -408,7 +408,7 @@
         "candidate": "absolute",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "absolute",
@@ -445,7 +445,7 @@
         "candidate": "after:absolute",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "after"
@@ -484,7 +484,7 @@
         "candidate": "after:bg-rail-fg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "after"
@@ -531,7 +531,7 @@
         "candidate": "after:block",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "after"
@@ -570,7 +570,7 @@
         "candidate": "after:h-[2px]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "after"
@@ -600,7 +600,7 @@
           "pseudoRank": 2,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 1,
+          "catalogRank": 3,
           "rawCandidate": "after:h-[2px]"
         },
         "diagnostics": []
@@ -609,7 +609,7 @@
         "candidate": "after:inset-x-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "after"
@@ -652,7 +652,7 @@
         "candidate": "after:top-[6px]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "after"
@@ -682,7 +682,7 @@
           "pseudoRank": 2,
           "conflictGroupRank": 3,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 12,
           "rawCandidate": "after:top-[6px]"
         },
         "diagnostics": []
@@ -691,7 +691,7 @@
         "candidate": "align-middle",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "align-middle",
@@ -728,7 +728,7 @@
         "candidate": "appearance-none",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "appearance-none",
@@ -765,7 +765,7 @@
         "candidate": "before:-top-[6px]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "before"
@@ -795,7 +795,7 @@
           "pseudoRank": 1,
           "conflictGroupRank": 3,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 12,
           "rawCandidate": "before:-top-[6px]"
         },
         "diagnostics": []
@@ -804,7 +804,7 @@
         "candidate": "before:absolute",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "before"
@@ -843,7 +843,7 @@
         "candidate": "before:bg-rail-fg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "before"
@@ -890,7 +890,7 @@
         "candidate": "before:block",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "before"
@@ -929,7 +929,7 @@
         "candidate": "before:h-[2px]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "before"
@@ -959,7 +959,7 @@
           "pseudoRank": 1,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 1,
+          "catalogRank": 3,
           "rawCandidate": "before:h-[2px]"
         },
         "diagnostics": []
@@ -968,7 +968,7 @@
         "candidate": "before:inset-x-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "before"
@@ -1011,7 +1011,7 @@
         "candidate": "before:mr-hsp-2xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "before"
@@ -1049,7 +1049,7 @@
           "pseudoRank": 1,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 5,
+          "catalogRank": 9,
           "rawCandidate": "before:mr-hsp-2xs"
         },
         "diagnostics": []
@@ -1058,7 +1058,7 @@
         "candidate": "before:text-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "before"
@@ -1105,7 +1105,7 @@
         "candidate": "bg-[color-mix(in_srgb,var(--color-fg)_45%,transparent)]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bg-[color-mix(in_srgb,var(--color-fg)_45%,transparent)]",
@@ -1142,7 +1142,7 @@
         "candidate": "bg-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bg-accent",
@@ -1187,7 +1187,7 @@
         "candidate": "bg-bg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bg-bg",
@@ -1232,7 +1232,7 @@
         "candidate": "bg-border",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bg-border",
@@ -1277,7 +1277,7 @@
         "candidate": "bg-rail-bg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bg-rail-bg",
@@ -1322,7 +1322,7 @@
         "candidate": "bg-rail-bg-strong",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bg-rail-bg-strong",
@@ -1367,7 +1367,7 @@
         "candidate": "bg-rail-border",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bg-rail-border",
@@ -1412,7 +1412,7 @@
         "candidate": "bg-rail-fg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bg-rail-fg",
@@ -1457,7 +1457,7 @@
         "candidate": "bg-rail-hover-bg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bg-rail-hover-bg",
@@ -1502,7 +1502,7 @@
         "candidate": "bg-surface",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bg-surface",
@@ -1547,7 +1547,7 @@
         "candidate": "bg-transparent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bg-transparent",
@@ -1584,7 +1584,7 @@
         "candidate": "block",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "block",
@@ -1621,7 +1621,7 @@
         "candidate": "border",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border",
@@ -1686,7 +1686,7 @@
         "candidate": "border-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-0",
@@ -1751,7 +1751,7 @@
         "candidate": "border-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-2",
@@ -1816,7 +1816,7 @@
         "candidate": "border-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-accent",
@@ -1873,7 +1873,7 @@
         "candidate": "border-b",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-b",
@@ -1905,7 +1905,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 24,
           "scopeRank": 2,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "border-b"
         },
         "diagnostics": []
@@ -1914,7 +1914,7 @@
         "candidate": "border-b-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-b-2",
@@ -1946,7 +1946,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 24,
           "scopeRank": 2,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "border-b-2"
         },
         "diagnostics": []
@@ -1955,7 +1955,7 @@
         "candidate": "border-b-border",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-b-border",
@@ -1991,7 +1991,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 25,
           "scopeRank": 2,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "border-b-border"
         },
         "diagnostics": []
@@ -2000,7 +2000,7 @@
         "candidate": "border-bg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-bg",
@@ -2057,7 +2057,7 @@
         "candidate": "border-border",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-border",
@@ -2114,7 +2114,7 @@
         "candidate": "border-collapse",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-collapse",
@@ -2151,7 +2151,7 @@
         "candidate": "border-current",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-current",
@@ -2200,7 +2200,7 @@
         "candidate": "border-l-[3px]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-l-[3px]",
@@ -2232,7 +2232,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 24,
           "scopeRank": 2,
-          "catalogRank": 4,
+          "catalogRank": 8,
           "rawCandidate": "border-l-[3px]"
         },
         "diagnostics": []
@@ -2241,7 +2241,7 @@
         "candidate": "border-l-4",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-l-4",
@@ -2273,7 +2273,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 24,
           "scopeRank": 2,
-          "catalogRank": 4,
+          "catalogRank": 8,
           "rawCandidate": "border-l-4"
         },
         "diagnostics": []
@@ -2282,7 +2282,7 @@
         "candidate": "border-l-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-l-accent",
@@ -2318,7 +2318,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 25,
           "scopeRank": 2,
-          "catalogRank": 4,
+          "catalogRank": 8,
           "rawCandidate": "border-l-accent"
         },
         "diagnostics": []
@@ -2327,7 +2327,7 @@
         "candidate": "border-l-border",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-l-border",
@@ -2363,7 +2363,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 25,
           "scopeRank": 2,
-          "catalogRank": 4,
+          "catalogRank": 8,
           "rawCandidate": "border-l-border"
         },
         "diagnostics": []
@@ -2372,7 +2372,7 @@
         "candidate": "border-rail-border",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-rail-border",
@@ -2429,7 +2429,7 @@
         "candidate": "border-t",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-t",
@@ -2461,7 +2461,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 24,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "border-t"
         },
         "diagnostics": []
@@ -2470,7 +2470,7 @@
         "candidate": "border-t-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-t-2",
@@ -2502,7 +2502,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 24,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "border-t-2"
         },
         "diagnostics": []
@@ -2511,7 +2511,7 @@
         "candidate": "border-t-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "border-t-accent",
@@ -2547,7 +2547,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 25,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "border-t-accent"
         },
         "diagnostics": []
@@ -2556,7 +2556,7 @@
         "candidate": "bottom-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "bottom-0",
@@ -2584,7 +2584,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 3,
           "scopeRank": 2,
-          "catalogRank": 3,
+          "catalogRank": 9,
           "rawCandidate": "bottom-0"
         },
         "diagnostics": []
@@ -2593,7 +2593,7 @@
         "candidate": "cursor-pointer",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "cursor-pointer",
@@ -2630,7 +2630,7 @@
         "candidate": "disabled:cursor-not-allowed",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "disabled"
@@ -2669,7 +2669,7 @@
         "candidate": "disabled:opacity-50",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "disabled"
@@ -2708,7 +2708,7 @@
         "candidate": "extra-class",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "extra-class",
@@ -2729,7 +2729,7 @@
         "candidate": "first:border-t-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "first"
@@ -2763,7 +2763,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 24,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "first:border-t-0"
         },
         "diagnostics": []
@@ -2772,7 +2772,7 @@
         "candidate": "fixed",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "fixed",
@@ -2809,7 +2809,7 @@
         "candidate": "flex",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "flex",
@@ -2846,7 +2846,7 @@
         "candidate": "flex-auto",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "flex-auto",
@@ -2883,7 +2883,7 @@
         "candidate": "flex-col",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "flex-col",
@@ -2920,7 +2920,7 @@
         "candidate": "flex-none",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "flex-none",
@@ -2957,7 +2957,7 @@
         "candidate": "flex-row",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "flex-row",
@@ -2994,7 +2994,7 @@
         "candidate": "flex-wrap",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "flex-wrap",
@@ -3031,7 +3031,7 @@
         "candidate": "focus-visible:-outline-offset-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "focus-visible"
@@ -3070,7 +3070,7 @@
         "candidate": "focus-visible:bg-rail-hover-bg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "focus-visible"
@@ -3117,7 +3117,7 @@
         "candidate": "focus-visible:border-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "focus-visible"
@@ -3176,7 +3176,7 @@
         "candidate": "focus-visible:outline",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "focus-visible"
@@ -3219,7 +3219,7 @@
         "candidate": "focus-visible:outline-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "focus-visible"
@@ -3262,7 +3262,7 @@
         "candidate": "focus-visible:outline-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "focus-visible"
@@ -3309,7 +3309,7 @@
         "candidate": "focus-visible:outline-focus",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "focus-visible"
@@ -3356,7 +3356,7 @@
         "candidate": "focus-visible:outline-none",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "focus-visible"
@@ -3395,7 +3395,7 @@
         "candidate": "focus-visible:outline-offset-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "focus-visible"
@@ -3434,7 +3434,7 @@
         "candidate": "focus-visible:outline-rail-fg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "focus-visible"
@@ -3481,7 +3481,7 @@
         "candidate": "focus-visible:text-rail-fg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "focus-visible"
@@ -3528,7 +3528,7 @@
         "candidate": "font-bold",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "font-bold",
@@ -3573,7 +3573,7 @@
         "candidate": "font-medium",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "font-medium",
@@ -3618,7 +3618,7 @@
         "candidate": "font-normal",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "font-normal",
@@ -3663,7 +3663,7 @@
         "candidate": "font-semibold",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "font-semibold",
@@ -3708,7 +3708,7 @@
         "candidate": "gap-hsp-2xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-hsp-2xs",
@@ -3757,7 +3757,7 @@
         "candidate": "gap-hsp-lg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-hsp-lg",
@@ -3806,7 +3806,7 @@
         "candidate": "gap-hsp-md",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-hsp-md",
@@ -3855,7 +3855,7 @@
         "candidate": "gap-hsp-sm",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-hsp-sm",
@@ -3904,7 +3904,7 @@
         "candidate": "gap-hsp-xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-hsp-xs",
@@ -3953,7 +3953,7 @@
         "candidate": "gap-px",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-px",
@@ -3994,7 +3994,7 @@
         "candidate": "gap-vsp-2xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-vsp-2xs",
@@ -4043,7 +4043,7 @@
         "candidate": "gap-vsp-sm",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-vsp-sm",
@@ -4092,7 +4092,7 @@
         "candidate": "gap-x-hsp-2xl",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-x-hsp-2xl",
@@ -4137,7 +4137,7 @@
         "candidate": "gap-x-hsp-2xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-x-hsp-2xs",
@@ -4182,7 +4182,7 @@
         "candidate": "gap-x-hsp-lg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-x-hsp-lg",
@@ -4227,7 +4227,7 @@
         "candidate": "gap-x-hsp-md",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-x-hsp-md",
@@ -4272,7 +4272,7 @@
         "candidate": "gap-x-hsp-sm",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-x-hsp-sm",
@@ -4317,7 +4317,7 @@
         "candidate": "gap-x-hsp-xl",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-x-hsp-xl",
@@ -4362,7 +4362,7 @@
         "candidate": "gap-x-hsp-xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-x-hsp-xs",
@@ -4407,7 +4407,7 @@
         "candidate": "gap-y-vsp-2xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-y-vsp-2xs",
@@ -4452,7 +4452,7 @@
         "candidate": "gap-y-vsp-lg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-y-vsp-lg",
@@ -4497,7 +4497,7 @@
         "candidate": "gap-y-vsp-md",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-y-vsp-md",
@@ -4542,7 +4542,7 @@
         "candidate": "gap-y-vsp-sm",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-y-vsp-sm",
@@ -4587,7 +4587,7 @@
         "candidate": "gap-y-vsp-xl",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-y-vsp-xl",
@@ -4632,7 +4632,7 @@
         "candidate": "gap-y-vsp-xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "gap-y-vsp-xs",
@@ -4677,7 +4677,7 @@
         "candidate": "grid",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid",
@@ -4714,7 +4714,7 @@
         "candidate": "grid-cols-[5rem_auto_1fr]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[5rem_auto_1fr]",
@@ -4742,7 +4742,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[5rem_auto_1fr]"
         },
         "diagnostics": []
@@ -4751,7 +4751,7 @@
         "candidate": "grid-cols-[minmax(8rem,12rem)_1fr]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[minmax(8rem,12rem)_1fr]",
@@ -4779,7 +4779,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[minmax(8rem,12rem)_1fr]"
         },
         "diagnostics": []
@@ -4788,7 +4788,7 @@
         "candidate": "grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]",
@@ -4816,7 +4816,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]"
         },
         "diagnostics": []
@@ -4825,7 +4825,7 @@
         "candidate": "grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]",
@@ -4853,7 +4853,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]"
         },
         "diagnostics": []
@@ -4862,7 +4862,7 @@
         "candidate": "grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]",
@@ -4890,7 +4890,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]"
         },
         "diagnostics": []
@@ -4899,7 +4899,7 @@
         "candidate": "grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]",
@@ -4927,7 +4927,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]"
         },
         "diagnostics": []
@@ -4936,7 +4936,7 @@
         "candidate": "grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]",
@@ -4964,7 +4964,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]"
         },
         "diagnostics": []
@@ -4973,7 +4973,7 @@
         "candidate": "grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]",
@@ -5001,7 +5001,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]"
         },
         "diagnostics": []
@@ -5010,7 +5010,7 @@
         "candidate": "grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]",
@@ -5038,7 +5038,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]"
         },
         "diagnostics": []
@@ -5047,7 +5047,7 @@
         "candidate": "grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]",
@@ -5075,7 +5075,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]"
         },
         "diagnostics": []
@@ -5084,7 +5084,7 @@
         "candidate": "grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]",
@@ -5112,7 +5112,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]"
         },
         "diagnostics": []
@@ -5121,7 +5121,7 @@
         "candidate": "grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]",
@@ -5149,7 +5149,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]"
         },
         "diagnostics": []
@@ -5158,7 +5158,7 @@
         "candidate": "grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]",
@@ -5186,7 +5186,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]"
         },
         "diagnostics": []
@@ -5195,7 +5195,7 @@
         "candidate": "grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]",
@@ -5223,7 +5223,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]"
         },
         "diagnostics": []
@@ -5232,7 +5232,7 @@
         "candidate": "grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]",
@@ -5260,7 +5260,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]"
         },
         "diagnostics": []
@@ -5269,7 +5269,7 @@
         "candidate": "grid-cols-1",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-1",
@@ -5297,7 +5297,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-1"
         },
         "diagnostics": []
@@ -5306,7 +5306,7 @@
         "candidate": "grid-cols-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "grid-cols-2",
@@ -5334,7 +5334,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "grid-cols-2"
         },
         "diagnostics": []
@@ -5343,7 +5343,7 @@
         "candidate": "group",
         "outcome": "marker",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "group",
@@ -5364,7 +5364,7 @@
         "candidate": "group-hover:border-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "group-hover"
@@ -5425,7 +5425,7 @@
         "candidate": "group-hover:text-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "group-hover"
@@ -5474,7 +5474,7 @@
         "candidate": "group-hover:text-accent-hover",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "group-hover"
@@ -5523,7 +5523,7 @@
         "candidate": "h-[1.25rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "h-[1.25rem]",
@@ -5551,7 +5551,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 1,
+          "catalogRank": 3,
           "rawCandidate": "h-[1.25rem]"
         },
         "diagnostics": []
@@ -5560,7 +5560,7 @@
         "candidate": "h-[2.5rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "h-[2.5rem]",
@@ -5588,7 +5588,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 1,
+          "catalogRank": 3,
           "rawCandidate": "h-[2.5rem]"
         },
         "diagnostics": []
@@ -5597,7 +5597,7 @@
         "candidate": "h-[2px]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "h-[2px]",
@@ -5625,7 +5625,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 1,
+          "catalogRank": 3,
           "rawCandidate": "h-[2px]"
         },
         "diagnostics": []
@@ -5634,7 +5634,7 @@
         "candidate": "h-[2rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "h-[2rem]",
@@ -5662,7 +5662,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 1,
+          "catalogRank": 3,
           "rawCandidate": "h-[2rem]"
         },
         "diagnostics": []
@@ -5671,7 +5671,7 @@
         "candidate": "h-[3.25rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "h-[3.25rem]",
@@ -5699,7 +5699,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 1,
+          "catalogRank": 3,
           "rawCandidate": "h-[3.25rem]"
         },
         "diagnostics": []
@@ -5708,7 +5708,7 @@
         "candidate": "h-[4rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "h-[4rem]",
@@ -5736,7 +5736,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 1,
+          "catalogRank": 3,
           "rawCandidate": "h-[4rem]"
         },
         "diagnostics": []
@@ -5745,7 +5745,7 @@
         "candidate": "h-full",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "h-full",
@@ -5773,7 +5773,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 1,
+          "catalogRank": 3,
           "rawCandidate": "h-full"
         },
         "diagnostics": []
@@ -5782,7 +5782,7 @@
         "candidate": "h-vsp-md",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "h-vsp-md",
@@ -5818,7 +5818,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 1,
+          "catalogRank": 3,
           "rawCandidate": "h-vsp-md"
         },
         "diagnostics": []
@@ -5827,7 +5827,7 @@
         "candidate": "hash-link",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "hash-link",
@@ -5848,7 +5848,7 @@
         "candidate": "hidden",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "hidden",
@@ -5885,7 +5885,7 @@
         "candidate": "hover:bg-accent-hover",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -5934,7 +5934,7 @@
         "candidate": "hover:bg-rail-bg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -5983,7 +5983,7 @@
         "candidate": "hover:bg-rail-hover-bg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -6032,7 +6032,7 @@
         "candidate": "hover:bg-surface",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -6081,7 +6081,7 @@
         "candidate": "hover:bg-surface-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -6130,7 +6130,7 @@
         "candidate": "hover:border-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -6191,7 +6191,7 @@
         "candidate": "hover:border-accent-hover",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -6252,7 +6252,7 @@
         "candidate": "hover:text-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -6301,7 +6301,7 @@
         "candidate": "hover:text-accent-hover",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -6350,7 +6350,7 @@
         "candidate": "hover:text-rail-fg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -6399,7 +6399,7 @@
         "candidate": "hover:text-rail-muted",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -6448,7 +6448,7 @@
         "candidate": "hover:underline",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -6489,7 +6489,7 @@
         "candidate": "hover:underline-offset-4",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "hover"
@@ -6530,7 +6530,7 @@
         "candidate": "inline",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "inline",
@@ -6567,7 +6567,7 @@
         "candidate": "inline-flex",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "inline-flex",
@@ -6604,7 +6604,7 @@
         "candidate": "inset-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "inset-0",
@@ -6653,7 +6653,7 @@
         "candidate": "inset-x-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "inset-x-0",
@@ -6694,7 +6694,7 @@
         "candidate": "invisible",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "invisible",
@@ -6731,7 +6731,7 @@
         "candidate": "italic",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "italic",
@@ -6768,7 +6768,7 @@
         "candidate": "items-baseline",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "items-baseline",
@@ -6796,7 +6796,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 0,
+          "catalogRank": 14,
           "rawCandidate": "items-baseline"
         },
         "diagnostics": []
@@ -6805,7 +6805,7 @@
         "candidate": "items-center",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "items-center",
@@ -6833,7 +6833,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 0,
+          "catalogRank": 14,
           "rawCandidate": "items-center"
         },
         "diagnostics": []
@@ -6842,7 +6842,7 @@
         "candidate": "items-start",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "items-start",
@@ -6870,7 +6870,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 0,
+          "catalogRank": 14,
           "rawCandidate": "items-start"
         },
         "diagnostics": []
@@ -6879,7 +6879,7 @@
         "candidate": "justify-between",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "justify-between",
@@ -6907,7 +6907,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 1,
+          "catalogRank": 15,
           "rawCandidate": "justify-between"
         },
         "diagnostics": []
@@ -6916,7 +6916,7 @@
         "candidate": "justify-center",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "justify-center",
@@ -6944,7 +6944,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 1,
+          "catalogRank": 15,
           "rawCandidate": "justify-center"
         },
         "diagnostics": []
@@ -6953,7 +6953,7 @@
         "candidate": "leading-none",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "leading-none",
@@ -6998,7 +6998,7 @@
         "candidate": "leading-relaxed",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "leading-relaxed",
@@ -7043,7 +7043,7 @@
         "candidate": "leading-snug",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "leading-snug",
@@ -7088,7 +7088,7 @@
         "candidate": "leading-tight",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "leading-tight",
@@ -7133,7 +7133,7 @@
         "candidate": "left-1/2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "left-1",
@@ -7161,7 +7161,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 3,
           "scopeRank": 2,
-          "catalogRank": 4,
+          "catalogRank": 10,
           "rawCandidate": "left-1/2"
         },
         "diagnostics": []
@@ -7170,7 +7170,7 @@
         "candidate": "list-decimal",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "list-decimal",
@@ -7207,7 +7207,7 @@
         "candidate": "list-disc",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "list-disc",
@@ -7244,7 +7244,7 @@
         "candidate": "list-none",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "list-none",
@@ -7281,7 +7281,7 @@
         "candidate": "marker:text-muted",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "marker"
@@ -7328,7 +7328,7 @@
         "candidate": "max-h-[min(32rem,calc(100dvh_-_4rem))]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "max-h-[min(32rem,calc(100dvh_-_4rem))]",
@@ -7356,7 +7356,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 2,
+          "catalogRank": 5,
           "rawCandidate": "max-h-[min(32rem,calc(100dvh_-_4rem))]"
         },
         "diagnostics": []
@@ -7365,7 +7365,7 @@
         "candidate": "max-sm:-translate-x-full",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7410,7 +7410,7 @@
         "candidate": "max-sm:block",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7451,7 +7451,7 @@
         "candidate": "max-sm:flex",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7492,7 +7492,7 @@
         "candidate": "max-sm:grid-cols-1",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7524,7 +7524,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "max-sm:grid-cols-1"
         },
         "diagnostics": []
@@ -7533,7 +7533,7 @@
         "candidate": "max-sm:hidden",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7574,7 +7574,7 @@
         "candidate": "max-sm:invisible",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7615,7 +7615,7 @@
         "candidate": "max-sm:max-w-[85vw]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7647,7 +7647,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "max-sm:max-w-[85vw]"
         },
         "diagnostics": []
@@ -7656,7 +7656,7 @@
         "candidate": "max-sm:peer-checked:visible",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm",
@@ -7698,7 +7698,7 @@
         "candidate": "max-sm:shadow-[0_8px_24px_color-mix(in_srgb,var(--color-fg)_18%,transparent)]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7719,6 +7719,14 @@
           {
             "property": "box-shadow",
             "value": "0 8px 24px color-mix(in srgb,var(--color-fg) 18%,transparent)"
+          },
+          {
+            "property": "--zw-elevation",
+            "value": "0 8px 24px color-mix(in srgb,var(--color-fg) 18%,transparent)"
+          },
+          {
+            "property": "box-shadow",
+            "value": "var(--zw-inset-ring-layer, 0 0 #0000), var(--zw-ring-offset-layer, 0 0 #0000), var(--zw-ring-layer, 0 0 #0000), var(--zw-elevation, 0 0 #0000)"
           }
         ],
         "sortTuple": {
@@ -7739,7 +7747,7 @@
         "candidate": "max-sm:top-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7771,7 +7779,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 3,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 12,
           "rawCandidate": "max-sm:top-0"
         },
         "diagnostics": []
@@ -7780,7 +7788,7 @@
         "candidate": "max-sm:transition-transform",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7829,7 +7837,7 @@
         "candidate": "max-sm:w-[17rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7861,7 +7869,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 6,
+          "catalogRank": 13,
           "rawCandidate": "max-sm:w-[17rem]"
         },
         "diagnostics": []
@@ -7870,7 +7878,7 @@
         "candidate": "max-sm:z-ui-modal",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "max-sm"
@@ -7919,7 +7927,7 @@
         "candidate": "max-w-[20ch]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "max-w-[20ch]",
@@ -7947,7 +7955,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "max-w-[20ch]"
         },
         "diagnostics": []
@@ -7956,7 +7964,7 @@
         "candidate": "max-w-[24ch]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "max-w-[24ch]",
@@ -7984,7 +7992,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "max-w-[24ch]"
         },
         "diagnostics": []
@@ -7993,7 +8001,7 @@
         "candidate": "max-w-[24rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "max-w-[24rem]",
@@ -8021,7 +8029,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "max-w-[24rem]"
         },
         "diagnostics": []
@@ -8030,7 +8038,7 @@
         "candidate": "max-w-[28rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "max-w-[28rem]",
@@ -8058,7 +8066,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "max-w-[28rem]"
         },
         "diagnostics": []
@@ -8067,7 +8075,7 @@
         "candidate": "max-w-[36rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "max-w-[36rem]",
@@ -8095,7 +8103,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "max-w-[36rem]"
         },
         "diagnostics": []
@@ -8104,7 +8112,7 @@
         "candidate": "max-w-[44rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "max-w-[44rem]",
@@ -8132,7 +8140,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "max-w-[44rem]"
         },
         "diagnostics": []
@@ -8141,7 +8149,7 @@
         "candidate": "max-w-[88rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "max-w-[88rem]",
@@ -8169,7 +8177,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "max-w-[88rem]"
         },
         "diagnostics": []
@@ -8178,7 +8186,7 @@
         "candidate": "mb-vsp-2xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "mb-vsp-2xs",
@@ -8214,7 +8222,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "mb-vsp-2xs"
         },
         "diagnostics": []
@@ -8223,7 +8231,7 @@
         "candidate": "mb-vsp-lg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "mb-vsp-lg",
@@ -8259,7 +8267,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "mb-vsp-lg"
         },
         "diagnostics": []
@@ -8268,7 +8276,7 @@
         "candidate": "mb-vsp-md",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "mb-vsp-md",
@@ -8304,7 +8312,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "mb-vsp-md"
         },
         "diagnostics": []
@@ -8313,7 +8321,7 @@
         "candidate": "mb-vsp-xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "mb-vsp-xs",
@@ -8349,7 +8357,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "mb-vsp-xs"
         },
         "diagnostics": []
@@ -8358,7 +8366,7 @@
         "candidate": "md:flex-1",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "md"
@@ -8399,7 +8407,7 @@
         "candidate": "md:flex-row",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "md"
@@ -8440,7 +8448,7 @@
         "candidate": "md:gap-x-hsp-2xl",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "md"
@@ -8489,7 +8497,7 @@
         "candidate": "md:items-center",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "md"
@@ -8521,7 +8529,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 0,
+          "catalogRank": 14,
           "rawCandidate": "md:items-center"
         },
         "diagnostics": []
@@ -8530,7 +8538,7 @@
         "candidate": "md:justify-between",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "md"
@@ -8562,7 +8570,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 1,
+          "catalogRank": 15,
           "rawCandidate": "md:justify-between"
         },
         "diagnostics": []
@@ -8571,7 +8579,7 @@
         "candidate": "min-h-[44px]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "min-h-[44px]",
@@ -8599,7 +8607,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 4,
+          "catalogRank": 9,
           "rawCandidate": "min-h-[44px]"
         },
         "diagnostics": []
@@ -8608,7 +8616,7 @@
         "candidate": "min-w-[44px]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "min-w-[44px]",
@@ -8636,7 +8644,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 5,
+          "catalogRank": 11,
           "rawCandidate": "min-w-[44px]"
         },
         "diagnostics": []
@@ -8645,7 +8653,7 @@
         "candidate": "min-w-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "min-w-0",
@@ -8673,7 +8681,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 5,
+          "catalogRank": 11,
           "rawCandidate": "min-w-0"
         },
         "diagnostics": []
@@ -8682,7 +8690,7 @@
         "candidate": "ml-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "ml-0",
@@ -8710,7 +8718,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 4,
+          "catalogRank": 8,
           "rawCandidate": "ml-0"
         },
         "diagnostics": []
@@ -8719,7 +8727,7 @@
         "candidate": "mt-vsp-2xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "mt-vsp-2xs",
@@ -8755,7 +8763,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "mt-vsp-2xs"
         },
         "diagnostics": []
@@ -8764,7 +8772,7 @@
         "candidate": "mt-vsp-lg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "mt-vsp-lg",
@@ -8800,7 +8808,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "mt-vsp-lg"
         },
         "diagnostics": []
@@ -8809,7 +8817,7 @@
         "candidate": "mt-vsp-md",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "mt-vsp-md",
@@ -8845,7 +8853,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "mt-vsp-md"
         },
         "diagnostics": []
@@ -8854,7 +8862,7 @@
         "candidate": "mt-vsp-sm",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "mt-vsp-sm",
@@ -8890,7 +8898,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "mt-vsp-sm"
         },
         "diagnostics": []
@@ -8899,7 +8907,7 @@
         "candidate": "mt-vsp-xl",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "mt-vsp-xl",
@@ -8935,7 +8943,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "mt-vsp-xl"
         },
         "diagnostics": []
@@ -8944,7 +8952,7 @@
         "candidate": "mt-vsp-xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "mt-vsp-xs",
@@ -8980,7 +8988,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 10,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "mt-vsp-xs"
         },
         "diagnostics": []
@@ -8989,7 +8997,7 @@
         "candidate": "no-underline",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "no-underline",
@@ -9026,7 +9034,7 @@
         "candidate": "opacity-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "opacity-0",
@@ -9063,7 +9071,7 @@
         "candidate": "order-1",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "order-1",
@@ -9100,7 +9108,7 @@
         "candidate": "order-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "order-2",
@@ -9137,7 +9145,7 @@
         "candidate": "outline-none",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "outline-none",
@@ -9174,7 +9182,7 @@
         "candidate": "overflow-hidden",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "overflow-hidden",
@@ -9211,7 +9219,7 @@
         "candidate": "overflow-y-auto",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "overflow-y-auto",
@@ -9248,7 +9256,7 @@
         "candidate": "p-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "p-0",
@@ -9297,7 +9305,7 @@
         "candidate": "p-hsp-lg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "p-hsp-lg",
@@ -9354,7 +9362,7 @@
         "candidate": "pb-vsp-2xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "pb-vsp-2xs",
@@ -9390,7 +9398,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 9,
           "scopeRank": 2,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "pb-vsp-2xs"
         },
         "diagnostics": []
@@ -9399,7 +9407,7 @@
         "candidate": "pb-vsp-md",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "pb-vsp-md",
@@ -9435,7 +9443,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 9,
           "scopeRank": 2,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "pb-vsp-md"
         },
         "diagnostics": []
@@ -9444,7 +9452,7 @@
         "candidate": "pb-vsp-sm",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "pb-vsp-sm",
@@ -9480,7 +9488,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 9,
           "scopeRank": 2,
-          "catalogRank": 3,
+          "catalogRank": 7,
           "rawCandidate": "pb-vsp-sm"
         },
         "diagnostics": []
@@ -9489,7 +9497,7 @@
         "candidate": "peer",
         "outcome": "marker",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "peer",
@@ -9510,7 +9518,7 @@
         "candidate": "peer-checked:opacity-100",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "peer-checked"
@@ -9549,7 +9557,7 @@
         "candidate": "peer-checked:pointer-events-auto",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "peer-checked"
@@ -9588,7 +9596,7 @@
         "candidate": "peer-checked:translate-x-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "peer-checked"
@@ -9631,7 +9639,7 @@
         "candidate": "peer-focus-visible:-outline-offset-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "peer-focus-visible"
@@ -9670,7 +9678,7 @@
         "candidate": "peer-focus-visible:outline",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "peer-focus-visible"
@@ -9713,7 +9721,7 @@
         "candidate": "peer-focus-visible:outline-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "peer-focus-visible"
@@ -9756,7 +9764,7 @@
         "candidate": "peer-focus-visible:outline-rail-fg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "peer-focus-visible"
@@ -9803,7 +9811,7 @@
         "candidate": "pl-hsp-lg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "pl-hsp-lg",
@@ -9839,7 +9847,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 9,
           "scopeRank": 2,
-          "catalogRank": 4,
+          "catalogRank": 8,
           "rawCandidate": "pl-hsp-lg"
         },
         "diagnostics": []
@@ -9848,7 +9856,7 @@
         "candidate": "pl-hsp-sm",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "pl-hsp-sm",
@@ -9884,7 +9892,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 9,
           "scopeRank": 2,
-          "catalogRank": 4,
+          "catalogRank": 8,
           "rawCandidate": "pl-hsp-sm"
         },
         "diagnostics": []
@@ -9893,7 +9901,7 @@
         "candidate": "pl-hsp-xl",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "pl-hsp-xl",
@@ -9929,7 +9937,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 9,
           "scopeRank": 2,
-          "catalogRank": 4,
+          "catalogRank": 8,
           "rawCandidate": "pl-hsp-xl"
         },
         "diagnostics": []
@@ -9938,7 +9946,7 @@
         "candidate": "place-items-center",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "place-items-center",
@@ -9966,7 +9974,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 5,
+          "catalogRank": 1,
           "rawCandidate": "place-items-center"
         },
         "diagnostics": []
@@ -9975,7 +9983,7 @@
         "candidate": "placeholder:text-muted",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "placeholder"
@@ -10022,7 +10030,7 @@
         "candidate": "placeholder:text-rail-muted",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "placeholder"
@@ -10069,7 +10077,7 @@
         "candidate": "pointer-events-none",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "pointer-events-none",
@@ -10106,7 +10114,7 @@
         "candidate": "pt-vsp-lg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "pt-vsp-lg",
@@ -10142,7 +10150,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 9,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "pt-vsp-lg"
         },
         "diagnostics": []
@@ -10151,7 +10159,7 @@
         "candidate": "pt-vsp-sm",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "pt-vsp-sm",
@@ -10187,7 +10195,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 9,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 10,
           "rawCandidate": "pt-vsp-sm"
         },
         "diagnostics": []
@@ -10196,7 +10204,7 @@
         "candidate": "px-hsp-lg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "px-hsp-lg",
@@ -10245,7 +10253,7 @@
         "candidate": "px-hsp-md",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "px-hsp-md",
@@ -10294,7 +10302,7 @@
         "candidate": "px-hsp-sm",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "px-hsp-sm",
@@ -10343,7 +10351,7 @@
         "candidate": "px-hsp-xl",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "px-hsp-xl",
@@ -10392,7 +10400,7 @@
         "candidate": "px-hsp-xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "px-hsp-xs",
@@ -10441,7 +10449,7 @@
         "candidate": "py-vsp-2xl",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "py-vsp-2xl",
@@ -10490,7 +10498,7 @@
         "candidate": "py-vsp-2xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "py-vsp-2xs",
@@ -10539,7 +10547,7 @@
         "candidate": "py-vsp-lg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "py-vsp-lg",
@@ -10588,7 +10596,7 @@
         "candidate": "py-vsp-md",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "py-vsp-md",
@@ -10637,7 +10645,7 @@
         "candidate": "py-vsp-sm",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "py-vsp-sm",
@@ -10686,7 +10694,7 @@
         "candidate": "py-vsp-xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "py-vsp-xs",
@@ -10735,7 +10743,7 @@
         "candidate": "relative",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "relative",
@@ -10772,7 +10780,7 @@
         "candidate": "resize-y",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "resize-y",
@@ -10809,7 +10817,7 @@
         "candidate": "rounded",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "rounded",
@@ -10866,7 +10874,7 @@
         "candidate": "rounded-[10px]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "rounded-[10px]",
@@ -10915,7 +10923,7 @@
         "candidate": "rounded-full",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "rounded-full",
@@ -10964,7 +10972,7 @@
         "candidate": "rounded-md",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "rounded-md",
@@ -11021,7 +11029,7 @@
         "candidate": "self-start",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "self-start",
@@ -11049,7 +11057,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 7,
+          "catalogRank": 18,
           "rawCandidate": "self-start"
         },
         "diagnostics": []
@@ -11058,7 +11066,7 @@
         "candidate": "shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-fg)_60%,transparent)]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-fg)_60%,transparent)]",
@@ -11075,6 +11083,14 @@
           {
             "property": "box-shadow",
             "value": "0 24px 48px -24px color-mix(in srgb,var(--color-fg) 60%,transparent)"
+          },
+          {
+            "property": "--zw-elevation",
+            "value": "0 24px 48px -24px color-mix(in srgb,var(--color-fg) 60%,transparent)"
+          },
+          {
+            "property": "box-shadow",
+            "value": "var(--zw-inset-ring-layer, 0 0 #0000), var(--zw-ring-offset-layer, 0 0 #0000), var(--zw-ring-layer, 0 0 #0000), var(--zw-elevation, 0 0 #0000)"
           }
         ],
         "sortTuple": {
@@ -11095,7 +11111,7 @@
         "candidate": "shadow-[0_2px_8px_-2px_color-mix(in_srgb,var(--color-accent)_60%,transparent)]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "shadow-[0_2px_8px_-2px_color-mix(in_srgb,var(--color-accent)_60%,transparent)]",
@@ -11112,6 +11128,14 @@
           {
             "property": "box-shadow",
             "value": "0 2px 8px -2px color-mix(in srgb,var(--color-accent) 60%,transparent)"
+          },
+          {
+            "property": "--zw-elevation",
+            "value": "0 2px 8px -2px color-mix(in srgb,var(--color-accent) 60%,transparent)"
+          },
+          {
+            "property": "box-shadow",
+            "value": "var(--zw-inset-ring-layer, 0 0 #0000), var(--zw-ring-offset-layer, 0 0 #0000), var(--zw-ring-layer, 0 0 #0000), var(--zw-elevation, 0 0 #0000)"
           }
         ],
         "sortTuple": {
@@ -11132,7 +11156,7 @@
         "candidate": "shrink-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "shrink-0",
@@ -11169,7 +11193,7 @@
         "candidate": "size-[10px]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "size-[10px]",
@@ -11201,7 +11225,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 0,
-          "catalogRank": 0,
+          "catalogRank": 1,
           "rawCandidate": "size-[10px]"
         },
         "diagnostics": []
@@ -11210,7 +11234,7 @@
         "candidate": "size-[2rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "size-[2rem]",
@@ -11242,7 +11266,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 0,
-          "catalogRank": 0,
+          "catalogRank": 1,
           "rawCandidate": "size-[2rem]"
         },
         "diagnostics": []
@@ -11251,7 +11275,7 @@
         "candidate": "sm:flex-row",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "sm"
@@ -11292,7 +11316,7 @@
         "candidate": "sm:gap-x-hsp-md",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "sm"
@@ -11341,7 +11365,7 @@
         "candidate": "sm:grid-cols-[12rem_1fr]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "sm"
@@ -11373,7 +11397,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "sm:grid-cols-[12rem_1fr]"
         },
         "diagnostics": []
@@ -11382,7 +11406,7 @@
         "candidate": "sm:grid-cols-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "sm"
@@ -11414,7 +11438,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 6,
           "scopeRank": 0,
-          "catalogRank": 3,
+          "catalogRank": 5,
           "rawCandidate": "sm:grid-cols-2"
         },
         "diagnostics": []
@@ -11423,7 +11447,7 @@
         "candidate": "sm:hidden",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "sm"
@@ -11464,7 +11488,7 @@
         "candidate": "sm:items-baseline",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "sm"
@@ -11496,7 +11520,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 0,
+          "catalogRank": 14,
           "rawCandidate": "sm:items-baseline"
         },
         "diagnostics": []
@@ -11505,7 +11529,7 @@
         "candidate": "sm:items-end",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "sm"
@@ -11537,7 +11561,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 0,
+          "catalogRank": 14,
           "rawCandidate": "sm:items-end"
         },
         "diagnostics": []
@@ -11546,7 +11570,7 @@
         "candidate": "sm:items-start",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "sm"
@@ -11578,7 +11602,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 0,
+          "catalogRank": 14,
           "rawCandidate": "sm:items-start"
         },
         "diagnostics": []
@@ -11587,7 +11611,7 @@
         "candidate": "sm:justify-between",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [
             "sm"
@@ -11619,7 +11643,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 7,
           "scopeRank": 0,
-          "catalogRank": 1,
+          "catalogRank": 15,
           "rawCandidate": "sm:justify-between"
         },
         "diagnostics": []
@@ -11628,7 +11652,7 @@
         "candidate": "sr-only",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "sr-only",
@@ -11688,7 +11712,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 44,
           "scopeRank": 0,
-          "catalogRank": 11,
+          "catalogRank": 15,
           "rawCandidate": "sr-only"
         },
         "diagnostics": []
@@ -11697,7 +11721,7 @@
         "candidate": "sticky",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "sticky",
@@ -11734,7 +11758,7 @@
         "candidate": "tabular-nums",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "tabular-nums",
@@ -11771,7 +11795,7 @@
         "candidate": "text-accent",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-accent",
@@ -11816,7 +11840,7 @@
         "candidate": "text-bg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-bg",
@@ -11861,7 +11885,7 @@
         "candidate": "text-body",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-body",
@@ -11906,7 +11930,7 @@
         "candidate": "text-caption",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-caption",
@@ -11951,7 +11975,7 @@
         "candidate": "text-center",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-center",
@@ -11988,7 +12012,7 @@
         "candidate": "text-danger",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-danger",
@@ -12033,7 +12057,7 @@
         "candidate": "text-display",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-display",
@@ -12078,7 +12102,7 @@
         "candidate": "text-fg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-fg",
@@ -12123,7 +12147,7 @@
         "candidate": "text-heading",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-heading",
@@ -12168,7 +12192,7 @@
         "candidate": "text-left",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-left",
@@ -12205,7 +12229,7 @@
         "candidate": "text-micro",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-micro",
@@ -12250,7 +12274,7 @@
         "candidate": "text-muted",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-muted",
@@ -12295,7 +12319,7 @@
         "candidate": "text-rail-fg",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-rail-fg",
@@ -12340,7 +12364,7 @@
         "candidate": "text-rail-muted",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-rail-muted",
@@ -12385,7 +12409,7 @@
         "candidate": "text-small",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-small",
@@ -12430,7 +12454,7 @@
         "candidate": "text-start",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-start",
@@ -12467,7 +12491,7 @@
         "candidate": "text-title",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "text-title",
@@ -12512,7 +12536,7 @@
         "candidate": "top-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "top-0",
@@ -12540,7 +12564,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 3,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 12,
           "rawCandidate": "top-0"
         },
         "diagnostics": []
@@ -12549,7 +12573,7 @@
         "candidate": "top-1/2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "top-1",
@@ -12577,7 +12601,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 3,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 12,
           "rawCandidate": "top-1/2"
         },
         "diagnostics": []
@@ -12586,7 +12610,7 @@
         "candidate": "top-full",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "top-full",
@@ -12614,7 +12638,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 3,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 12,
           "rawCandidate": "top-full"
         },
         "diagnostics": []
@@ -12623,7 +12647,7 @@
         "candidate": "top-vsp-2xs",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "top-vsp-2xs",
@@ -12659,7 +12683,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 3,
           "scopeRank": 2,
-          "catalogRank": 6,
+          "catalogRank": 12,
           "rawCandidate": "top-vsp-2xs"
         },
         "diagnostics": []
@@ -12668,7 +12692,7 @@
         "candidate": "tracking-[0.05em]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "tracking-[0.05em]",
@@ -12705,7 +12729,7 @@
         "candidate": "tracking-[0.14em]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "tracking-[0.14em]",
@@ -12742,7 +12766,7 @@
         "candidate": "tracking-wide",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "tracking-wide",
@@ -12787,7 +12811,7 @@
         "candidate": "transition-[opacity,translate,visibility]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "transition-[opacity,translate,visibility]",
@@ -12832,7 +12856,7 @@
         "candidate": "transition-[width,opacity,margin]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "transition-[width,opacity,margin]",
@@ -12877,7 +12901,7 @@
         "candidate": "transition-colors",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "transition-colors",
@@ -12922,7 +12946,7 @@
         "candidate": "transition-opacity",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "transition-opacity",
@@ -12967,7 +12991,7 @@
         "candidate": "transition-transform",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "transition-transform",
@@ -13012,7 +13036,7 @@
         "candidate": "underline",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "underline",
@@ -13049,7 +13073,7 @@
         "candidate": "underline-offset-2",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "underline-offset-2",
@@ -13086,7 +13110,7 @@
         "candidate": "underline-offset-4",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "underline-offset-4",
@@ -13123,7 +13147,7 @@
         "candidate": "uppercase",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "uppercase",
@@ -13160,7 +13184,7 @@
         "candidate": "w-[1.25rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "w-[1.25rem]",
@@ -13188,7 +13212,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 6,
+          "catalogRank": 13,
           "rawCandidate": "w-[1.25rem]"
         },
         "diagnostics": []
@@ -13197,7 +13221,7 @@
         "candidate": "w-[13rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "w-[13rem]",
@@ -13225,7 +13249,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 6,
+          "catalogRank": 13,
           "rawCandidate": "w-[13rem]"
         },
         "diagnostics": []
@@ -13234,7 +13258,7 @@
         "candidate": "w-[1px]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "w-[1px]",
@@ -13262,7 +13286,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 6,
+          "catalogRank": 13,
           "rawCandidate": "w-[1px]"
         },
         "diagnostics": []
@@ -13271,7 +13295,7 @@
         "candidate": "w-[2.5rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "w-[2.5rem]",
@@ -13299,7 +13323,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 6,
+          "catalogRank": 13,
           "rawCandidate": "w-[2.5rem]"
         },
         "diagnostics": []
@@ -13308,7 +13332,7 @@
         "candidate": "w-[2rem]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "w-[2rem]",
@@ -13336,7 +13360,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 6,
+          "catalogRank": 13,
           "rawCandidate": "w-[2rem]"
         },
         "diagnostics": []
@@ -13345,7 +13369,7 @@
         "candidate": "w-[min(calc(100vw_-_2rem),72rem)]",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "w-[min(calc(100vw_-_2rem),72rem)]",
@@ -13373,7 +13397,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 6,
+          "catalogRank": 13,
           "rawCandidate": "w-[min(calc(100vw_-_2rem),72rem)]"
         },
         "diagnostics": []
@@ -13382,7 +13406,7 @@
         "candidate": "w-0",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "w-0",
@@ -13410,7 +13434,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 6,
+          "catalogRank": 13,
           "rawCandidate": "w-0"
         },
         "diagnostics": []
@@ -13419,7 +13443,7 @@
         "candidate": "w-full",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "w-full",
@@ -13447,7 +13471,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 6,
+          "catalogRank": 13,
           "rawCandidate": "w-full"
         },
         "diagnostics": []
@@ -13456,7 +13480,7 @@
         "candidate": "w-px",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "w-px",
@@ -13484,7 +13508,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 8,
           "scopeRank": 1,
-          "catalogRank": 6,
+          "catalogRank": 13,
           "rawCandidate": "w-px"
         },
         "diagnostics": []
@@ -13493,7 +13517,7 @@
         "candidate": "whitespace-nowrap",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "whitespace-nowrap",
@@ -13521,7 +13545,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 20,
           "scopeRank": 0,
-          "catalogRank": 1,
+          "catalogRank": 5,
           "rawCandidate": "whitespace-nowrap"
         },
         "diagnostics": []
@@ -13530,7 +13554,7 @@
         "candidate": "whitespace-pre-wrap",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "whitespace-pre-wrap",
@@ -13558,7 +13582,7 @@
           "pseudoRank": 0,
           "conflictGroupRank": 20,
           "scopeRank": 0,
-          "catalogRank": 1,
+          "catalogRank": 5,
           "rawCandidate": "whitespace-pre-wrap"
         },
         "diagnostics": []
@@ -13567,7 +13591,7 @@
         "candidate": "z-ui-dropdown",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "z-ui-dropdown",
@@ -13612,7 +13636,7 @@
         "candidate": "z-ui-overlay",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "z-ui-overlay",
@@ -13657,7 +13681,7 @@
         "candidate": "z-ui-sticky",
         "outcome": "resolved_utility",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "z-ui-sticky",
@@ -13702,7 +13726,7 @@
         "candidate": "zc-breadcrumb-item",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-breadcrumb-item",
@@ -13723,7 +13747,7 @@
         "candidate": "zc-context-switcher",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-context-switcher",
@@ -13744,7 +13768,7 @@
         "candidate": "zc-context-switcher-arrow",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-context-switcher-arrow",
@@ -13765,7 +13789,7 @@
         "candidate": "zc-field-badge",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-field-badge",
@@ -13786,7 +13810,7 @@
         "candidate": "zc-header-search",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-header-search",
@@ -13807,7 +13831,7 @@
         "candidate": "zc-header-search-input",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-header-search-input",
@@ -13828,7 +13852,7 @@
         "candidate": "zc-history-entry-event",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-history-entry-event",
@@ -13849,7 +13873,7 @@
         "candidate": "zc-link-inherit",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-link-inherit",
@@ -13870,7 +13894,7 @@
         "candidate": "zc-location-group-heading",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-location-group-heading",
@@ -13891,7 +13915,7 @@
         "candidate": "zc-metric-unit-offset",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-metric-unit-offset",
@@ -13912,7 +13936,7 @@
         "candidate": "zc-nav-chevron",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-nav-chevron",
@@ -13933,7 +13957,7 @@
         "candidate": "zc-nav-drawer",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-nav-drawer",
@@ -13954,7 +13978,7 @@
         "candidate": "zc-nav-hit-area",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-nav-hit-area",
@@ -13975,7 +13999,7 @@
         "candidate": "zc-nav-story-frame",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-nav-story-frame",
@@ -13996,7 +14020,7 @@
         "candidate": "zc-nav-submenu",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-nav-submenu",
@@ -14017,7 +14041,7 @@
         "candidate": "zc-nav-summary",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-nav-summary",
@@ -14038,7 +14062,7 @@
         "candidate": "zc-nav-toggle-icon",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-nav-toggle-icon",
@@ -14059,7 +14083,7 @@
         "candidate": "zc-product-category-item",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-product-category-item",
@@ -14080,7 +14104,7 @@
         "candidate": "zc-prose-blockquote",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-prose-blockquote",
@@ -14101,7 +14125,7 @@
         "candidate": "zc-prose-li",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-prose-li",
@@ -14122,7 +14146,7 @@
         "candidate": "zc-prose-md",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-prose-md",
@@ -14143,7 +14167,7 @@
         "candidate": "zc-prose-md--error",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-prose-md--error",
@@ -14164,7 +14188,7 @@
         "candidate": "zc-prose-md--pending",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-prose-md--pending",
@@ -14185,7 +14209,7 @@
         "candidate": "zc-prose-md-raw",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-prose-md-raw",
@@ -14206,7 +14230,7 @@
         "candidate": "zc-select-arrow",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-select-arrow",
@@ -14227,7 +14251,7 @@
         "candidate": "zc-select-control",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-select-control",
@@ -14248,7 +14272,7 @@
         "candidate": "zc-split-grow-1",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-split-grow-1",
@@ -14269,7 +14293,7 @@
         "candidate": "zc-split-grow-2",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-split-grow-2",
@@ -14290,7 +14314,7 @@
         "candidate": "zc-split-grow-3",
         "outcome": "ordinary",
         "specVersion": 1,
-        "specRevision": 14,
+        "specRevision": 15,
         "parsed": {
           "variantChain": [],
           "utility": "zc-split-grow-3",

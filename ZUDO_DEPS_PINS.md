@@ -1,5 +1,22 @@
 # ZUDO_DEPS_PINS
 
+## 2026-12-16 — ZFB 9.1.0, Node.js 26.15.0, and pnpm 12.29.0
+
+`doc/`, the root host, `apps/demo`, the fixtures and the generated starter
+adopt the published ZFB 9.1.0 family (tag `v9.1.0`, gitHead
+`6d2f15d6fb03649d429e295177cbaeec549b7753`, verified). `@takazudo/zudo-doc`,
+history-server, and `@takazudo/zdtp` stay at 17.0.1 and 0.11.1. The
+create-zudo-doc provenance entries and the TypeScript snapshot stay at
+17.0.1. The starter's `@takazudo/zudo-sg` range stays `^0.15.1`. No scaffold
+templates from create-zudo-doc are regenerated and no local customizations
+are re-applied. The create-zudo-sg starter is regenerated from
+`fixtures/engine-host` so its ZFB pins, Node.js engine, pnpm
+`packageManager`, and release-age exclusions match 9.1.0 / 26.15.0 /
+12.29.0. Host toolchain pins move with that same Node.js and pnpm pair.
+`zfb-adapter-cloudflare` 9.1.0 has no package-specific changes; this repo
+does not depend on that adapter. Published zfb `dist/config.d.ts` adds
+optional wind theme fields only.
+
 ## 2026-12-14 — zudo-doc 17.0.1 and zdtp 0.11.1
 
 `doc/`, the root host, the fixtures and the generated starter adopt published

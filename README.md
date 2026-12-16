@@ -26,7 +26,7 @@ shows how a separate catalog and website share one UI library. The
 boundary. The engine stays on zfb. Vite serves the React preview.
 
 Before the two adapters and updated initializer reach npm, run the packed
-example from this checkout with Node 26.13.1 and pnpm 12.26.0.
+example from this checkout with Node 26.15.0 and pnpm 12.29.0.
 
 ```sh
 pnpm install --frozen-lockfile
