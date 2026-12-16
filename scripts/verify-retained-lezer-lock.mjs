@@ -76,8 +76,10 @@ export function seedRetainedLock(source, integrity) {
 }
 
 async function resolutionGraphInProcess(host) {
-  const engine = await realpath(path.join(host, "node_modules/@takazudo/zudo-sg/dist/code-panel/editor-setup.js"));
   const from = async (specifier, base) => await realpath(createRequire(base).resolve(specifier));
+  const editorSetup = await realpath(path.join(host, "node_modules/@takazudo/zudo-sg/dist/code-panel/editor-setup.js"));
+  // The packed engine imports the editor entry; CodeMirror and Lezer resolve from there.
+  const engine = await from("@takazudo/zudo-editor/code", editorSetup);
   const language = await from("@codemirror/language", engine);
   const langCss = await from("@codemirror/lang-css", engine);
   const langJs = await from("@codemirror/lang-javascript", engine);
@@ -96,6 +98,7 @@ async function resolutionGraphInProcess(host) {
     "@lezer/highlight": await Promise.all([engine, language, css, javascript].map(base => from("@lezer/highlight", base))),
     "@codemirror/language": await Promise.all([engine, langCss, langJs, consumers.commands].map(base => from("@codemirror/language", base))),
     "@codemirror/state": await Promise.all([engine, language, langCss, langJs, await from("@codemirror/view", engine)].map(base => from("@codemirror/state", base))),
+    "@codemirror/view": await Promise.all([engine, language, langJs, consumers.commands].map(base => from("@codemirror/view", base))),
   };
   return { engine, common, identities };
 }

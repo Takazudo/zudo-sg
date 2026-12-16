@@ -17,12 +17,17 @@ describe("editor syntax highlighting", () => {
     const onChange = vi.fn();
     const parent = document.createElement("div");
     document.body.append(parent);
-    const view = createEditorView(doc, parent, {
+    const editor = createEditorView(doc, parent, {
       language,
       editable,
       onChange,
       extensions: [EditorView.exceptionSink.of((error) => errors.push(error))],
     });
+    const content = parent.querySelector<HTMLElement>(".cm-content");
+    const found = content ? EditorView.findFromDOM(content) : null;
+    expect(found).toBeInstanceOf(EditorView);
+    if (!found) throw new Error("editor view was not mounted");
+    const view = found;
     const highlightedText = () => [...parent.querySelectorAll(".cm-line span[class]")]
       .map((span) => span.textContent).join(" ");
 
@@ -35,14 +40,14 @@ describe("editor syntax highlighting", () => {
 
       if (editable) {
         const next = ".example { color: blue; margin: 24px; }";
-        view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: next } });
+        editor.replace(0, view.state.doc.length, next);
         expect(forceParsing(view, next.length)).toBe(true);
         expect(onChange).toHaveBeenCalledExactlyOnceWith(next);
         expect.soft(errors.map(String)).toEqual([]);
         expect.soft(highlightedText()).toContain("margin");
       }
     } finally {
-      view.destroy();
+      editor.destroy();
       parent.remove();
     }
   });

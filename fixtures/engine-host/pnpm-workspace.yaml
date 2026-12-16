@@ -6,6 +6,7 @@ minimumReleaseAgeExclude:
   - "@takazudo/zfb-runtime"
   - "@takazudo/zfb-md-wasm"
   - "@takazudo/zudo-doc"
+  - "@takazudo/zudo-editor"
   - "@takazudo/zdtp"
   - '@takazudo/zfb-darwin-arm64@9.1.0'
   - '@takazudo/zfb-darwin-x64@9.1.0'
