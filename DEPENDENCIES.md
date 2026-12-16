@@ -1,5 +1,53 @@
 # Dependency audit register
 
+## zudo-doc 17.0.2 and zdtp 0.11.2 — 2026-12-16
+
+The workspace, engine, docs, external fixtures, and generated starter move
+`@takazudo/zudo-doc` and `@takazudo/zudo-doc-history-server` to 17.0.2 and
+`@takazudo/zdtp` to 0.11.2. The ZFB family stays 9.1.0. Toolchain pins stay
+Node.js 26.15.0 and pnpm 12.29.0. The engine peer floors follow the installed
+versions: zudo-doc `^17.0.2`, zdtp `^0.11.2`. The generated starter's
+`@takazudo/zudo-sg` range stays `^0.15.1` until the engine release that
+follows this pin.
+
+17.0.2 is a patch. The published `@takazudo/zudo-doc` tarball changes
+`package.json` (version, `engines.node` `>=26.15.0`, ZFB peers `^9.1.0`,
+history-server devDependency 17.0.2), `CHANGELOG.md`, `dist/compiled.css`,
+and `dist/wind.json`. The CSS and wind manifest pick up ZFB 9.1.0's
+`--zw-elevation` ring composition and a `container` utility. No export,
+subpath, or host call site moves. The optional zdtp peer stays `^0.11.0`,
+which accepts 0.11.2. The history-server peer stays `^17.0.0`.
+`tsconfig.base.json` is absent from the 17.0.1 → 17.0.2 tarball diff, so
+only the snapshot comments move to 17.0.2.
+
+history-server 17.0.2 changes `package.json` and `CHANGELOG.md` only.
+`engines.node` is `>=26.15.0`. There are no package-specific API changes.
+
+zdtp 0.11.2 publishes no gitHead. Its changelog records a doc-host pin and
+the zfb family pin to 9.1.0. The optional `@takazudo/zfb` peer stays
+`^9.0.1`. The published `package.json` otherwise moves the version and the
+zfb devDependency. The tarball replaces hashed `dist` chunks. No host call
+site changes.
+
+`create-zudo-doc` 17.0.2 changes `dist/scaffold.js`, `dist/scaffold.d.ts`,
+`package.json`, and `CHANGELOG.md`. Scaffold pins move to ZFB 9.1.0, zdtp
+0.11.2, and zudo-doc `^17.0.2`, and generated docs state Node.js 26.15.0.
+`templates/` is absent from the 17.0.1 → 17.0.2 tarball diff, so the skill
+forks and the setup script are not rewritten.
+
+Root `minimumReleaseAgeExclude` entries for zdtp, zudo-doc, and
+history-server stay name-only. The Astro fixture's exact entries move to
+`@takazudo/zdtp@0.11.2` and `@takazudo/zudo-doc@17.0.2`. The starter template
+is regenerated with `pnpm sync:create-template`, which writes the same exact
+exclusions from the engine-host pins. All four packages publish npm
+provenance. They were published on 2026-12-16, inside a one-day
+`minimumReleaseAge` window, so the exact starter and Astro exclusions stay.
+
+Provenance: `create-zudo-doc@17.0.2` gitHead
+`a005fa70308a6393b8d6d7c6091d0e2a368c8726` (zudolab/zudo-doc, verified).
+`@takazudo/zudo-doc`, `@takazudo/zudo-doc-history-server`, and
+`@takazudo/zdtp@0.11.2` publish no gitHead.
+
 ## ZFB 9.1.0, Node.js 26.15.0, and pnpm 12.29.0 — 2026-12-16
 
 The workspace, engine, docs, demo, external fixtures, and generated starter
