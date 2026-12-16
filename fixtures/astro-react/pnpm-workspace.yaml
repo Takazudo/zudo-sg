@@ -15,4 +15,4 @@ minimumReleaseAgeExclude:
   - "@takazudo/zfb@9.1.0"
   - "@takazudo/zudo-doc@17.0.2"
   - "@takazudo/zudo-editor"
-  - "@takazudo/zudo-sg@0.15.1"
+  - "@takazudo/zudo-sg@0.16.0"
