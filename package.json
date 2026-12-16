@@ -50,12 +50,12 @@
     "prepare": "lefthook install"
   },
   "dependencies": {
-    "@takazudo/zdtp": "0.11.1",
+    "@takazudo/zdtp": "0.11.2",
     "@takazudo/zfb": "9.1.0",
     "@takazudo/zfb-md-wasm": "9.1.0",
     "@takazudo/zfb-runtime": "9.1.0",
-    "@takazudo/zudo-doc": "17.0.1",
-    "@takazudo/zudo-doc-history-server": "17.0.1",
+    "@takazudo/zudo-doc": "17.0.2",
+    "@takazudo/zudo-doc-history-server": "17.0.2",
     "@takazudo/zudo-sg": "workspace:*",
     "@zudo-sg/demo-ui": "workspace:*",
     "diff": "^9.0.0",
