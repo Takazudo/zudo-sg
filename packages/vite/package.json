@@ -30,7 +30,7 @@
   },
   "peerDependencies": {
     "@takazudo/zfb": "^9.1.0",
-    "@takazudo/zudo-sg": "^0.15.1",
+    "@takazudo/zudo-sg": "^0.16.0",
     "@takazudo/zudo-sg-react": "^0.1.0",
     "vite": "^8.4.2"
   },
