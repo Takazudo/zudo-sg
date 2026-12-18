@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderSsr } from "../../__tests__/helpers/zudo-react.js";
-import { CollectionCard, CollectionGrid, CollectionUsage, CollectionVariantNav, renderCollectionItems } from "../collection-view.js";
+import { CollectionCard, CollectionGrid, CollectionUsage, CollectionVariantNav, collectionSizeCss, renderCollectionItems } from "../collection-view.js";
 import { validateCollections } from "../validate.js";
 
 const [collection] = validateCollections([
@@ -63,5 +63,17 @@ describe("collection SSR markup", () => {
     expect(card).toContain('href="/collections/glyphs"');
     expect(card).toContain("3 items · 2 variants");
     expect(card).toContain('data-art="star-line"');
+  });
+});
+
+describe("collectionSizeCss", () => {
+  it("emits the default as a rule the persisted size can override", () => {
+    const css = collectionSizeCss([20, 32], 20);
+    expect(css.startsWith(".sg-coll[data-sg-coll-page]{--sg-coll-art-n:20}")).toBe(true);
+    expect(css).toContain(':root[data-sg-coll-size="32"] .sg-coll{--sg-coll-art-n:32}');
+  });
+
+  it("omits the default rule when none is given", () => {
+    expect(collectionSizeCss([24])).toBe(':root[data-sg-coll-size="24"] .sg-coll{--sg-coll-art-n:24}');
   });
 });

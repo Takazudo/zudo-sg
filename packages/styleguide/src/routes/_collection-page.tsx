@@ -39,7 +39,7 @@ export async function renderCollectionPage(content: ContentView, slug: string, v
     activeSlug,
     extraHead: collection ? (
       <>
-        <style rawHtml={collectionSizeCss(collection.gridSizes)} />
+        <style rawHtml={collectionSizeCss(collection.gridSizes, collection.defaultGridSize)} />
         <script rawHtml={collectionSizeRestoreScript(collection.gridSizes)} />
       </>
     ) : undefined,
@@ -60,7 +60,7 @@ export async function renderCollectionPage(content: ContentView, slug: string, v
 
   return (
     <StyleguideLayout {...chrome} activeSlug={activeSlug} contentWide>
-      <div class="sg-coll" data-sg-coll-page style={`--sg-coll-art-n:${collection.defaultGridSize}`}>
+      <div class="sg-coll" data-sg-coll-page>
         <header class="sg-coll-header">
           <h1 class="text-heading font-bold">{collection.title}</h1>
           {collection.description ? <p class="sg-coll-intro">{collection.description}</p> : null}

@@ -1032,6 +1032,9 @@
   padding: 0;
   list-style: none;
 }
+.sg-coll-labels > li {
+  margin: 0;
+}
 .sg-coll-lang {
   color: var(--sg-muted);
   font-size: var(--text-micro);
