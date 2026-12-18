@@ -691,7 +691,7 @@ describe("compact collections (#1162)", () => {
     const reg = runSetup({ registryModule: REGISTRY, collectionsModule: COLLECTIONS, routes: { collection: "/sets/[collection]" } }, { base: "/sg/" });
     expect(await reg.virtualModules.get(COLLECTIONS_MODULE_ID)!()).toBe(
       `import * as collectionsModule from ${JSON.stringify(toForwardSlash(join(projectRoot, COLLECTIONS)))};\n` +
-        'export const collections = "collections" in collectionsModule ? collectionsModule.collections : collectionsModule.default;\n',
+        'export const collections = "collections" in collectionsModule ? collectionsModule.collections : Reflect.get(collectionsModule, "default");\n',
     );
     expect(reg.routes.slice(-2)).toEqual([
       { pattern: "/sets/[collection]", entrypoint: `${packageRoot}/routes-src/collection.tsx` },

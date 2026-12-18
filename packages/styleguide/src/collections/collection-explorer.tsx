@@ -26,6 +26,7 @@ import {
   fillSnippet,
   isGridKey,
   itemAnchorId,
+  itemSearchText,
   matchesQuery,
   nextCellIndex,
 } from "./model.js";
@@ -108,6 +109,16 @@ export default function CollectionExplorer(props: CollectionExplorerProps): Desc
   const root = (): HTMLElement | null => document.querySelector<HTMLElement>(ROOT_SELECTOR);
   const cells = (): HTMLElement[] => [...(root()?.querySelectorAll<HTMLElement>(CELL_SELECTOR) ?? [])];
   const visibleCells = (): HTMLElement[] => cells().filter((cell) => !holderOf(cell).hidden);
+  const haystacks = new WeakMap<HTMLElement, string>();
+  const haystackOf = (cell: HTMLElement): string => {
+    let text = haystacks.get(cell);
+    if (text === undefined) {
+      const item = readItem(cell);
+      text = itemSearchText({ ...item, group: item.group || undefined, description: item.description || undefined });
+      haystacks.set(cell, text);
+    }
+    return text;
+  };
   const cellById = (id: string): HTMLElement | null =>
     root()?.querySelector<HTMLElement>(`#${CSS.escape(itemAnchorId(id))}`) ?? null;
 
@@ -268,7 +279,7 @@ export default function CollectionExplorer(props: CollectionExplorerProps): Desc
     if (!gridRoot) return;
     let shown = 0;
     for (const cell of cells()) {
-      const visible = (group === null || cell.dataset.group === group) && matchesQuery(cell.dataset.search ?? "", q);
+      const visible = (group === null || cell.dataset.group === group) && matchesQuery(haystackOf(cell), q);
       holderOf(cell).hidden = !visible;
       if (visible) shown++;
     }

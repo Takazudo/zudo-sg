@@ -8,15 +8,16 @@
 //   [data-sg-coll]            grid root; data-collection, data-variant
 //   [data-sg-coll-section]    one per group; data-group
 //   [data-sg-coll-item]       the cell link; data-id, data-label, data-group,
-//                             data-search (normalized haystack), data-alt
-//                             (JSON CollectionAltLabel[]), data-keywords (JSON
-//                             string[]), data-description
+//                             data-alt (JSON CollectionAltLabel[]),
+//                             data-keywords (JSON string[]), data-description
+//                             — the island builds the search haystack from
+//                             these, so no field is shipped twice
 //   [data-sg-coll-art]        the decorative artwork slot the panel clones
 //   [data-sg-coll-empty]      shown when nothing matches
 //   [data-sg-coll-variant]    variant links (the island carries ?q / #item over)
 
 import type { JSX } from "@takazudo/zfb/zudo-react/jsx-runtime";
-import { groupItems, itemAnchorId, itemSearchText, snippetPlaceholderText } from "./model.js";
+import { groupItems, itemAnchorId, snippetPlaceholderText } from "./model.js";
 import type { CollectionArtwork, CollectionItem, ResolvedCollection } from "./types.js";
 
 function isHtmlArtwork(artwork: CollectionArtwork): artwork is { html: string } {
@@ -62,11 +63,10 @@ function CollectionCell({ item, artwork }: RenderedItem): JSX.Element {
         data-id={item.id}
         data-label={item.label}
         data-group={item.group ?? ""}
-        data-search={itemSearchText(item)}
         data-alt={alt.length > 0 ? JSON.stringify(alt) : undefined}
         data-keywords={item.keywords && item.keywords.length > 0 ? JSON.stringify(item.keywords) : undefined}
         data-description={item.description}
-        title={[item.label, ...alt.map((a) => a.text)].join(" / ")}
+        title={item.label}
       >
         <CollectionArt artwork={artwork} />
         <span class="sg-coll-id">{item.id}</span>
