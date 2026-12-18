@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "compilerVersion": "9.1.0",
-  "windConfigSha256": "7298c0fcaededd9cfc047bd80cd58c5d45165620e90168a71620484256f49d12",
+  "compilerVersion": "9.2.0",
+  "windConfigSha256": "0df1bb5346a8f621a019e8ccdacbea230ddce6f5c1832c877bdc2b6c305a84e0",
   "candidateSetSha256": "478478942a02c3aded0a7136427019391d5362c1808c095091ccbb46f33cfd2a",
   "candidates": [
     "-translate-y-1/2",
