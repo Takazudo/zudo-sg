@@ -176,10 +176,14 @@ export function CollectionUsage({ collection, variant }: { collection: ResolvedC
  * Inline `<style>` mapping this collection's grid sizes to the artwork
  * custom property, so the persisted size applies before the island loads.
  */
-export function collectionSizeCss(sizes: readonly number[]): string {
-  return sizes
-    .map((size) => `:root[data-sg-coll-size="${size}"] .sg-coll{--sg-coll-art-n:${size}}`)
-    .join("");
+export function collectionSizeCss(sizes: readonly number[], defaultSize?: number): string {
+  // The default must lose to the persisted size, so it is a plain rule rather
+  // than an inline style on the page wrapper.
+  const base = defaultSize === undefined ? "" : `.sg-coll[data-sg-coll-page]{--sg-coll-art-n:${defaultSize}}`;
+  return (
+    base +
+    sizes.map((size) => `:root[data-sg-coll-size="${size}"] .sg-coll{--sg-coll-art-n:${size}}`).join("")
+  );
 }
 
 export interface CollectionCardProps {
