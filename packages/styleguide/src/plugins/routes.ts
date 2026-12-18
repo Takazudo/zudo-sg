@@ -513,7 +513,7 @@ export function buildCollectionsModuleSource(collectionsModule: string | null): 
   if (collectionsModule === null) return "export const collections = [];\n";
   return (
     `import * as collectionsModule from ${JSON.stringify(toForwardSlash(collectionsModule))};\n` +
-    'export const collections = "collections" in collectionsModule ? collectionsModule.collections : collectionsModule.default;\n'
+    'export const collections = "collections" in collectionsModule ? collectionsModule.collections : Reflect.get(collectionsModule, "default");\n'
   );
 }
 

@@ -992,8 +992,14 @@
 .sg-coll-facts {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: var(--spacing-vsp-3xs) var(--spacing-hsp-sm);
+  align-items: baseline;
+  gap: var(--spacing-vsp-2xs) var(--spacing-hsp-sm);
   margin: 0;
+}
+.sg-coll-facts > dt,
+.sg-coll-facts > dd {
+  margin: 0;
+  padding: 0;
 }
 .sg-coll-facts > dt {
   color: var(--sg-muted);
@@ -1013,6 +1019,11 @@
 .sg-coll-fact-row code,
 .sg-coll-snippet-code {
   font-family: var(--font-mono, ui-monospace, monospace);
+}
+.sg-coll-fact-row code {
+  padding: 0;
+  background: none;
+  font-size: var(--text-caption);
 }
 .sg-coll-labels {
   display: grid;
@@ -1051,7 +1062,10 @@
   background: var(--sg-bg);
   color: var(--sg-fg);
   font-size: var(--text-micro);
-  white-space: pre;
+  /* Wrapped, not scrolled: the panel is narrow and the copy button carries
+   * the exact text, line breaks included. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* Narrow band: the panel is a dismissible bottom sheet that appears only
