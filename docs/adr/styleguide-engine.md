@@ -842,6 +842,35 @@ route — explicit `false` and both implied cases alike — kept separate from
 `SgRoutes` (which stays all-strings) so nothing downstream has to widen its
 route-pattern type to accept `false`.
 
+### 18. Compact collections
+
+**Accepted (2026-12-18, issue #1162).** Large sets of small items (the first
+consumer is `@takazudo/zudo-icons`: 240 items in ten families) do not become
+stories. A host opts in with `collections: { module }`; the module's
+`collections` (or default) export is validated by `validateCollections` and
+served through `virtual:zudo-sg-collections`, resolved under the host root
+like every other host module.
+
+- **One route per collection variant, never per item.** `routes.collection`
+  (default `/collections/[collection]`) injects two entrypoints: the pattern
+  for the default variant and `<pattern>/[variant]` for the rest. The key is
+  disableable and **implied disabled when no module is configured**, so an
+  existing host's injected route list is unchanged; `disabledRoutes` records
+  it and the chrome nav omits the category.
+- **The engine does not know what an item is.** Items carry id, label,
+  `altLabels` (`lang`/`text`), keywords, group and description; artwork comes
+  from the host's `render(item, { variant })`. No icon package is a
+  dependency of the engine.
+- **SSR first.** Cells are anchors to their own `#item-<id>`, so selection,
+  deep links and variant switching work without JavaScript. The search
+  haystack is built by the island from the cell data attributes rather than
+  serialized per cell, keeping a 240-item page close to the existing
+  `/components` page weight.
+- **One island per page.** `CollectionExplorer` adds filtering, size control
+  (`data-sg-coll-size` on `<html>`, restored by an inline head script before
+  paint), keyboard navigation and the details panel. The default size is a
+  lower-specificity rule, not an inline style, so the persisted size can win.
+
 ## Spike report — proof items (a)–(g)
 
 Spike layout: `__inbox/engine-seam-spike/engine/` (minimal
