@@ -8,6 +8,12 @@ export interface SgRoutes {
   componentsSlug: string;
   componentsPreview: string;
   tokens: string;
+  /**
+   * Compact collection page (issue #1162). Must contain the `[collection]`
+   * segment; non-default variants are served at `<pattern>/[variant]`.
+   * Injected only when the host configures a collections module.
+   */
+  collection: string;
 }
 
 export const DEFAULT_SG_ROUTES: Readonly<SgRoutes> = Object.freeze({
@@ -15,6 +21,7 @@ export const DEFAULT_SG_ROUTES: Readonly<SgRoutes> = Object.freeze({
   componentsSlug: "/components/[slug]",
   componentsPreview: "/components/preview",
   tokens: "/tokens",
+  collection: "/collections/[collection]",
 });
 
 /**
@@ -22,11 +29,11 @@ export const DEFAULT_SG_ROUTES: Readonly<SgRoutes> = Object.freeze({
  * `componentsIndex` / `componentsSlug` are the engine's point and stay
  * required — see `plugins/routes.ts`'s `normalizeRoutes`.
  */
-export const DISABLEABLE_ROUTE_KEYS: ReadonlySet<keyof SgRoutes> = new Set(["componentsPreview", "tokens"]);
+export const DISABLEABLE_ROUTE_KEYS: ReadonlySet<keyof SgRoutes> = new Set(["componentsPreview", "tokens", "collection"]);
 
-/** `routes` option shape: a pattern string, or `false` for the two opt-outable routes. */
+/** `routes` option shape: a pattern string, or `false` for the opt-outable routes. */
 export type SgRoutesOption = {
-  [K in keyof SgRoutes]?: K extends "componentsPreview" | "tokens" ? string | false : string;
+  [K in keyof SgRoutes]?: K extends "componentsPreview" | "tokens" | "collection" ? string | false : string;
 };
 
 /** Fills unset route patterns with the defaults. */

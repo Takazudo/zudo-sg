@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { renderSsr } from "../../__tests__/helpers/zudo-react.js";
+import { CollectionCard, CollectionGrid, CollectionUsage, CollectionVariantNav, renderCollectionItems } from "../collection-view.js";
+import { validateCollections } from "../validate.js";
+
+const [collection] = validateCollections([
+  {
+    slug: "glyphs",
+    title: "Glyphs",
+    description: "Small marks.",
+    groupOrder: ["arrows"],
+    variants: [
+      { id: "line", label: "Line" },
+      { id: "solid", label: "Solid" },
+    ],
+    snippets: [{ label: "Import", template: 'import g from "glyphs/{variant}/{id}";' }],
+    items: [
+      { id: "star", label: "Star", altLabels: [{ lang: "ja", text: "星" }], keywords: ["favorite", "お気に入り"], group: "shapes" },
+      { id: "arrow-up", label: "Arrow up", group: "arrows" },
+      { id: "dot", label: "Dot" },
+    ],
+    render: (item: { id: string }, { variant }: { variant: string | null }) =>
+      item.id === "dot" && variant === "solid"
+        ? null
+        : item.id === "star"
+          ? <svg viewBox="0 0 24 24" data-art={`${item.id}-${variant}`}><path d="M0 0" /></svg>
+          : { html: `<svg viewBox="0 0 24 24" data-art="${item.id}-${variant}"></svg>` },
+  },
+]);
+
+describe("collection SSR markup", () => {
+  it("renders every drawable item as a link cell with its id, label and search data, grouped in order", () => {
+    const items = renderCollectionItems(collection!, "line");
+    const html = renderSsr(<CollectionGrid collection={collection!} variant="line" items={items} label="Glyphs, Line" />);
+    expect(html).toContain('aria-label="Glyphs, Line"');
+    expect(html.indexOf('data-group="arrows"')).toBeLessThan(html.indexOf('data-group="shapes"'));
+    expect(html).toContain('href="#item-star"');
+    expect(html).toContain('id="item-star"');
+    expect(html).toContain('data-art="star-line"');
+    expect(html).toContain('data-art="arrow-up-line"');
+    expect(html).toMatch(/data-search="[^"]*お気に入り/);
+    expect(html).toContain('data-alt="[{&quot;lang&quot;:&quot;ja&quot;,&quot;text&quot;:&quot;星&quot;}]"');
+    expect(html).toContain('<span class="sg-coll-sr">, Star</span>');
+    expect(html).toMatch(/<span[^>]*data-sg-coll-art[^>]*aria-hidden="true"/);
+    // The empty state ships hidden; no item is hidden server-side.
+    expect(html).toMatch(/data-sg-coll-empty[^>]*hidden/);
+  });
+
+  it("drops items the renderer returns null for in that variant", () => {
+    expect(renderCollectionItems(collection!, "solid").map((r) => r.item.id)).toEqual(["star", "arrow-up"]);
+  });
+
+  it("renders variant links with aria-current and the usage templates with <id>", () => {
+    const nav = renderSsr(<CollectionVariantNav collection={collection!} current="solid" hrefFor={(v) => `/base/glyphs/${v}`} />);
+    expect(nav).toContain('href="/base/glyphs/line"');
+    expect(nav).toMatch(/href="\/base\/glyphs\/solid"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/base\/glyphs\/solid"/);
+    const usage = renderSsr(<CollectionUsage collection={collection!} variant="solid" />);
+    expect(usage).toContain('<code>import g from "glyphs/solid/&lt;id&gt;";</code>');
+  });
+
+  it("renders the catalog card with sample artwork and counts", () => {
+    const card = renderSsr(<CollectionCard collection={collection!} href="/collections/glyphs" />);
+    expect(card).toContain('href="/collections/glyphs"');
+    expect(card).toContain("3 items · 2 variants");
+    expect(card).toContain('data-art="star-line"');
+  });
+});

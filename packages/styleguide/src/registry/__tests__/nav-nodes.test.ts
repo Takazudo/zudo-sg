@@ -53,4 +53,18 @@ describe("buildNavNodes", () => {
     expect(nodes[0]).toMatchObject({ label: "All", href: "/sg" });
     expect(nodes[1]?.children[0]?.href).toBe("/sg/c/button");
   });
+
+  it("appends a Collections parent only when collections are given (#1162)", () => {
+    expect(buildNavNodes(registry, { withBase: (p) => p }).some((n) => n.label === "Collections")).toBe(false);
+    const nodes = buildNavNodes(registry, {
+      withBase: (p) => p,
+      collections: [{ slug: "icons", title: "Icons", href: "/base/collections/icons" }],
+    });
+    expect(nodes.at(-1)).toMatchObject({
+      slug: "category:collections",
+      label: "Collections",
+      hasPage: false,
+      children: [{ slug: "collection:icons", label: "Icons", href: "/base/collections/icons", hasPage: true, children: [] }],
+    });
+  });
 });

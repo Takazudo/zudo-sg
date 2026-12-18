@@ -21,6 +21,8 @@ import type { StyleguideLayoutProps } from "../chrome/index.js";
 import { buildNavNodes } from "../registry/index.js";
 import { ctx, withBase } from "./_context.js";
 import { registry } from "./_registry.js";
+import { collections } from "./_collections.js";
+import { collectionPath } from "../collections/index.js";
 
 const payload = routeContext as unknown as RouteContextPayload;
 
@@ -34,7 +36,13 @@ export const settings = payload.settings;
 export const colorSchemes = payload.colorSchemes ?? null;
 
 /** The styleguide sidebar tree, built once and shared by every engine route. */
-export const navNodes = buildNavNodes(registry, { withBase, routes: ctx.routes });
+export const navNodes = buildNavNodes(registry, {
+  withBase,
+  routes: ctx.routes,
+  collections: (ctx.disabledRoutes ?? []).includes("collection")
+    ? []
+    : collections.map((c) => ({ slug: c.slug, title: c.title, href: withBase(collectionPath(ctx.routes.collection, c.slug)) })),
+});
 
 export interface ChromeSlotOptions {
   /** Raw page title — HeadWithDefaults composes "<title> | <siteName>". */

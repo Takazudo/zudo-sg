@@ -25,6 +25,7 @@ const required = [
   'declare module "virtual:zudo-sg-context"',
   'declare module "virtual:zudo-sg-registry"',
   'declare module "virtual:zudo-sg-tokens"',
+  'declare module "virtual:zudo-sg-collections"',
   "export const sgContext",
   "export const storyModules",
   "export const storyExportOrder",
@@ -40,4 +41,4 @@ if (missing.length > 0) {
   for (const m of missing) console.error(`  - ${m}`);
   process.exit(1);
 }
-console.log("OK — virtual-modules.d.ts declares virtual:zudo-sg-context, virtual:zudo-sg-registry and virtual:zudo-sg-tokens.");
+console.log("OK — virtual-modules.d.ts declares virtual:zudo-sg-context, virtual:zudo-sg-registry, virtual:zudo-sg-tokens and virtual:zudo-sg-collections.");

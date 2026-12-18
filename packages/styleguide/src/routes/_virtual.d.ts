@@ -24,3 +24,8 @@ declare module "virtual:zudo-sg-registry" {
 declare module "virtual:zudo-sg-tokens" {
   export const tokensManifest: import("../token-dashboard/index.js").UiDesignTokensManifest | null;
 }
+
+declare module "virtual:zudo-sg-collections" {
+  /** The host collections module's `collections` (or default) export; `[]` when none is configured. Validated by `_collections.ts`. */
+  export const collections: unknown;
+}

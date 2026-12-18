@@ -606,3 +606,19 @@ describe("wind composition", () => {
     expect(host.wind.tokens.colors).toEqual({ "sg-accent": "hotpink", brand: "red" });
   });
 });
+
+describe("zudoSg() compact collections (#1162)", () => {
+  it("forwards collections.module as the routes plugin's collectionsModule and omits it otherwise", () => {
+    expect(zudoSg(OPTIONS).plugins[0]?.options).not.toHaveProperty("collectionsModule");
+    const { plugins } = zudoSg({ ...OPTIONS, collections: { module: "./src/styleguide/collections.tsx" } });
+    expect(plugins[0]?.options).toMatchObject({ collectionsModule: "./src/styleguide/collections.tsx" });
+  });
+
+  it.each([
+    [{ module: "" }, /collections.module" is required/],
+    [{ module: "./c.tsx", extra: true }, /collections.extra" is not supported/],
+    ["./c.tsx", /option "collections" must be \{ module \}/],
+  ])("rejects collections %j", (collections, message) => {
+    expect(() => zudoSg({ ...OPTIONS, collections } as unknown as ZudoSgComposeOptions)).toThrow(message);
+  });
+});
