@@ -12,7 +12,7 @@ export type {
   StoryEntry,
   VariantEntry,
 } from "./registry.js";
-export { buildNavNodes } from "./nav-nodes.js";
+export { buildNavNodes, collectionNavSlug, COLLECTIONS_NAV_LABEL } from "./nav-nodes.js";
 export type { BuildNavNodesOptions, NavNode, NavNodesSource } from "./nav-nodes.js";
 export { validateStoryDescriptors } from "./descriptors.js";
 export { externalCatalogKey, isDescriptorSource, validateExternalCatalogManifest } from "./external-catalog.js";

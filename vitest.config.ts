@@ -35,6 +35,10 @@ export default defineConfig({
         rootDir,
         "packages/styleguide/src/routes/__tests__/stubs/virtual-sg-tokens.ts",
       ),
+      "virtual:zudo-sg-collections": resolve(
+        rootDir,
+        "packages/styleguide/src/routes/__tests__/stubs/virtual-sg-collections.ts",
+      ),
     },
   },
   test: {

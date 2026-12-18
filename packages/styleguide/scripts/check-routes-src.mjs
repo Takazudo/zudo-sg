@@ -28,6 +28,8 @@ const REQUIRED_ENTRYPOINTS = [
   "components-slug.tsx",
   "components-preview.tsx",
   "tokens.tsx",
+  "collection.tsx",
+  "collection-variant.tsx",
   "_preview-app.tsx",
 ];
 
