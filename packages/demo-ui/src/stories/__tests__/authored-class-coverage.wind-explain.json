@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "compilerVersion": "10.0.0",
   "windConfigSha256": "f8363331ff49377ba942edcd748b446a25850ec723bf3c90a86ac117e1c7f3b2",
-  "candidateSetSha256": "478478942a02c3aded0a7136427019391d5362c1808c095091ccbb46f33cfd2a",
+  "candidateSetSha256": "fb3fdd23dcbb398eaf64fde234b1f24d0bd2fe6f8879211b479ffb615ac3e8dc",
   "candidates": [
     "-translate-y-1/2",
     "absolute",
@@ -79,6 +79,7 @@
     "focus-visible:text-rail-fg",
     "font-bold",
     "font-medium",
+    "font-mono",
     "font-normal",
     "font-semibold",
     "gap-hsp-2xs",
@@ -3611,6 +3612,51 @@
           "scopeRank": 0,
           "catalogRank": 0,
           "rawCandidate": "font-medium"
+        },
+        "diagnostics": []
+      },
+      {
+        "candidate": "font-mono",
+        "outcome": "resolved_utility",
+        "specVersion": 1,
+        "specRevision": 15,
+        "parsed": {
+          "variantChain": [],
+          "utility": "font-mono",
+          "negative": false,
+          "arbitraryValue": null,
+          "slashModifier": null
+        },
+        "entryIdentifier": "v1.font.family",
+        "valueStatus": "categoryUnverified",
+        "tokenResolutions": [
+          {
+            "tokenName": "mono",
+            "category": "fontFamilies",
+            "variable": "--zw-font-family-mono",
+            "configuredValue": "var(--font-mono)",
+            "categoryUnverified": true
+          }
+        ],
+        "selector": ".font-mono",
+        "conditions": [],
+        "declarations": [
+          {
+            "property": "font-family",
+            "value": "var(--zw-font-family-mono)"
+          }
+        ],
+        "sortTuple": {
+          "responsiveRank": 0,
+          "darkRank": 0,
+          "pointerRank": 0,
+          "relationRank": 0,
+          "stateRank": 0,
+          "pseudoRank": 0,
+          "conflictGroupRank": 15,
+          "scopeRank": 0,
+          "catalogRank": 0,
+          "rawCandidate": "font-mono"
         },
         "diagnostics": []
       },

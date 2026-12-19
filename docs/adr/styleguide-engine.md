@@ -844,9 +844,12 @@ route-pattern type to accept `false`.
 
 ### 18. Compact collections
 
-**Accepted (2026-12-18, issue #1162).** Large sets of small items (the first
-consumer is `@takazudo/zudo-icons`: 240 items in ten families) do not become
-stories. A host opts in with `collections: { module }`; the module's
+**Accepted (2026-12-18, issue #1162), amended by #1177.** The host curates
+reusable assets below component granularity. Each entry documents a real
+placement. The root demo replaced its ten-family gallery with the glyphs
+used by SiteHeader, SiteNav and SectionNav at `/collections/icons/`. Discovery
+stays upstream. The former demo slug and family paths return the normal 404.
+A host opts in with `collections: { module }`; the module's
 `collections` (or default) export is validated by `validateCollections` and
 served through `virtual:zudo-sg-collections`, resolved under the host root
 like every other host module.
@@ -858,7 +861,7 @@ like every other host module.
   existing host's injected route list is unchanged; `disabledRoutes` records
   it and the chrome nav omits the category.
 - **The engine does not know what an item is.** Items carry id, label,
-  `altLabels` (`lang`/`text`), keywords, group and description; artwork comes
+  `altLabels` (`lang`/`text`), keywords, group and description. Artwork comes
   from the host's `render(item, { variant })`. No icon package is a
   dependency of the engine.
 - **SSR first.** Cells are anchors to their own `#item-<id>`, so selection,
@@ -866,7 +869,12 @@ like every other host module.
   haystack is built by the island from the cell data attributes rather than
   serialized per cell, keeping a 240-item page close to the existing
   `/components` page weight.
-- **One island per page.** `CollectionExplorer` adds filtering, size control
+- **Usage in the listing.** Descriptions and optional `reference` links
+  are visible in the initial HTML. Site paths receive the configured base,
+  and absolute HTTPS links can point to external references. Notes remain
+  searchable. The root sets `explorer: false` for native fragment navigation
+  without a toolbar or panel.
+- **At most one collection island.** By default `CollectionExplorer` adds filtering, size control
   (`data-sg-coll-size` on `<html>`, restored by an inline head script before
   paint), keyboard navigation and the details panel. The default size is a
   lower-specificity rule, not an inline style, so the persisted size can win.

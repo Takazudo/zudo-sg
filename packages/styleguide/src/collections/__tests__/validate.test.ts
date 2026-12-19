@@ -18,6 +18,7 @@ describe("validateCollections", () => {
     expect(resolved).toMatchObject({
       slug: "icons",
       description: null,
+      explorer: true,
       variants: [],
       defaultVariant: null,
       gridSizes: [...DEFAULT_GRID_SIZES],
@@ -55,6 +56,21 @@ describe("validateCollections", () => {
     ["a snippet without template", [{ ...base(), snippets: [{ label: "Import" }] }], /snippets\[0\]\.template/],
   ])("rejects %s", (_name, value, message) => {
     expect(() => validateCollections(value)).toThrow(message);
+  });
+
+  it.each(["//evil.test", "/\\evil.test", "/\n/evil.test", "javascript:alert(1)", "data:text/html,bad", "https://", "https://user@host.test"])(
+    "rejects unsafe item and collection links %j",
+    (href) => {
+      const reference = { label: "Source", href };
+      expect(() => validateCollections([{ ...base(), reference }])).toThrow(/reference.href/);
+      expect(() => validateCollections([{ ...base(), items: [{ id: "a", label: "A", reference }] }])).toThrow(/items\[0\].reference.href/);
+    },
+  );
+
+  it("validates static mode and requires meaningful link text", () => {
+    expect(() => validateCollections([{ ...base(), explorer: "off" }])).toThrow(/explorer/);
+    expect(() => validateCollections([{ ...base(), reference: { label: " ", href: "/" } }])).toThrow(/reference.label/);
+    expect(validateCollections([{ ...base(), explorer: false }])[0]!.explorer).toBe(false);
   });
 
   it("sorts and keeps custom sizes", () => {

@@ -1,4 +1,5 @@
 import type { Child } from "@takazudo/zfb/zudo-react";
+import { BRAND_MARK, SEARCH_GLYPH } from "../glyphs";
 import { cx } from "../../lib/cx";
 import type { NavSection } from "../site-nav/site-nav";
 
@@ -28,8 +29,6 @@ export type SiteHeaderProps = {
   desktopThemeControl?: Child;
   class?: string;
 };
-
-const BRAND_MARK = "D";
 
 const UTIL_LINK_CLASS =
   "inline-flex items-center gap-hsp-2xs whitespace-nowrap text-rail-muted no-underline transition-colors hover:text-rail-fg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rail-fg";
@@ -88,7 +87,7 @@ export function SiteHeader({
                 aria-label="Search"
                 class="grid h-[2rem] w-[2rem] flex-none place-items-center rounded-full border border-current text-rail-muted transition-colors hover:text-rail-fg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rail-fg"
               >
-                <span aria-hidden="true">⌕</span>
+                <span aria-hidden="true">{SEARCH_GLYPH}</span>
               </button>
               <input
                 type="search"

@@ -77,7 +77,7 @@ function readItem(cell: HTMLElement): SelectedItem {
     altLabels: parseJsonList<CollectionAltLabel>(cell.dataset.alt),
     keywords: parseJsonList<string>(cell.dataset.keywords),
     group: cell.dataset.group ?? "",
-    description: cell.dataset.description ?? "",
+    description: cell.querySelector(".sg-coll-note")?.textContent ?? "",
     // Comments are dropped: hydration boundary markers (`zr:1:`) are reserved
     // in rawHtml, and artwork never needs comments to draw.
     art: (cell.querySelector("[data-sg-coll-art]")?.innerHTML ?? "").replace(/<!--[\s\S]*?-->/g, ""),
@@ -237,9 +237,24 @@ export default function CollectionExplorer(props: CollectionExplorerProps): Desc
       },
       signalOpt,
     );
+    // The source link follows the cell in tab order. It can fall under
+    // the mobile sheet even when the selected cell is fully visible.
+    gridRoot?.addEventListener(
+      "focusin",
+      (event) => {
+        const target = event.target;
+        if (selected.value && target instanceof HTMLElement && target.matches(".sg-coll-reference")) reveal(target);
+      },
+      signalOpt,
+    );
     gridRoot?.addEventListener(
       "keydown",
       (event) => {
+        if (event.key === "Escape" && selected.value && (event.target as Element)?.matches(".sg-coll-reference")) {
+          event.preventDefault();
+          select(null);
+          return;
+        }
         const cell = (event.target as Element | null)?.closest<HTMLElement>(CELL_SELECTOR);
         if (!cell) return;
         if (event.key === " ") {

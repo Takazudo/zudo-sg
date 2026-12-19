@@ -41,7 +41,6 @@ export default {
   // Consumed by @takazudo/zudo-sg/plugins/preview-css via zfb.config.ts's
   // withZudoSg(…, zudoSgConfig), not by this CLI.
   previewStyles: "./src/styles/preview-entry.css",
-  // Opt-in compact collections (#1162): the Zudo Icons demo — one page per
-  // icon family, never one story or route per icon.
-  collections: { module: "./src/styleguide/collections.ts" },
+  // Only the glyphs documented by this host.
+  collections: { module: "./src/styleguide/collections.tsx" },
 };

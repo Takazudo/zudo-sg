@@ -256,9 +256,6 @@ importers:
       '@takazudo/zudo-design-token-lint':
         specifier: 2.2.0
         version: 2.2.0
-      '@takazudo/zudo-icons':
-        specifier: 0.1.1
-        version: 0.1.1
       '@testing-library/jest-dom':
         specifier: ^8.0.0
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2)

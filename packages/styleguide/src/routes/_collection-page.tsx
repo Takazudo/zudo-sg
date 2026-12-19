@@ -39,8 +39,8 @@ export async function renderCollectionPage(content: ContentView, slug: string, v
     activeSlug,
     extraHead: collection ? (
       <>
-        <style rawHtml={collectionSizeCss(collection.gridSizes, collection.defaultGridSize)} />
-        <script rawHtml={collectionSizeRestoreScript(collection.gridSizes)} />
+        <style rawHtml={collectionSizeCss(collection.explorer === false ? [] : collection.gridSizes, collection.defaultGridSize)} />
+        {collection.explorer !== false ? <script rawHtml={collectionSizeRestoreScript(collection.gridSizes)} /> : null}
       </>
     ) : undefined,
   });
@@ -68,25 +68,36 @@ export async function renderCollectionPage(content: ContentView, slug: string, v
             {items.length} item{items.length === 1 ? "" : "s"}
             {variantEntry ? <> · {variantEntry.label}{variantEntry.description ? <> — {variantEntry.description}</> : null}</> : null}
           </p>
+          {collection.reference ? (
+            <a
+              class="sg-coll-reference"
+              href={collection.reference.href.startsWith("/") ? withBase(collection.reference.href) : collection.reference.href}
+            >
+              {collection.reference.label}
+            </a>
+          ) : null}
         </header>
         <CollectionVariantNav collection={collection} current={variant} hrefFor={(v) => withBase(pathOf(v))} />
         <CollectionUsage collection={collection} variant={variant} />
         <div class="sg-coll-layout">
-          <Island when="load">
-            <CollectionExplorer
-              collection={collection.slug}
-              title={collection.title}
-              variant={variant}
-              variantLabel={variantEntry?.label ?? null}
-              total={items.length}
-              groups={groups}
-              gridSizes={[...collection.gridSizes]}
-              defaultGridSize={collection.defaultGridSize}
-              inspectSizes={[...collection.inspectSizes]}
-              snippets={[...collection.snippets]}
-            />
-          </Island>
+          {collection.explorer !== false ? (
+            <Island when="load">
+              <CollectionExplorer
+                collection={collection.slug}
+                title={collection.title}
+                variant={variant}
+                variantLabel={variantEntry?.label ?? null}
+                total={items.length}
+                groups={groups}
+                gridSizes={[...collection.gridSizes]}
+                defaultGridSize={collection.defaultGridSize}
+                inspectSizes={[...collection.inspectSizes]}
+                snippets={[...collection.snippets]}
+              />
+            </Island>
+          ) : null}
           <CollectionGrid
+            withBase={withBase}
             collection={collection}
             variant={variant}
             items={items}

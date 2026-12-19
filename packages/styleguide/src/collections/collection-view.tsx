@@ -9,7 +9,7 @@
 //   [data-sg-coll-section]    one per group; data-group
 //   [data-sg-coll-item]       the cell link; data-id, data-label, data-group,
 //                             data-alt (JSON CollectionAltLabel[]),
-//                             data-keywords (JSON string[]), data-description
+//                             data-keywords (JSON string[]), visible .sg-coll-note
 //                             — the island builds the search haystack from
 //                             these, so no field is shipped twice
 //   [data-sg-coll-art]        the decorative artwork slot the panel clones
@@ -51,7 +51,10 @@ export function renderCollectionItems(collection: ResolvedCollection, variant: s
   return out;
 }
 
-function CollectionCell({ item, artwork }: RenderedItem): JSX.Element {
+function CollectionCell({ item, artwork, annotated, withBase }: RenderedItem & {
+  annotated: boolean;
+  withBase: (path: string) => string;
+}): JSX.Element {
   const alt = item.altLabels ?? [];
   return (
     <li class="sg-coll-li">
@@ -65,13 +68,31 @@ function CollectionCell({ item, artwork }: RenderedItem): JSX.Element {
         data-group={item.group ?? ""}
         data-alt={alt.length > 0 ? JSON.stringify(alt) : undefined}
         data-keywords={item.keywords && item.keywords.length > 0 ? JSON.stringify(item.keywords) : undefined}
-        data-description={item.description}
-        title={item.label}
+        title={annotated ? undefined : item.label}
       >
         <CollectionArt artwork={artwork} />
-        <span class="sg-coll-id" aria-hidden="true">{item.id}</span>
-        <span class="sg-coll-sr">{`${item.id}, ${item.label}`}</span>
+        {annotated ? (
+          <span class="sg-coll-caption">
+            <span class="sg-coll-label">{item.label}</span>
+            {alt.map(({ lang, text }) => <span class="sg-coll-alt" lang={lang}>{text}</span>)}
+            {item.description ? <span class="sg-coll-note">{item.description}</span> : null}
+          </span>
+        ) : (
+          <>
+            <span class="sg-coll-id" aria-hidden="true">{item.id}</span>
+            <span class="sg-coll-sr">{`${item.id}, ${item.label}`}</span>
+          </>
+        )}
       </a>
+      {item.reference ? (
+        <a
+          class="sg-coll-reference"
+          href={item.reference.href.startsWith("/") ? withBase(item.reference.href) : item.reference.href}
+          aria-label={`${item.reference.label} — ${item.label}`}
+        >
+          {item.reference.label}
+        </a>
+      ) : null}
     </li>
   );
 }
@@ -80,12 +101,14 @@ export interface CollectionGridProps {
   collection: ResolvedCollection;
   variant: string | null;
   items: RenderedItem[];
+  withBase?: (path: string) => string;
   /** Accessible name of the whole grid, e.g. "Zudo Icons — Rounded". */
   label: string;
 }
 
 /** The SSR grid: one labelled section per group, one link cell per item. */
-export function CollectionGrid({ collection, variant, items, label }: CollectionGridProps): JSX.Element {
+export function CollectionGrid({ collection, variant, items, label, withBase = (path) => path }: CollectionGridProps): JSX.Element {
+  const annotated = items.some(({ item }) => item.description || item.reference);
   const groups = groupItems(items.map((r) => r.item), collection.groupOrder);
   const artworkById = new Map(items.map((r) => [r.item.id, r.artwork]));
   return (
@@ -106,9 +129,9 @@ export function CollectionGrid({ collection, variant, items, label }: Collection
                 {group} <span class="sg-coll-group-count">{groupItemsList.length}</span>
               </h2>
             ) : null}
-            <ul class="sg-coll-grid" role="list">
+            <ul class="sg-coll-grid" role="list" data-annotated={annotated ? "" : undefined}>
               {groupItemsList.map((item) => (
-                <CollectionCell item={item} artwork={artworkById.get(item.id)!} />
+                <CollectionCell item={item} artwork={artworkById.get(item.id)!} annotated={annotated} withBase={withBase} />
               ))}
             </ul>
           </section>

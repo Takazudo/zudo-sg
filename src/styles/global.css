@@ -866,15 +866,3 @@ dialog.zd-mermaid-dialog::backdrop {
 .diff-line-empty {
   background-color: color-mix(in oklch, var(--color-muted) 8%, transparent);
 }
-
-/* Zudo Icons collection (src/styleguide/collections.ts): Copper and Prism
- * tints are for verified surfaces only, so forced-colors mode returns them to
- * the system text color. */
-@media (forced-colors: active) {
-  [data-zi-tint-fill] {
-    fill: currentColor !important;
-  }
-  [data-zi-tint-stroke] {
-    stroke: currentColor !important;
-  }
-}
