@@ -4,6 +4,18 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.5.4] - 2026-12-19
+
+### Changed
+
+- Generated hosts pin ZFB 10.0.0, zudo-doc 19.0.0, zdtp 0.11.3, and
+  `@takazudo/zudo-sg ^0.16.1`. The generated project also ships `mise.toml`
+  for Node.js 26.15.0 and pnpm 12.29.0. Exact `minimumReleaseAgeExclude`
+  entries move with those pins, including `@takazudo/zudo-sg@0.16.1`.
+- There is no `feat:`, `fix:`, or breaking commit since 0.5.3. The 0.x bump
+  is a patch. The engine release is also a patch; this package ships because
+  the generated template changed.
+
 ## [0.5.3] - 2026-12-17
 
 ### Changed
