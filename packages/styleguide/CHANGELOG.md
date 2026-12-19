@@ -4,6 +4,39 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.16.1] - 2026-12-19
+
+This release adds compact collections, an opt-in way to show a large set of small items, such as an icon
+library, as one page per collection variant instead of one story per item. It also raises the tested peer
+floors to ZFB 9.2.0 and zudo-doc 17.1.1, inside the 0.16.0 majors.
+
+### Features
+
+- A host can name a collections module with `collections: { module }` in `zudo-sg.config.mjs`. Each
+  collection supplies its items (id, label, labels in other languages, keywords, group, description),
+  its variants and a `render(item, { variant })` function. The engine does not depend on any icon
+  library. `defineCollection` and the collection types are exported from `@takazudo/zudo-sg/collections`,
+  and an invalid definition fails the build with a `[zudo-sg] collections:` error.
+- The new `routes.collection` key (default `/collections/[collection]`) adds one page for the default
+  variant and one page for each other variant. It can be renamed or set to `false`, and it is off when no
+  collections module is configured, so existing hosts get no new routes.
+- Each collection gets a sidebar category and a card above the `/components` filter.
+- Without JavaScript, every item is a labelled cell that links to its own `#item-<id>` anchor; variant
+  links and usage snippets work.
+- One island per page adds filtering across ids, labels in every language and keywords (case-insensitive,
+  NFKC, katakana matches hiragana), group chips, a persisted artwork size, keyboard navigation, and a
+  details panel with the item at several sizes and copyable ID and snippets. The search text and
+  selected item are kept in the URL. Below a 46rem content width the panel is a bottom sheet that keeps
+  the focused cell visible.
+
+### Other Changes
+
+- The peers are `@takazudo/zfb ^9.2.0` and `@takazudo/zudo-doc ^17.1.1`. Version 0.16.0 accepted
+  `^9.1.0` and `^17.0.2`. The other peers do not change.
+- The generated starter pins ZFB 9.2.0 and zudo-doc 17.1.1 and picks up this engine release
+  (`@takazudo/zudo-sg ^0.16.1`). New projects get it with create-zudo-sg 0.5.4.
+- There is no breaking commit since 0.16.0, so this 0.x release is a patch.
+
 ## [0.16.0] - 2026-12-17
 
 This release moves the source code panel from the engine's own CodeMirror
