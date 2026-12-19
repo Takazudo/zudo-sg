@@ -169,17 +169,17 @@ output as drift and never writes it.
 ## Installation
 
 ```sh
-pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^9.1.0 @takazudo/zfb-md-wasm@^9.1.0 @takazudo/zfb-runtime@^9.1.0 @takazudo/zudo-doc@^17.0.2 @takazudo/zdtp@^0.11.2 @codemirror/commands@^6.10.4 @codemirror/lang-markdown@^6.5.0 @codemirror/language@^6.12.4 @codemirror/state@^6.7.1 @codemirror/view@^6.43.8 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
+pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^9.2.0 @takazudo/zfb-md-wasm@^9.2.0 @takazudo/zfb-runtime@^9.2.0 @takazudo/zudo-doc@^17.1.1 @takazudo/zdtp@^0.11.2 @codemirror/commands@^6.10.4 @codemirror/lang-markdown@^6.5.0 @codemirror/language@^6.12.4 @codemirror/state@^6.7.1 @codemirror/view@^6.43.8 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
 ```
 
-The engine peers are `@takazudo/zfb ^9.1.0`, `@takazudo/zudo-doc ^17.0.2`,
+The engine peers are `@takazudo/zfb ^9.2.0`, `@takazudo/zudo-doc ^17.1.1`,
 `@takazudo/zdtp ^0.11.2`, and the one CodeMirror stack the code panel shares
 through `@takazudo/zudo-editor`: `@codemirror/commands ^6.10.4`,
 `@codemirror/lang-markdown ^6.5.0`, `@codemirror/language ^6.12.4`,
 `@codemirror/state ^6.7.1`, and `@codemirror/view ^6.43.8`. The engine does
 not depend on CodeMirror or Lezer directly. Install those five peers once
 on the host; a second `@codemirror/view` copy drops source-panel highlighting.
-zudo-doc 17.0.2 requires Node.js 26.15.0 or newer,
+zudo-doc 17.1.1 requires Node.js 26.15.0 or newer,
 and this engine and its generated hosts pin Node.js 26.15.0 (`>=26.15.0 <27`).
 zudo-doc requires KaTeX `^0.18.2 || ^0.19.0`. The former zudo-doc 6.2.0 /
 Node.js 22 option was retired with zfb 5. `@takazudo/zdtp` is required:
@@ -264,7 +264,7 @@ control. Any non-empty host navigation stays authoritative; set
 `chromeDefaults: false` in the second argument to keep an intentionally empty
 header. The engine requires `packageOwnedRoutes: true` on the host (its
 routes import zudo-doc's route-context virtual modules). On the engine's zfb
-peer floor (9.1.0) nothing else is needed: `zfb dev` seeds its island
+peer floor (9.2.0) nothing else is needed: `zfb dev` seeds its island
 scanner from the injected routes. `@takazudo/zudo-sg/islands` remains
 exported as a side-effect module that statically imports every engine
 island — importing it once from a host `pages/` file is optional and

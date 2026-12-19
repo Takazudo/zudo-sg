@@ -8,9 +8,9 @@ minimumReleaseAgeExclude:
   - "@takazudo/zudo-doc"
   - "@takazudo/zudo-editor"
   - "@takazudo/zdtp"
-  - '@takazudo/zfb-darwin-arm64@9.1.0'
-  - '@takazudo/zfb-darwin-x64@9.1.0'
-  - '@takazudo/zfb-linux-arm64-gnu@9.1.0'
-  - '@takazudo/zfb-linux-x64-gnu@9.1.0'
-  - '@takazudo/zfb-slugify@9.1.0'
-  - '@takazudo/zfb-win32-x64-msvc@9.1.0'
+  - '@takazudo/zfb-darwin-arm64@9.2.0'
+  - '@takazudo/zfb-darwin-x64@9.2.0'
+  - '@takazudo/zfb-linux-arm64-gnu@9.2.0'
+  - '@takazudo/zfb-linux-x64-gnu@9.2.0'
+  - '@takazudo/zfb-slugify@9.2.0'
+  - '@takazudo/zfb-win32-x64-msvc@9.2.0'

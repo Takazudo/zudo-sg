@@ -29,13 +29,13 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "peerDependencies": {
-    "@takazudo/zfb": "^9.1.0",
+    "@takazudo/zfb": "^9.2.0",
     "@takazudo/zudo-sg": "^0.16.0",
     "@takazudo/zudo-sg-react": "^0.1.0",
     "vite": "^8.4.2"
   },
   "devDependencies": {
-    "@takazudo/zfb": "9.1.0",
+    "@takazudo/zfb": "9.2.0",
     "@takazudo/zudo-sg": "workspace:*",
     "@takazudo/zudo-sg-react": "workspace:*",
     "@types/node": "^26.6.12",

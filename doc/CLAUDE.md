@@ -1,6 +1,6 @@
 # zudo-sg Docs
 
-This workspace is the contributor documentation site built with zudo-doc 17.0.2, zfb 9.1.0, MDX, zudo-wind, and zudo-react.
+This workspace is the contributor documentation site built with zudo-doc 17.1.1, zfb 9.2.0, MDX, zudo-wind, and zudo-react.
 
 ## Commands
 
