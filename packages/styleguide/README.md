@@ -245,17 +245,17 @@ output as drift and never writes it.
 ## Installation
 
 ```sh
-pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^10.0.0 @takazudo/zfb-md-wasm@^10.0.0 @takazudo/zfb-runtime@^10.0.0 @takazudo/zudo-doc@^17.1.1 @takazudo/zdtp@^0.11.2 @codemirror/commands@^6.10.4 @codemirror/lang-markdown@^6.5.0 @codemirror/language@^6.12.4 @codemirror/state@^6.7.1 @codemirror/view@^6.43.8 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
+pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^10.0.0 @takazudo/zfb-md-wasm@^10.0.0 @takazudo/zfb-runtime@^10.0.0 @takazudo/zudo-doc@^19.0.0 @takazudo/zdtp@^0.11.3 @codemirror/commands@^6.10.4 @codemirror/lang-markdown@^6.5.0 @codemirror/language@^6.12.4 @codemirror/state@^6.7.1 @codemirror/view@^6.43.8 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
 ```
 
-The engine peers are `@takazudo/zfb ^10.0.0`, `@takazudo/zudo-doc ^17.1.1`,
-`@takazudo/zdtp ^0.11.2`, and the one CodeMirror stack the code panel shares
+The engine peers are `@takazudo/zfb ^10.0.0`, `@takazudo/zudo-doc ^19.0.0`,
+`@takazudo/zdtp ^0.11.3`, and the one CodeMirror stack the code panel shares
 through `@takazudo/zudo-editor`: `@codemirror/commands ^6.10.4`,
 `@codemirror/lang-markdown ^6.5.0`, `@codemirror/language ^6.12.4`,
 `@codemirror/state ^6.7.1`, and `@codemirror/view ^6.43.8`. The engine does
 not depend on CodeMirror or Lezer directly. Install those five peers once
 on the host; a second `@codemirror/view` copy drops source-panel highlighting.
-zudo-doc 17.1.1 requires Node.js 26.15.0 or newer,
+zudo-doc 19.0.0 requires Node.js 26.15.0 or newer,
 and this engine and its generated hosts pin Node.js 26.15.0 (`>=26.15.0 <27`).
 zudo-doc requires KaTeX `^0.18.2 || ^0.19.0`. The former zudo-doc 6.2.0 /
 Node.js 22 option was retired with zfb 5. `@takazudo/zdtp` is required:

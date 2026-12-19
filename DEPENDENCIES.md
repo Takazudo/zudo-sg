@@ -1,5 +1,37 @@
 # Dependency audit register
 
+## zudo-doc 19.0.0 and zdtp 0.11.3 — 2026-12-19
+
+The workspace, engine, docs, external fixtures, and generated starter move
+`@takazudo/zudo-doc` and `@takazudo/zudo-doc-history-server` from 17.1.1 to
+19.0.0 and `@takazudo/zdtp` from 0.11.2 to 0.11.3. The engine peer floors
+follow: zudo-doc `^19.0.0` and zdtp `^0.11.3`. ZFB stays 10.0.0. The PR1
+scratch `:peer` overrides in the README and Astro install proofs are removed
+because zdtp 0.11.3 declares `@takazudo/zfb: ^9.0.1 || ^10.0.0` and zudo-doc
+19.0.0 declares the ZFB family at `^10.0.0`.
+
+zudo-doc 18.0.0 changed the automatic logo and favicon glyphs to Zudo Icons
+and added opt-in `categoryIcons.headerNav`. This host and `doc/` pin a real
+logo SVG, so the automatic mark does not change here. Fixtures that set
+`favicon: "auto"` pick up the new automatic favicon. zudo-doc 19.0.0 raises
+the ZFB peers to `^10.0.0` and the history-server peer to `^19.0.0`.
+history-server 19.0.0 changes only `package.json` and `CHANGELOG.md`.
+`tsconfig.base.json` is byte-identical to 17.1.1, so only the snapshot
+comments move to 19.0.0. The published `create-zudo-doc` 17.1.1 → 19.0.0
+`templates/` tree is byte-identical; scaffold pins move to zudo-doc
+`^19.0.0`, history-server `^19.0.0`, ZFB 10.0.0, and zdtp 0.11.3.
+`create-zudo-doc@19.0.0` gitHead
+`2952bda5b12c5fff50c8075ec0b17a2e702392cd` is verified on zudolab/zudo-doc.
+zdtp 0.11.3 publishes no gitHead.
+
+The Astro fixture and the starter's exact release-age entries move to
+`@takazudo/zdtp@0.11.3` and `@takazudo/zudo-doc@19.0.0` because those
+versions were published on 2026-12-19. Safe Dependabot patches incorporated
+in the same change: `tsx` 4.23.16, `lefthook` 2.3.3, `msw` 3.0.11,
+`jsdom` 31.3.0, and `@types/react` 19.3.4. The committed
+`public/mockServiceWorker.js` is regenerated for 3.0.11
+(`b71e2968b7bc7cd2b2b2da03bf1126f1`).
+
 ## ZFB 10.0.0, mise, and package audit — 2026-12-19
 
 The workspace, engine, docs, `apps/demo`, external fixtures, and generated
