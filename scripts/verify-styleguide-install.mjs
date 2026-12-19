@@ -75,6 +75,24 @@ const skippedFixtureFilePatterns = [
 const keep = process.argv.includes("--keep") || Boolean(process.env.ZUDO_SG_VERIFY_KEEP);
 const readmeInstallOnly = process.argv.includes("--readme-install-only");
 
+// PR1 holds @takazudo/zudo-doc 17.1.1 and @takazudo/zdtp 0.11.2, which still
+// declare ZFB 9 peers. Widen those peer ranges in scratch proofs only until
+// PR2 pins the manager-supplied ZFB 10 releases. Do not commit these
+// overrides into fixture or template workspace files.
+const HOLD_ZFB10_PEER_OVERRIDES = `
+# PR1 hold: zudo-doc 17.1.1 and zdtp 0.11.2 still declare ZFB 9 peers.
+overrides:
+  "@takazudo/zfb:peer": "^10.0.0"
+  "@takazudo/zfb-md-wasm:peer": "^10.0.0"
+  "@takazudo/zfb-runtime:peer": "^10.0.0"
+`;
+
+export async function appendHoldZfb10PeerOverrides(workspaceYamlPath) {
+  const current = await readFile(workspaceYamlPath, "utf8");
+  if (current.includes("@takazudo/zfb:peer")) return;
+  await writeFile(workspaceYamlPath, `${current.trimEnd()}\n${HOLD_ZFB10_PEER_OVERRIDES}`);
+}
+
 export function fail(message) {
   throw new Error(`[verify styleguide install] ${message}`);
 }
@@ -409,6 +427,7 @@ async function verifyDocumentedInstall(tarballPath, packageManifest) {
       packageManager: fixtureManifest.packageManager,
     }, null, 2) + "\n");
     await cp(path.join(fixtureRoot, "pnpm-workspace.yaml"), path.join(scratch, "pnpm-workspace.yaml"));
+    await appendHoldZfb10PeerOverrides(path.join(scratch, "pnpm-workspace.yaml"));
     console.log(`README install command: ${documented.command}`);
     console.log(`README inherited prerequisites: ${documented.prerequisites.join(", ")}`);
     console.log(`Installing in ${scratch} (replace only ${packageManifest.name} with the packed tarball; strict peers, no auto-install)`);

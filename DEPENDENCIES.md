@@ -7,8 +7,10 @@ starter move the ZFB family (`@takazudo/zfb`, `zfb-runtime`, `zfb-md-wasm`)
 from 9.2.0 to 10.0.0 (`@takazudo/zfb@10.0.0` gitHead
 `8cc115a00a8d68d8f900dd4fded428ef1ed36cf8`, verified on
 Takazudo/zudo-front-builder). `@takazudo/zudo-doc` stays 17.1.1 and
-`@takazudo/zdtp` stays 0.11.2 pending the zfb 10 peer releases. The engine
-peer floors follow the installed versions: zfb `^10.0.0` (engine,
+`@takazudo/zdtp` stays 0.11.2 pending the zfb 10 peer releases. Those two
+packages still declare ZFB 9 peers, so the strict-peer README and Astro
+install proofs widen the ZFB peer ranges in their scratch workspaces only.
+The engine peer floors follow the installed versions: zfb `^10.0.0` (engine,
 `@takazudo/zudo-sg-vite`, demo-ui). `@takazudo/zudo-icons` moves 0.1.0 →
 0.1.1 and `@takazudo/mdx-formatter` moves 1.3.1 → 1.3.2. Toolchain pins stay
 Node.js 26.15.0 and pnpm 12.29.0, now declared in `mise.toml`. CI installs
