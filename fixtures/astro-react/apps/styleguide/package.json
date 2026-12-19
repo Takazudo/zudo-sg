@@ -13,11 +13,11 @@
     "@codemirror/language": "^6.12.4",
     "@codemirror/state": "^6.7.1",
     "@codemirror/view": "^6.43.8",
-    "@takazudo/zdtp": "0.11.2",
+    "@takazudo/zdtp": "0.11.3",
     "@takazudo/zfb": "10.0.0",
     "@takazudo/zfb-md-wasm": "10.0.0",
     "@takazudo/zfb-runtime": "10.0.0",
-    "@takazudo/zudo-doc": "17.1.1",
+    "@takazudo/zudo-doc": "19.0.0",
     "@takazudo/zudo-sg": "file:../../.tarball/zudo-sg-engine.tgz",
     "diff": "9.0.0",
     "katex": "0.19.1",
@@ -28,7 +28,7 @@
     "@takazudo/zudo-sg-vite": "file:../../.tarball/zudo-sg-vite.tgz"
   },
   "devDependencies": {
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/node": "26.6.11",
     "typescript": "npm:@typescript/typescript6@6.0.2",

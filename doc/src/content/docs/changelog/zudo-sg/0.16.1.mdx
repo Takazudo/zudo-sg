@@ -1,6 +1,6 @@
 ---
 title: 0.16.1
-description: Adds opt-in compact collections and raises the peers to ZFB 10.0.0 and zudo-doc 17.1.1.
+description: Adds opt-in compact collections and raises the peers to ZFB 10.0.0, zudo-doc 19.0.0, and zdtp 0.11.3.
 sidebar_position: 48
 pagination_next: null
 ---
@@ -9,8 +9,9 @@ Released: 2026-12-19
 
 This release adds compact collections, an opt-in way to show a large set of small items, such as an icon
 library, as one page per collection variant instead of one story per item. It also raises the tested peer
-floors to ZFB 10.0.0 and zudo-doc 17.1.1. ZFB 10 is a major, so this 0.x release stays a patch only
-because the engine API itself is unchanged; hosts on ZFB 9 need to move to 10.0.0.
+floors to ZFB 10.0.0, zudo-doc 19.0.0, and zdtp 0.11.3. ZFB 10 and zudo-doc 19 are majors, so this 0.x
+release stays a patch only because the engine API itself is unchanged; hosts on ZFB 9 or zudo-doc 17
+need to move to 10.0.0 and 19.0.0.
 
 ### Features
 
@@ -33,11 +34,11 @@ because the engine API itself is unchanged; hosts on ZFB 9 need to move to 10.0.
 
 ### Other Changes
 
-- The peers are `@takazudo/zfb ^10.0.0` and `@takazudo/zudo-doc ^17.1.1`. Version 0.16.0 accepted
-  `^9.1.0` and `^17.0.2`. The other peers do not change.
-- The generated starter pins ZFB 10.0.0 and zudo-doc 17.1.1, ships `mise.toml` for Node.js 26.15.0
-  and pnpm 12.29.0, and picks up this engine release (`@takazudo/zudo-sg ^0.16.1`). New projects
-  get it with create-zudo-sg 0.5.4.
+- The peers are `@takazudo/zfb ^10.0.0`, `@takazudo/zudo-doc ^19.0.0`, and `@takazudo/zdtp ^0.11.3`.
+  Version 0.16.0 accepted `^9.1.0`, `^17.0.2`, and `^0.11.2`. The other peers do not change.
+- The generated starter pins ZFB 10.0.0, zudo-doc 19.0.0, and zdtp 0.11.3, ships `mise.toml` for
+  Node.js 26.15.0 and pnpm 12.29.0, and picks up this engine release (`@takazudo/zudo-sg ^0.16.1`).
+  New projects get it with create-zudo-sg 0.5.4.
 - ZFB 10.0.0 writes static output under decoded UTF-8 paths. Route URLs stay percent-encoded.
   This repository's page and content filenames are ASCII, so the current `dist/` layout does not
   change.
