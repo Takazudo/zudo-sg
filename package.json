@@ -78,7 +78,7 @@
     "culori": "^4.0.2",
     "happy-dom": "21.0.4",
     "html-validate": "^11.29.0",
-    "jsdom": "^31.2.0",
+    "jsdom": "^31.3.0",
     "lefthook": "^2.3.2",
     "msw": "3.0.10",
     "postcss": "^8.5.34",
