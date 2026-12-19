@@ -251,7 +251,7 @@ async function proveFromTarball(tarballPath, { expectPruned }) {
     await mkdir(path.join(dest, ".tarball"), { recursive: true });
     await cp(tarballPath, path.join(dest, ".tarball", "zudo-sg-engine.tgz"));
     console.log(`sprite catalog: installing ${tarballPath}`);
-    await run("corepack", ["pnpm", "install"], dest);
+    await run("pnpm", ["install"], dest);
     const built = await buildSpriteCatalog(dest);
     const measured = expectPruned ? assertPrunedSpriteCatalog(built.html) : built.measured;
     if (expectPruned) await assertIconsDraw(dest);

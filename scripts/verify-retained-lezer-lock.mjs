@@ -227,7 +227,7 @@ async function main() {
   };
   const pnpm = async (args, name, expectedFailure = false) => {
     const result = await new Promise((resolve, reject) => {
-      const child = spawn("corepack", ["pnpm", ...args], { cwd: host, env: process.env });
+      const child = spawn("pnpm", args, { cwd: host, env: process.env });
       let stdout = "", stderr = "";
       child.stdout.on("data", chunk => { stdout += chunk; process.stdout.write(chunk); });
       child.stderr.on("data", chunk => { stderr += chunk; process.stderr.write(chunk); });
@@ -255,7 +255,7 @@ async function main() {
       await copyFixtureDir(path.join(root, "fixtures/engine-host"), host);
       await mkdir(path.join(host, ".tarball"), { recursive: true });
       await cp(tarball, path.join(host, ".tarball/zudo-sg-engine.tgz"));
-      report.runtime.pnpm = (await runCapture("corepack", ["pnpm", "--version"], host)).trim();
+      report.runtime.pnpm = (await runCapture("pnpm", ["--version"], host)).trim();
       assert(report.runtime.pnpm === "12.29.0", "diagnostic requires pnpm 12.29.0");
       await pnpm(["install", "--no-frozen-lockfile"], "control-install");
       await assertForeignPackage(host);
@@ -270,7 +270,7 @@ async function main() {
     });
     let seeded;
     await stage("seed valid retained common split", async () => {
-      const integrity = JSON.parse(await runCapture("corepack", ["pnpm", "view", `@lezer/common@${oldCommon}`, "dist.integrity", "--json"], host));
+      const integrity = JSON.parse(await runCapture("pnpm", ["view", `@lezer/common@${oldCommon}`, "dist.integrity", "--json"], host));
       seeded = seedRetainedLock(await lock(), integrity);
       await writeFile(path.join(host, "pnpm-lock.yaml"), seeded);
       await save("seeded-lock.yaml", seeded);

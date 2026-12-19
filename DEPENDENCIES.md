@@ -1,5 +1,39 @@
 # Dependency audit register
 
+## ZFB 10.0.0, mise, and package audit — 2026-12-19
+
+The workspace, engine, docs, `apps/demo`, external fixtures, and generated
+starter move the ZFB family (`@takazudo/zfb`, `zfb-runtime`, `zfb-md-wasm`)
+from 9.2.0 to 10.0.0 (`@takazudo/zfb@10.0.0` gitHead
+`8cc115a00a8d68d8f900dd4fded428ef1ed36cf8`, verified on
+Takazudo/zudo-front-builder). `@takazudo/zudo-doc` stays 17.1.1 and
+`@takazudo/zdtp` stays 0.11.2 pending the zfb 10 peer releases. Those two
+packages still declare ZFB 9 peers, so the strict-peer README and Astro
+install proofs widen the ZFB peer ranges in their scratch workspaces only.
+The engine peer floors follow the installed versions: zfb `^10.0.0` (engine,
+`@takazudo/zudo-sg-vite`, demo-ui). `@takazudo/zudo-icons` moves 0.1.0 →
+0.1.1 and `@takazudo/mdx-formatter` moves 1.3.1 → 1.3.2. Toolchain pins stay
+Node.js 26.15.0 and pnpm 12.29.0, now declared in `mise.toml`. CI installs
+those tools with `jdx/mise-action` instead of `actions/setup-node` plus
+`pnpm/action-setup` and Corepack.
+
+ZFB 10.0.0 writes static output under decoded UTF-8 paths. This repository's
+page and content filenames are ASCII, so the current `dist/` layout does not
+change. `zfb-runtime@10.0.0` peers `@takazudo/zfb` at exactly 10.0.0.
+`zfb-adapter-cloudflare` 10.0.0 has no package-specific changes; this repo
+does not depend on that adapter.
+
+`pnpm audit` safe fixes: `html-validate` `^11.28.0` → `^11.29.0` and
+transitive `semver` 7.8.4 / 7.8.5 → 7.8.6 (GHSA-rfgr-cjwv-66j6) in the root
+workspace and `tools/deploy`. Remaining moderate `glob` / `minimatch`
+findings come from `@takazudo/mdx-formatter` and
+`@takazudo/zudo-design-token-lint` pinning `glob` 13; the patched `glob` is
+14.0.6, a major those packages do not yet declare.
+
+Exact `minimumReleaseAgeExclude` entries for the 9.2.0 platform packages
+move to 10.0.0. The root also records `@takazudo/zudo-icons@0.1.1` because
+that patch was published on 2026-12-19.
+
 ## zudo-doc 17.1.1 — 2026-12-19
 
 `@takazudo/zudo-doc` and `@takazudo/zudo-doc-history-server` move from

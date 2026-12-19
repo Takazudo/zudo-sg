@@ -75,6 +75,24 @@ const skippedFixtureFilePatterns = [
 const keep = process.argv.includes("--keep") || Boolean(process.env.ZUDO_SG_VERIFY_KEEP);
 const readmeInstallOnly = process.argv.includes("--readme-install-only");
 
+// PR1 holds @takazudo/zudo-doc 17.1.1 and @takazudo/zdtp 0.11.2, which still
+// declare ZFB 9 peers. Widen those peer ranges in scratch proofs only until
+// PR2 pins the manager-supplied ZFB 10 releases. Do not commit these
+// overrides into fixture or template workspace files.
+const HOLD_ZFB10_PEER_OVERRIDES = `
+# PR1 hold: zudo-doc 17.1.1 and zdtp 0.11.2 still declare ZFB 9 peers.
+overrides:
+  "@takazudo/zfb:peer": "^10.0.0"
+  "@takazudo/zfb-md-wasm:peer": "^10.0.0"
+  "@takazudo/zfb-runtime:peer": "^10.0.0"
+`;
+
+export async function appendHoldZfb10PeerOverrides(workspaceYamlPath) {
+  const current = await readFile(workspaceYamlPath, "utf8");
+  if (current.includes("@takazudo/zfb:peer")) return;
+  await writeFile(workspaceYamlPath, `${current.trimEnd()}\n${HOLD_ZFB10_PEER_OVERRIDES}`);
+}
+
 export function fail(message) {
   throw new Error(`[verify styleguide install] ${message}`);
 }
@@ -219,8 +237,8 @@ export async function packEngine(destination) {
   // own (unlike packages/demo-ui), so this runs safely from the repo root — no
   // standalone-tree contamination risk (see CLAUDE.md's packages/demo-ui warning).
   const stdout = await runCapture(
-    "corepack",
-    ["pnpm", "--filter", "@takazudo/zudo-sg", "pack", "--pack-destination", destination],
+    "pnpm",
+    ["--filter", "@takazudo/zudo-sg", "pack", "--pack-destination", destination],
     root,
   );
   const printed = stdout.trim().split(/\r?\n/u).pop() ?? "";
@@ -409,11 +427,12 @@ async function verifyDocumentedInstall(tarballPath, packageManifest) {
       packageManager: fixtureManifest.packageManager,
     }, null, 2) + "\n");
     await cp(path.join(fixtureRoot, "pnpm-workspace.yaml"), path.join(scratch, "pnpm-workspace.yaml"));
+    await appendHoldZfb10PeerOverrides(path.join(scratch, "pnpm-workspace.yaml"));
     console.log(`README install command: ${documented.command}`);
     console.log(`README inherited prerequisites: ${documented.prerequisites.join(", ")}`);
     console.log(`Installing in ${scratch} (replace only ${packageManifest.name} with the packed tarball; strict peers, no auto-install)`);
     const specs = documented.specs.map((spec, index) => documented.names[index] === packageManifest.name ? tarballPath : spec);
-    const output = await runCapture("corepack", ["pnpm", "add", ...specs, "--strict-peer-dependencies", "--config.auto-install-peers=false"], scratch, true);
+    const output = await runCapture("pnpm", ["add", ...specs, "--strict-peer-dependencies", "--config.auto-install-peers=false"], scratch, true);
     console.log(output.trim());
     // `pnpm add` can downgrade peer issues to warnings despite the strict flag.
     // Check both streams as well as its exit code before calling this clean.
@@ -769,7 +788,7 @@ async function main() {
     await cp(tarballPath, path.join(hostDir, ".tarball", tarballName));
 
     console.log("Installing (tarball + exact @takazudo/zfb / @takazudo/zudo-doc pins)");
-    await run("corepack", ["pnpm", "install"], hostDir);
+    await run("pnpm", ["install"], hostDir);
     await assertForeignPackage(hostDir);
     const sharedZfbDir = await assertNoPreactAndSharedZfb(hostDir);
 
@@ -777,20 +796,20 @@ async function main() {
     await rm(path.join(hostDir, "src/styleguide/sg-registry.ts"), { force: true });
     assert(!existsSync(path.join(hostDir, "src/styleguide/sg-registry.ts")), "failed to remove fixture registry before bootstrap");
     console.log("zudo-sg gen-registry (missing-output bootstrap)");
-    await run("corepack", ["pnpm", "exec", "zudo-sg", "gen-registry"], hostDir);
+    await run("pnpm", ["exec", "zudo-sg", "gen-registry"], hostDir);
     assert(existsSync(path.join(hostDir, "src/styleguide/sg-registry.ts")), "gen-registry did not recreate the missing fixture registry");
 
     console.log("zudo-sg gen-token-manifest (fixture CSS -> packed CLI -> consumer manifest)");
-    await run("corepack", ["pnpm", "exec", "zudo-sg", "gen-token-manifest"], hostDir);
+    await run("pnpm", ["exec", "zudo-sg", "gen-token-manifest"], hostDir);
     const tokenManifest = await read(hostDir, "src/styleguide/token-manifest.ts");
     const tokenManifestHeader = tokenManifest.match(/^\/\*\*[\s\S]*?\*\//u)?.[0] ?? "";
     assert(tokenManifestHeader.includes("src/styles/ui-tokens.css"), "generated token manifest header lacks the fixture CSS path");
     assert(!tokenManifestHeader.includes("demo-ui"), "generated token manifest header contains demo-ui provenance");
     assert(!tokenManifestHeader.includes("pnpm gen:"), "generated token manifest header contains the old pnpm gen command");
-    await run("corepack", ["pnpm", "exec", "zudo-sg", "gen-token-manifest", "--check"], hostDir);
+    await run("pnpm", ["exec", "zudo-sg", "gen-token-manifest", "--check"], hostDir);
 
     console.log("Type-checking the consumer against packed declarations: tsc --noEmit -p tsconfig.json");
-    await run("corepack", ["pnpm", "exec", "tsc", "--noEmit", "-p", "tsconfig.json"], hostDir);
+    await run("pnpm", ["exec", "tsc", "--noEmit", "-p", "tsconfig.json"], hostDir);
 
     // Exercise the real injected route without `tokens`, then restore the
     // configured host. Separate clean builds prevent stale HTML from passing.
@@ -803,7 +822,7 @@ async function main() {
       "",
     ].join("\n"));
     console.log("zfb build (/tokens empty-state mode)");
-    await run("corepack", ["pnpm", "exec", "zfb", "build"], hostDir);
+    await run("pnpm", ["exec", "zfb", "build"], hostDir);
     await assertTokensRoute(hostDir, true);
     await assertHeadAssets(hostDir);
     await writeFile(path.join(hostDir, "zudo-sg.config.mjs"), configSource);
@@ -813,7 +832,7 @@ async function main() {
     }
 
     console.log("zfb build (/tokens dashboard mode)");
-    const buildLog = await runStreamed("corepack", ["pnpm", "exec", "zfb", "build"], hostDir);
+    const buildLog = await runStreamed("pnpm", ["exec", "zfb", "build"], hostDir);
     assert(!/has no matching registry entry/u.test(buildLog), "zfb build logged an unregistered island marker");
 
     const catalogIndex = await read(hostDir, "dist/components/index.html");
@@ -903,7 +922,7 @@ async function main() {
       await rm(path.join(hostDir, output), { recursive: true, force: true });
     }
     console.log("zfb build (packed host + engine preview bootstrap)");
-    const readyHostBuildLog = await runStreamed("corepack", ["pnpm", "exec", "zfb", "build"], hostDir);
+    const readyHostBuildLog = await runStreamed("pnpm", ["exec", "zfb", "build"], hostDir);
     assert(!/has no matching registry entry/u.test(readyHostBuildLog), "ready-host build logged an unregistered island marker");
     await verifyPackedHostBrowser(hostDir, "default", "ready-host-bootstrap");
     await writeFile(wrapperPath, wrapperSource);
@@ -920,7 +939,7 @@ async function main() {
         await rm(path.join(hostDir, output), { recursive: true, force: true });
       }
       console.log(`zfb build (packed route scenario: ${scenarioName})`);
-      const scenarioBuildLog = await runStreamed("corepack", ["pnpm", "exec", "zfb", "build"], hostDir);
+      const scenarioBuildLog = await runStreamed("pnpm", ["exec", "zfb", "build"], hostDir);
       assert(!/has no matching registry entry/u.test(scenarioBuildLog), `${scenarioName} build logged an unregistered island marker`);
       await assertPackedStoryRoutes(hostDir, scenarioName);
       await verifyPackedHostBrowser(hostDir, scenarioName);
@@ -943,7 +962,7 @@ async function main() {
     console.log("zfb dev (seedless: injected routes + virtual registry islands, dev CSS globs — ADR finding 4 amendment)");
     const port = await freePort();
     let log = "";
-    devServer = spawn("corepack", ["pnpm", "exec", "zfb", "dev", "--port", String(port)], {
+    devServer = spawn("pnpm", ["exec", "zfb", "dev", "--port", String(port)], {
       cwd: hostDir,
       env: { ...process.env, NO_COLOR: "1" },
       detached: true,
@@ -1027,11 +1046,11 @@ async function main() {
       await cp(path.join(variantRoot, "probe.mjs"), path.join(hostDir, "probe.mjs"));
       for (const output of ["dist", ".zfb-build"]) await rm(path.join(hostDir, output), { recursive: true, force: true });
       console.log("zudo-sg gen-token-manifest (foreign vocabulary)");
-      await run("corepack", ["pnpm", "exec", "zudo-sg", "gen-token-manifest"], hostDir);
-      await run("corepack", ["pnpm", "exec", "zudo-sg", "gen-token-manifest", "--check"], hostDir);
-      await run("corepack", ["pnpm", "exec", "tsc", "--noEmit", "-p", "tsconfig.json"], hostDir);
+      await run("pnpm", ["exec", "zudo-sg", "gen-token-manifest"], hostDir);
+      await run("pnpm", ["exec", "zudo-sg", "gen-token-manifest", "--check"], hostDir);
+      await run("pnpm", ["exec", "tsc", "--noEmit", "-p", "tsconfig.json"], hostDir);
       await run("node", ["probe.mjs"], hostDir);
-      await runStreamed("corepack", ["pnpm", "exec", "zfb", "build"], hostDir);
+      await runStreamed("pnpm", ["exec", "zfb", "build"], hostDir);
       const { JSDOM } = await import("jsdom");
       const dom = new JSDOM(await read(hostDir, "dist/tokens/index.html"));
       const page = dom.window.document;

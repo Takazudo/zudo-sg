@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
-import { run, runCapture } from "./verify-styleguide-install.mjs";
+import { appendHoldZfb10PeerOverrides, run, runCapture } from "./verify-styleguide-install.mjs";
 import { launchChromium, startBuiltHost } from "./verify-styleguide-install-browser.mjs";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
@@ -72,6 +72,7 @@ async function scaffold() {
     }
     await writeFile(file, JSON.stringify(manifest, null, 2) + "\n");
   }
+  await appendHoldZfb10PeerOverrides(path.join(project, "pnpm-workspace.yaml"));
   await pnpm(project, "install", "--no-frozen-lockfile", "--strict-peer-dependencies");
   const modules = await realpath(path.join(project, "node_modules"));
   const versions = {};

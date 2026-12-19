@@ -3,16 +3,10 @@ description: Install only the locked Cloudflare deployment tools, without applic
 runs:
   using: composite
   steps:
-    - name: Setup Node.js
-      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    - name: Setup mise
+      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       with:
-        node-version: "26.15.0"
-        package-manager-cache: false
-    - name: Setup pnpm
-      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      with:
-        package_json_file: tools/deploy/package.json
-        dest: ~/setup-pnpm-${{ github.job }}
+        cache: true
     - name: Install locked deployment tools
       shell: bash
       run: pnpm --dir tools/deploy install --frozen-lockfile

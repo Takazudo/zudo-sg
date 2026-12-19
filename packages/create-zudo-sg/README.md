@@ -90,8 +90,8 @@ contains:
 - `src/styles/global.css`, the automatically discovered host stylesheet, plus
   `src/styles/preview-entry.css` for standalone previews and
   `src/styles/ui-tokens.css`, the token source used by `pnpm gen-token-manifest`.
-- `tsconfig.json` and `pnpm-workspace.yaml`, a workspace policy suitable for a
-  fresh host.
+- `tsconfig.json`, `mise.toml` (Node.js 26.15.0 and pnpm 12.29.0), and
+  `pnpm-workspace.yaml`, a workspace policy suitable for a fresh host.
 
 The initializer replaces the package-name placeholder in the template and
 renames the package-safe `_gitignore` to `.gitignore`. The token manifest is
@@ -208,7 +208,8 @@ checks each optional package independently.
 
 The starter targets zudo-react + zfb hosts on zudo-doc 15, so the generated
 project requires Node.js 26.15.0 (`"engines": { "node": ">=26.15.0 <27" }`) and installs
-KaTeX 0.19. The `create-zudo-sg` CLI itself also requires Node.js 26.15.0.
+KaTeX 0.19. The generated `mise.toml` pins Node.js 26.15.0 and pnpm 12.29.0.
+The `create-zudo-sg` CLI itself also requires Node.js 26.15.0.
 
 Keep these dependencies in a host that adopts the engine:
 
