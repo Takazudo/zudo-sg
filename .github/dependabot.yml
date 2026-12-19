@@ -17,7 +17,7 @@ updates:
         update-types: ["version-update:semver-major"]
 
   # "/" only scans .github/workflows; the composite actions under
-  # .github/actions/* carry their own setup-node / action-setup pins.
+  # .github/actions/* carry their own mise-action pins.
   - package-ecosystem: "github-actions"
     directories:
       - "/"

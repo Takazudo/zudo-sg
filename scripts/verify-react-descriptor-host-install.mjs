@@ -13,11 +13,11 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const keep = process.argv.includes("--keep");
 const existing = process.argv.indexOf("--host");
 const host = existing >= 0 ? path.resolve(process.argv[existing + 1]) : await mkdtemp(path.join(os.tmpdir(), "react-descriptor-host-"));
-const pnpm = args => run("corepack", ["pnpm", ...args], host);
+const pnpm = args => run("pnpm", args, host);
 const json = async name => JSON.parse(await readFile(path.join(host, name), "utf8"));
 async function audit() {
   const result = await new Promise((resolve, reject) => {
-    const child = spawn("corepack", ["pnpm", "audit", "--json"], { cwd: host, env: process.env });
+    const child = spawn("pnpm", ["audit", "--json"], { cwd: host, env: process.env });
     let stdout = "", stderr = "";
     child.stdout.on("data", chunk => stdout += chunk); child.stderr.on("data", chunk => stderr += chunk);
     child.on("error", reject); child.on("close", code => resolve({ code, stdout, stderr }));

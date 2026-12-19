@@ -30,7 +30,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const packageManager = ["corepack", "pnpm"];
+const packageManager = ["pnpm"];
 const keep = process.argv.includes("--keep") || Boolean(process.env.ZUDO_SG_VERIFY_KEEP);
 const publishedEngine = process.argv.includes("--published-engine");
 const knownArgs = new Set(["--keep", "--published-engine"]);

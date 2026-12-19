@@ -299,16 +299,16 @@ async function main() {
     await cp(tarballPath, path.join(hostDir, ".tarball", tarballName));
 
     console.log("Installing (tarball + exact @takazudo/zfb / @takazudo/zudo-doc pins)");
-    await run("corepack", ["pnpm", "install"], hostDir);
+    await run("pnpm", ["install"], hostDir);
     await assertForeignPackage(hostDir);
 
     console.log("Type-checking the consumer against packed declarations: tsc --noEmit -p tsconfig.json");
-    await run("corepack", ["pnpm", "exec", "tsc", "--noEmit", "-p", "tsconfig.json"], hostDir);
+    await run("pnpm", ["exec", "tsc", "--noEmit", "-p", "tsconfig.json"], hostDir);
 
     await assertMessagesModuleIsFrameworkFreeInNode(hostDir);
 
     console.log("zfb build (descriptor mode, externalPreview, base \"/styleguide/\")");
-    const buildLog = await runStreamed("corepack", ["pnpm", "exec", "zfb", "build"], hostDir);
+    const buildLog = await runStreamed("pnpm", ["exec", "zfb", "build"], hostDir);
     assert(!/has no matching registry entry/u.test(buildLog), "zfb build logged an unregistered island marker");
 
     await assertRoutesJson(hostDir);

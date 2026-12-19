@@ -18,6 +18,7 @@ const paths = globSync(
     ".gitignore",
     "package.json",
     "pnpm-workspace.yaml",
+    "mise.toml",
     "README.md",
     "apps/*/{package,tsconfig}.json",
     "apps/*/*.mjs",

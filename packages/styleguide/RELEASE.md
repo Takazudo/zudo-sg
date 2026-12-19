@@ -465,9 +465,8 @@ Actions runs, and **dispatch** `release.yml`. Until an owner-started Cloud
 session passes the acceptance below, Cloud runtime acceptance is **pending**
 (tracked in #1072).
 
-**Environment setup** (Cloud environment settings): Node 26.15.0. Node 26 does
-not ship Corepack, so install it with `npm install --global corepack@0.37.0`
-and run `corepack enable` before the setup script
+**Environment setup** (Cloud environment settings): install the Node 26.15.0
+and pnpm 12.29.0 pins from `mise.toml` (`mise install`) before
 `pnpm install --frozen-lockfile`. The session also needs
 internet access to `api.github.com`, `github.com` and `registry.npmjs.org`.
 GitHub access comes from either a `GH_TOKEN` secret scoped to

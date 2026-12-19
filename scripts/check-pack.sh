@@ -41,7 +41,7 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 echo "==> Packing @takazudo/zudo-sg"
 ARTIFACT_DIR="$WORK_DIR/artifacts"
 mkdir -p "$ARTIFACT_DIR"
-(cd "$ROOT_DIR" && corepack pnpm --filter @takazudo/zudo-sg pack --pack-destination "$ARTIFACT_DIR" >/dev/null)
+(cd "$ROOT_DIR" && pnpm --filter @takazudo/zudo-sg pack --pack-destination "$ARTIFACT_DIR" >/dev/null)
 TARBALL="$(find "$ARTIFACT_DIR" -maxdepth 1 -name '*.tgz' | head -1)"
 if [ -z "$TARBALL" ]; then
   echo "check-pack: pnpm pack produced no tarball in $ARTIFACT_DIR" >&2
