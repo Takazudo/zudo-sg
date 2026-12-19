@@ -15,6 +15,7 @@
 /** @type {import("@takazudo/zudo-sg/config").ZudoSgComposeOptions} */
 export default {
   registry: { mode: "descriptor", module: "./src/story-descriptors.ts" },
+  collections: { module: "./src/collections.ts" },
   externalPreview: { url: "/frame/" },
   previewStyles: "./src/styles/preview-entry.css",
 };

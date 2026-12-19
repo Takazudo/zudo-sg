@@ -6,6 +6,7 @@ import { itemAnchorId } from "./model.js";
 import type {
   CollectionDefinition,
   CollectionItem,
+  CollectionReference,
   CollectionSnippet,
   CollectionVariant,
   ResolvedCollection,
@@ -55,6 +56,25 @@ function sizeList(where: string, value: unknown, fallback: readonly number[]): n
   return sorted;
 }
 
+function validateReference(where: string, value: unknown): CollectionReference | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) fail(`${where} must be { label, href }`);
+  const label = nonEmptyString(`${where}.label`, value.label);
+  const href = nonEmptyString(`${where}.href`, value.href);
+  // Reject network paths, backslashes and whitespace before URL parsing can normalize them.
+  const local = href.startsWith("/") && !href.startsWith("//");
+  if (/[\\\s\p{Cc}]/u.test(href) || (!local && !href.startsWith("https://"))) {
+    fail(`${where}.href must be a site path or HTTPS URL`);
+  }
+  try {
+    const url = new URL(href, "https://example.org");
+    if (url.username || url.password || url.pathname.startsWith("//")) throw new Error();
+  } catch {
+    fail(`${where}.href must be a site path or HTTPS URL without credentials`);
+  }
+  return { label, href };
+}
+
 function validateItem(where: string, value: unknown): CollectionItem {
   if (!isRecord(value)) fail(`${where} must be an object`);
   const id = nonEmptyString(`${where}.id`, value.id);
@@ -75,6 +95,7 @@ function validateItem(where: string, value: unknown): CollectionItem {
     keywords: stringList(`${where}.keywords`, value.keywords),
     group: optionalString(`${where}.group`, value.group) ?? undefined,
     description: optionalString(`${where}.description`, value.description) ?? undefined,
+    reference: validateReference(`${where}.reference`, value.reference),
   };
 }
 
@@ -152,11 +173,14 @@ function validateCollection(index: number, value: unknown): ResolvedCollection {
     previewCount = value.previewCount;
   }
 
+  if (value.explorer !== undefined && typeof value.explorer !== "boolean") fail(`${where} explorer must be a boolean`);
   const definition = value as unknown as CollectionDefinition;
   return {
     slug,
     title: nonEmptyString(`${where} title`, value.title),
     description: optionalString(`${where} description`, value.description),
+    reference: validateReference(`${where} reference`, value.reference),
+    explorer: value.explorer ?? true,
     items,
     render: (item, context) => definition.render(item, context),
     variants,

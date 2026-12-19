@@ -1,10 +1,10 @@
 // Compact collection contract (issue #1162). A collection is one engine-owned
-// page that lists MANY small host items (icons, glyphs, swatches, emoji…)
+// page that lists small host items (icons, glyphs, swatches, emoji…)
 // without one story, route or preview iframe per item. The host supplies bulk
 // plain-data `items` plus ONE build-time `render` function; the engine owns
 // the page, the grid, filtering, keyboard navigation and the details panel.
 //
-// Everything here except `render` is JSON-shaped. `render` runs only during
+// Only engine fields need to be plain data. `render` runs only during
 // SSR (inside the route entrypoint), so no host renderer code reaches the
 // browser: the client island works from the server-rendered DOM.
 
@@ -16,19 +16,27 @@ export interface CollectionAltLabel {
   text: string;
 }
 
+/** A project path before the site base, or an absolute HTTPS URL. */
+export interface CollectionReference {
+  label: string;
+  href: string;
+}
+
 export interface CollectionItem {
-  /** Stable id, unique within the collection. Shown as the cell caption and copied by the details panel. */
+  /** Stable id, unique within the collection. Used for fragments and copied by the details panel. */
   id: string;
   /** Primary human-readable label; part of the cell's accessible name. */
   label: string;
-  /** Labels in other languages. Searchable and shown with a `lang` attribute in the details panel. */
+  /** Labels in other languages. Searchable and shown with a `lang` attribute. */
   altLabels?: readonly CollectionAltLabel[];
   /** Extra search terms (aliases, synonyms) in any language. */
   keywords?: readonly string[];
   /** Section the item is listed under; items without one go to an unnamed trailing section. */
   group?: string;
-  /** Optional one-line note shown in the details panel. */
+  /** Where and why the project uses this item, visible in the listing and details. */
   description?: string;
+  /** A consumer story, source file or design reference. */
+  reference?: CollectionReference;
 }
 
 /**
@@ -72,6 +80,9 @@ export interface CollectionDefinition<Item extends CollectionItem = CollectionIt
   slug: string;
   title: string;
   description?: string;
+  reference?: CollectionReference;
+  /** Set false for a short static list with native fragment links and no toolbar or details panel. */
+  explorer?: boolean;
   items: readonly Item[];
   // Method syntax on purpose: bivariant, so a `CollectionDefinition<IconItem>`
   // still fits a `CollectionDefinition[]` list.
@@ -97,6 +108,8 @@ export interface ResolvedCollection<Item extends CollectionItem = CollectionItem
   slug: string;
   title: string;
   description: string | null;
+  reference?: CollectionReference;
+  explorer?: boolean;
   items: readonly Item[];
   render(item: Item, context: CollectionRenderContext): CollectionArtwork;
   variants: readonly CollectionVariant[];

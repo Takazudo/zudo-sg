@@ -9,6 +9,7 @@ export type {
   CollectionArtwork,
   CollectionDefinition,
   CollectionItem,
+  CollectionReference,
   CollectionRenderContext,
   CollectionSnippet,
   CollectionVariant,

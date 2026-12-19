@@ -38,8 +38,8 @@ const packageDirRelative = "packages/styleguide";
 const tarballName = "zudo-sg-engine.tgz";
 const keep = process.argv.includes("--keep") || Boolean(process.env.ZUDO_SG_VERIFY_KEEP);
 
-/** The two engine routes descriptor mode ships (componentsPreview and tokens are both off). */
-const ENGINE_ROUTE_SOURCES = new Set(["pages/components.tsx", "pages/components/[slug].tsx"]);
+/** The component and collection routes this descriptor host enables (componentsPreview and tokens are both off). */
+const ENGINE_ROUTE_SOURCES = new Set(["pages/components.tsx", "pages/components/[slug].tsx", "pages/collections/[collection].tsx"]);
 const DISABLED_ROUTE_SOURCES = ["pages/components/preview.tsx", "pages/tokens.tsx"];
 
 const STORIES = [
@@ -100,7 +100,7 @@ async function assertRoutesJson(hostDir) {
       `dist/__zfb/routes.json is missing a components/[slug] route for ${story.slug}`,
     );
   }
-  console.log("OK — dist/__zfb/routes.json lists exactly the two engine routes (componentsIndex, componentsSlug); no preview or tokens route.");
+  console.log("OK — dist/__zfb/routes.json lists component and swatch routes; no preview or tokens route.");
 }
 
 async function assertNoDisabledRouteOutput(hostDir) {
@@ -230,6 +230,42 @@ async function assertBrowserHandshake(hostDir) {
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
     });
+
+    const swatches = `${server.origin}${BASE}collections/swatches/`;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(swatches);
+    const button = page.locator("#item-button");
+    const search = page.locator("[data-sg-coll-toolbar] input");
+    await search.waitFor();
+    assert(await button.locator("rect").getAttribute("fill") === "#4f46e5", "missing button swatch");
+    assert(await button.locator(".sg-coll-note").isVisible(), "button purpose hidden");
+    assert(await page.locator(".sg-coll-reference").first().getAttribute("href") === `${BASE}components/primary-button`, "reference lost the base");
+    await search.fill("no-match");
+    await page.locator("[data-sg-coll-empty]").waitFor();
+    await search.fill("輪郭");
+    await page.reload();
+    await page.locator("#item-button").waitFor({ state: "hidden" });
+    assert(await search.inputValue() === "輪郭", "note search was not restored");
+    await search.press("Escape");
+    await button.waitFor();
+    await search.press("ArrowDown");
+    await page.keyboard.press("ArrowRight");
+    await page.locator("#item-canvas[aria-current=true]").waitFor();
+    await page.keyboard.press("Escape");
+    assert(await page.locator("#item-canvas:focus").count() === 1, "Escape did not restore focus");
+    await page.keyboard.press("Enter");
+    await page.locator("[data-sg-coll-panel][data-open]").waitFor();
+    await page.keyboard.press("Tab");
+    await page.waitForFunction(() => {
+      const focused = document.activeElement;
+      const sheet = document.querySelector("[data-sg-coll-panel]");
+      return focused?.matches(".sg-coll-reference") && sheet &&
+        focused.getBoundingClientRect().bottom <= sheet.getBoundingClientRect().top;
+    });
+    await page.keyboard.press("Escape");
+    await page.locator("[data-sg-coll-panel]").waitFor({ state: "hidden" });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    console.log("OK — swatches, project links, filtering, URL restore and keyboard selection.");
 
     for (const story of STORIES) {
       await page.evaluate(() => { window.__sgMessages = []; });

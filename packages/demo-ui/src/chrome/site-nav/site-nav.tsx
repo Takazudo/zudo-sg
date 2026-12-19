@@ -1,4 +1,5 @@
 import type { Child } from "@takazudo/zfb/zudo-react";
+import { CLOSE_GLYPH, DISCLOSURE_GLYPH } from "../glyphs";
 import { cx } from "../../lib/cx";
 
 /**
@@ -153,7 +154,7 @@ export function SiteNav({
             aria-label="Close menu"
           >
             <span class="text-heading leading-none" aria-hidden="true">
-              ×
+              {CLOSE_GLYPH}
             </span>
           </label>
         </div>
@@ -220,7 +221,7 @@ const SUMMARY_CLASS =
 function SectionSummary({ section, hasChildren, current }: { section: NavSection; hasChildren: boolean; current: boolean }) {
   const chevron = hasChildren ? (
     <span class="zc-nav-chevron flex-none text-rail-muted transition-transform" aria-hidden="true">
-      ›
+      {DISCLOSURE_GLYPH}
     </span>
   ) : null;
 

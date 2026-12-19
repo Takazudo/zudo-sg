@@ -47,6 +47,26 @@ describe("collection SSR markup", () => {
     expect(html).toMatch(/data-sg-coll-empty[^>]*hidden/);
   });
 
+  it("shows escaped notes and separate base-aware references in the initial HTML", () => {
+    const [notes] = validateCollections([{
+      slug: "marks",
+      title: "Marks",
+      items: [
+        { id: "mark", label: "A < B", description: "<script>note</script>", reference: { label: "Card & link", href: "/components/card#story" } },
+        { id: "badge", label: "Badge", reference: { label: "Design", href: "https://example.org/badge" } },
+      ],
+      render: () => <span>★</span>,
+    }]);
+    const html = renderSsr(<CollectionGrid collection={notes!} variant={null} label="Marks"
+      items={renderCollectionItems(notes!, null)} withBase={(path) => `/docs${path}`} />);
+    expect(html).toContain('class="sg-coll-label">A &lt; B</span>');
+    expect(html).toContain('class="sg-coll-note">&lt;script&gt;note&lt;/script&gt;</span>');
+    expect(html).not.toContain("<script>");
+    expect(html).toMatch(/<\/a><a [^>]*href="\/docs\/components\/card#story"/);
+    expect(html).toContain("Card &amp; link");
+    expect(html).toContain('href="https://example.org/badge"');
+  });
+
   it("drops items the renderer returns null for in that variant", () => {
     expect(renderCollectionItems(collection!, "solid").map((r) => r.item.id)).toEqual(["star", "arrow-up"]);
   });

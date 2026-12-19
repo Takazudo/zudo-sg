@@ -313,6 +313,12 @@ export function parseDocumentedInstall(readme, fixtureManifest, packageManifest)
 export async function assertForeignPackage(hostDir) {
   const installed = await realpath(path.join(hostDir, "node_modules/@takazudo/zudo-sg"));
   const modules = path.join(await realpath(hostDir), "node_modules") + path.sep;
+  for (const dir of [hostDir, installed]) {
+    const manifest = JSON.parse(await read(dir, "package.json"));
+    for (const field of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
+      assert(!manifest[field]?.["@takazudo/zudo-icons"], `${manifest.name} assumes an icon package`);
+    }
+  }
   assert(installed.startsWith(modules), `installed engine resolves outside the scratch node_modules: ${installed}`);
 }
 
@@ -817,6 +823,8 @@ async function main() {
     assert(!/has no matching registry entry/u.test(buildLog), "zfb build logged an unregistered island marker");
 
     const catalogIndex = await read(hostDir, "dist/components/index.html");
+    assert(!catalogIndex.includes("data-sg-coll-card") && !existsSync(path.join(hostDir, "dist/collections")),
+      "a host without collections received collection cards or pages");
     for (const [href, label] of [
       ["/styleguide/components", "Components"],
       ["/styleguide/tokens", "Design Tokens"],

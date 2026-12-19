@@ -250,6 +250,7 @@ async function assertScaffoldShape(projectDir, packedTemplateDir) {
   for (const relative of actual) {
     const filePath = path.join(projectDir, relative);
     const content = await readFile(filePath);
+    assert(!content.includes("@takazudo/zudo-icons"), `scaffold assumes an icon package in ${relative}`);
     assert(!content.includes("__PROJECT_NAME__"), `scaffold left __PROJECT_NAME__ in ${relative}`);
   }
 

@@ -31,8 +31,8 @@ dogfoods the engine as its own styleguide host — see
   candidates without depending on the host's source scan.
 - Token dashboards and a preview design-token panel, driven by a
   `gen-token-manifest`-produced manifest.
-- Opt-in compact collections (`/collections/[collection]`) for large sets of
-  small items such as icons, without a story or route per item.
+- Opt-in compact collections (`/collections/[collection]`) for project assets
+  such as icons, glyphs and swatches, without a story or route per item.
 
 ## Catalog thumbnails and shared SVG sprites
 
@@ -73,77 +73,99 @@ document would contain it.
 
 ## Compact collections
 
-Stories suit components with a handful of variants. A set of hundreds of small
-items (an icon library, emoji, flags, illustrations) needs something else: one
-story, route or preview iframe per item would make the catalog slow and hard to
-scan. A compact collection is one page per collection variant that lists every
-item as a small, server-rendered cell.
+Use a collection to answer “Where does this project use this asset?” A short
+list of adopted icons, marks or swatches belongs beside the component stories.
+Keep package discovery in the upstream catalog. There is no automatic scan.
 
-Collections are off until a host names a module that exports them:
+Add this field to the host config you pass to `withZudoSg`. Hosts that omit it
+get no collection pages, cards or sidebar entries.
 
 ```js
 // zudo-sg.config.mjs
 export default {
-  // …
-  collections: { module: "./src/styleguide/collections.ts" },
+  // Keep your existing host settings here.
+  collections: { module: "./src/styleguide/collections.tsx" },
 };
 ```
 
-```ts
-// src/styleguide/collections.ts
+```tsx
+// src/styleguide/collections.tsx
 import { defineCollection } from "@takazudo/zudo-sg/collections";
+// Reuse your component's import from any icon package, or a local SVG wrapper.
+import { SearchIcon } from "../ui/icons";
 
 export const collections = [
   defineCollection({
     slug: "icons",
-    title: "Icons",
-    description: "Every icon in the product.",
+    title: "Project Icons",
+    explorer: false,
     items: [
       {
-        id: "rocket",
-        label: "Launch",
-        altLabels: [{ lang: "ja", text: "開始" }],
-        keywords: ["start", "はじめに"],
-        group: "onboarding",
+        id: "search",
+        label: "Search",
+        group: "Header",
+        description: "Opens the search field beside the account menu.",
+        reference: { label: "Header story", href: "/components/header" },
+        Icon: SearchIcon,
       },
     ],
-    variants: [
-      { id: "outline", label: "Outline" },
-      { id: "solid", label: "Solid" },
+    render: ({ Icon }) => <Icon />,
+  }),
+  defineCollection({
+    slug: "marks",
+    title: "Form marks",
+    explorer: false,
+    items: [
+      {
+        id: "required",
+        label: "Required field",
+        description: "Follows the email label on the contact form.",
+        glyph: "*",
+      },
     ],
-    defaultVariant: "outline",
-    render: (item, { variant }) => ({ html: svgFor(item.id, variant) }),
-    snippets: [{ label: "Import", template: 'import icon from "icons/{variant}/{id}";' }],
+    render: ({ glyph }) => <span>{glyph}</span>,
   }),
 ];
 ```
 
-The engine stays independent of what the items are. The host supplies bulk
-metadata and a `render(item, { variant })` that returns JSX, `{ html }` or
-`null` (skip the item in that variant). Optional fields: `groupOrder`,
-`gridSizes` (default `[20, 24, 32]`), `defaultGridSize`, `inspectSizes`
-(default `[16, 20, 24, 32, 48, 64]`), `snippets` (placeholders `{id}`,
-`{variant}`, `{collection}`) and `previewCount` (catalog card strip, default
-12). Invalid definitions fail the build with a `[zudo-sg] collections:` error.
+Adapt the import and story path to your project. Run `pnpm dev`, open
+`/components` and follow the collection card or sidebar link. Check
+`/collections/icons#item-search` and the linked story. To add an asset,
+append an item with a unique stable ID, a human name, its artwork and a short
+placement note. Keep that ID when editing the label. Remove the item and any
+unused import when the last consumer goes away. Remove the definition when
+its list would be empty.
 
-What a host gets:
+- Use `group` and optional `groupOrder` for semantic sections. A description
+  or reference switches the grid to captions with wrapping notes. Labels,
+  notes and references render on the server. `altLabels` accepts entries
+  such as `{ lang: "ja", text: "検索" }`.
+- Set `reference: { label, href }` on an item for a consumer or source and
+  on the collection for a design library. Use a site path starting with
+  `/` (the engine prefixes the configured base) or an absolute HTTPS URL.
+- The host renders decorative, non-interactive artwork at build time. Return
+  JSX, trusted static `{ html }` or `null` to omit an item in a variant.
+  Keep untrusted data out of raw HTML. See `fixtures/descriptor-host` in
+  the repository for a framework-free color swatch example.
+- For short lists, `explorer: false` keeps only native links, including the
+  focusable `#item-<id>` anchors. By default the explorer adds search over
+  labels, notes and keywords, group filters, size controls, arrow-key
+  navigation and a details panel. Search and selection survive reloads in
+  `?q=` and the fragment. Without JavaScript the listing still works.
+- Existing `variants`, `defaultVariant`, `gridSizes`, `defaultGridSize`,
+  `inspectSizes`, `previewCount` and `snippets` remain supported.
+  Snippets substitute `{id}`, `{variant}` and `{collection}`. The default
+  variant uses the bare collection path and each other variant adds a URL
+  segment. Set `routes.collection` to a pattern containing `[collection]`
+  once or to `false` to disable the route.
 
-- `/collections/<slug>` for the default variant and
-  `/collections/<slug>/<variant>` for each other one, a "Collections" sidebar
-  category, and a card per collection above the `/components` filter.
-- Without JavaScript: every cell, grouped by `group`, with an accessible
-  label; each cell links to its own `#item-<id>` anchor, which is highlighted;
-  variant links and the usage snippets work.
-- With JavaScript (one island per page): filtering across id, labels in every
-  language and keywords (NFKC, case-insensitive, katakana matches hiragana),
-  group chips, a persisted artwork size, roving-tabindex keyboard navigation
-  (arrows, Home, End, Space, Escape, `/` to search), a details panel with the
-  item at every inspect size and copyable ID and snippets, and `?q=` plus
-  `#item-<id>` kept in the URL and carried across variant links. Below a
-  46rem content width the details panel becomes a bottom sheet.
-
-Rename or remove the route with `routes.collection` (`"/icons/[collection]"`,
-or `false`). The pattern must contain `[collection]` exactly once.
+**Migrating the demo gallery.** Replace bookmarks to the root demo's
+`/collections/zudo-icons/` and its family pages with `/collections/icons/`
+for project usage or the [Zudo Icons browser](https://zudo-icons.zudolab.dev/browse/fine-line/?icon=brush)
+for discovery. The old demo paths now return the site's 404. A host that
+copied the demo can keep its own slug, replace registry enumeration with
+explicit imports and items, and remove unused family variants and metadata.
+No route changes are required for other hosts.
 
 ## Host-owned token vocabulary
 

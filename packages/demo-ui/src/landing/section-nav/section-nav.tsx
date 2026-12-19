@@ -1,7 +1,7 @@
 import { cx } from "../../lib/cx";
 import { SectionHeading } from "../../shared/section-heading/section-heading";
 import { AutoGrid } from "../../shared/auto-grid/auto-grid";
-import { externalLinkAttrs } from "../../shared/external-link/external-link";
+import { externalLinkAttrs, EXTERNAL_GLYPH, INTERNAL_GLYPH } from "../../shared/external-link/external-link";
 
 export type SectionNavLink = {
   title: string;
@@ -52,7 +52,9 @@ export function SectionNav({ heading, links, class: cls }: SectionNavProps) {
               <span class="mt-vsp-xs text-caption leading-relaxed text-fg">{link.body}</span>
               <span class="mt-vsp-sm inline-flex items-center gap-x-hsp-2xs text-caption font-semibold text-accent">
                 {link.external ? "Visit site" : "Learn more"}
-                <span aria-hidden="true">{link.external ? "↗" : "→"}</span>
+                <span aria-hidden="true" class={link.external ? "font-mono" : undefined}>
+                  {link.external ? EXTERNAL_GLYPH : INTERNAL_GLYPH}
+                </span>
               </span>
             </a>
           </li>

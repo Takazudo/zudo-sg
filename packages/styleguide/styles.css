@@ -900,6 +900,74 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* When an item has a note or reference, leave room for the whole caption.
+ * Keep the reference a sibling link so it works independently of selection. */
+.sg-coll-grid[data-annotated] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--spacing-hsp-md);
+}
+.sg-coll-grid[data-annotated] .sg-coll-li {
+  flex-direction: column;
+  align-items: flex-start;
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-md);
+  background: var(--sg-surface);
+}
+.sg-coll-grid[data-annotated] .sg-coll-cell {
+  align-self: stretch;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--spacing-hsp-md);
+  padding: var(--spacing-hsp-md);
+  color: var(--sg-fg);
+  font-size: var(--text-small);
+  line-height: var(--leading-snug);
+}
+.sg-coll-grid[data-annotated] .sg-coll-cell:hover .sg-coll-label {
+  text-decoration: underline;
+}
+.sg-coll-art > span {
+  font-size: calc(var(--sg-coll-art-n) * 1px);
+  line-height: 1;
+}
+.sg-coll-caption {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.sg-coll-label {
+  font-weight: 600;
+}
+.sg-coll-alt,
+.sg-coll-note {
+  color: var(--sg-muted);
+  font-size: var(--text-caption);
+}
+.sg-coll-alt {
+  margin-inline-start: var(--spacing-hsp-xs);
+}
+.sg-coll-note {
+  display: block;
+  margin-top: var(--spacing-vsp-3xs);
+  line-height: 1.5;
+}
+.sg-coll-cell:is([aria-current="true"], :target) :is(.sg-coll-alt, .sg-coll-note) {
+  color: var(--sg-fg);
+}
+.sg-coll-reference {
+  color: var(--sg-fg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-size: var(--text-caption);
+  overflow-wrap: anywhere;
+}
+.sg-coll-li .sg-coll-reference {
+  margin: 0 var(--spacing-hsp-md) var(--spacing-vsp-xs);
+  margin-inline-start: calc(2 * var(--spacing-hsp-md) + var(--sg-coll-art-n) * 1px + var(--spacing-px));
+}
+.sg-coll-reference:focus-visible {
+  outline: 2px solid var(--sg-focus);
+  outline-offset: 2px;
+}
 .sg-coll-empty {
   padding: var(--spacing-vsp-lg) 0;
   color: var(--sg-muted);
@@ -1104,7 +1172,7 @@
 
 /* Wide band: a sticky side panel beside the grid. */
 @container (min-width: 46rem) {
-  .sg-coll-layout {
+  .sg-coll-layout:has([data-sg-coll-panel]:not([hidden])) {
     grid-template-columns: minmax(0, 1fr) var(--sg-coll-panel-w);
     grid-template-areas:
       "toolbar toolbar"

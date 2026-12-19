@@ -17,7 +17,7 @@ const [collection] = validateCollections([
     ],
     snippets: [{ label: "Import", template: 'import g from "glyphs/{variant}/{id}";' }],
     items: [
-      { id: "star", label: "Star", altLabels: [{ lang: "ja", text: "星" }], keywords: ["favorite", "お気に入り"], group: "shapes" },
+      { id: "star", label: "Star", description: "Marks a saved entry.", altLabels: [{ lang: "ja", text: "星" }], keywords: ["favorite", "お気に入り"], group: "shapes" },
       { id: "heart", label: "Heart", altLabels: [{ lang: "ja", text: "ハート" }], group: "shapes" },
       { id: "arrow-up", label: "Arrow up", group: "arrows" },
       { id: "arrow-down", label: "Arrow down", group: "arrows" },
@@ -92,6 +92,12 @@ describe("CollectionExplorer", () => {
     fire(input, "input");
     await app.flush();
     expect(cell(root, "star").closest("li")!.hidden).toBe(false);
+
+    input.value = "saved entry";
+    fire(input, "input");
+    await app.flush();
+    expect(cell(root, "star").closest("li")!.hidden).toBe(false);
+    expect(root.textContent).toContain("1 of 4 shown");
 
     input.value = "nothing-like-this";
     fire(input, "input");
