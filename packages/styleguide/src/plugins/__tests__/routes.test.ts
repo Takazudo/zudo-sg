@@ -5,14 +5,17 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import routesPlugin, {
+  COLLECTIONS_MODULE_ID,
   CONTEXT_MODULE_ID,
   PLUGIN_NAME,
   REGISTRY_MODULE_ID,
+  COLLECTION_VARIANT_ENTRYPOINT,
   ROUTE_ENTRYPOINTS,
   TOKENS_MODULE_ID,
   buildTokensModuleSource,
   ZUDO_DOC_ROUTES_PLUGIN_NAME,
   assertZudoDocRoutesPlugin,
+  buildCollectionsModuleSource,
   buildContextModuleSource,
   buildSgContext,
   buildRegistryModuleSource,
@@ -29,6 +32,7 @@ import { componentHref, DEFAULT_SG_ROUTES } from "../../sg-routes.js";
 const PACKAGE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const REGISTRY = "./src/styleguide/sg-registry.ts";
 const DESCRIPTORS = "./src/styleguide/story-descriptors.ts";
+const COLLECTIONS = "./src/styleguide/collections.tsx";
 const ZUDO_DOC_DESCRIPTOR = { name: ZUDO_DOC_ROUTES_PLUGIN_NAME, options: { settings: {} } };
 
 let sandbox: string;
@@ -53,6 +57,8 @@ beforeAll(() => {
     join(projectRoot, "node_modules/.pnpm/@takazudo+zudo-sg@0.1.0/node_modules/@takazudo/zudo-sg"),
   );
   for (const file of Object.values(ROUTE_ENTRYPOINTS)) touch(join(packageRoot, "routes-src", file));
+  touch(join(packageRoot, "routes-src", COLLECTION_VARIANT_ENTRYPOINT));
+  touch(join(projectRoot, COLLECTIONS));
 });
 
 afterAll(() => {
@@ -101,7 +107,8 @@ describe("resolveRoutesPluginOptions", () => {
     expect(resolveRoutesPluginOptions(projectRoot, { registryModule: REGISTRY })).toEqual({
       registry: { mode: "module", registryModule: toForwardSlash(join(projectRoot, REGISTRY)) },
       routes: { ...DEFAULT_SG_ROUTES },
-      disabledRoutes: [],
+      // Collections are opt-in (#1162): no collectionsModule, no collection route.
+      disabledRoutes: ["collection"],
       externalPreviewUrl: null,
       externalPreviewRuntime: "legacy",
       categoryOrder: [],
@@ -111,6 +118,7 @@ describe("resolveRoutesPluginOptions", () => {
       tokensManifestModule: null,
       componentDocs: [],
       previewTokenPanel: false,
+      collectionsModule: null,
     });
   });
 
@@ -143,6 +151,7 @@ describe("resolveRoutesPluginOptions", () => {
       componentsSlug: "/ui/[slug]",
       componentsPreview: "/components/preview",
       tokens: "/design/tokens",
+      collection: "/collections/[collection]",
     });
     expect(resolved.categoryOrder).toEqual(["Actions", "Forms"]);
     expect(resolved.uiPackageName).toBe("@zudo-sg/demo-ui");
@@ -294,7 +303,7 @@ describe("resolveRoutesPluginOptions — externalPreview", () => {
       externalPreview: { url: "/styleguide-preview/frame" },
     });
     expect(resolved.externalPreviewUrl).toBe("/styleguide-preview/frame");
-    expect(resolved.disabledRoutes).toEqual(["componentsPreview"]);
+    expect(resolved.disabledRoutes).toEqual(["componentsPreview", "collection"]);
   });
 
   it.each([
@@ -349,7 +358,7 @@ describe("resolveRoutesPluginOptions — externalPreview", () => {
       routes: { componentsPreview: false },
       externalPreview: { url: "/preview/frame" },
     });
-    expect(resolved.disabledRoutes).toEqual(["componentsPreview"]);
+    expect(resolved.disabledRoutes).toEqual(["componentsPreview", "collection"]);
   });
 });
 
@@ -359,7 +368,7 @@ describe("resolveRoutesPluginOptions — route opt-out", () => {
       registryModule: REGISTRY,
       routes: { componentsPreview: false, tokens: false },
     });
-    expect(resolved.disabledRoutes).toEqual(["componentsPreview", "tokens"]);
+    expect(resolved.disabledRoutes).toEqual(["componentsPreview", "tokens", "collection"]);
     // The default pattern is kept as a plain string — SgRoutes stays all-strings.
     expect(resolved.routes.componentsPreview).toBe("/components/preview");
     expect(resolved.routes.tokens).toBe("/tokens");
@@ -407,7 +416,7 @@ describe("resolveRoutesPluginOptions — route opt-out", () => {
 
   it("module mode never implies tokens disabled", () => {
     const resolved = resolveRoutesPluginOptions(projectRoot, { registryModule: REGISTRY });
-    expect(resolved.disabledRoutes).toEqual([]);
+    expect(resolved.disabledRoutes).toEqual(["collection"]);
   });
 });
 
@@ -418,21 +427,25 @@ describe("deriveRouteInjections", () => {
       { key: "componentsSlug", pattern: "/components/[slug]", entrypoint: "/pkg/routes-src/components-slug.tsx" },
       { key: "componentsPreview", pattern: "/components/preview", entrypoint: "/pkg/routes-src/components-preview.tsx" },
       { key: "tokens", pattern: "/tokens", entrypoint: "/pkg/routes-src/tokens.tsx" },
+      { key: "collection", pattern: "/collections/[collection]", entrypoint: "/pkg/routes-src/collection.tsx" },
+      { key: "collection", pattern: "/collections/[collection]/[variant]", entrypoint: "/pkg/routes-src/collection-variant.tsx" },
     ]);
   });
 
   it("keeps entrypoints fixed when patterns are customised", () => {
-    const routes = { componentsIndex: "/ui", componentsSlug: "/ui/[slug]", componentsPreview: "/ui-preview", tokens: "/ui/tokens" };
+    const routes = { componentsIndex: "/ui", componentsSlug: "/ui/[slug]", componentsPreview: "/ui-preview", tokens: "/ui/tokens", collection: "/ui/sets/[collection]/" };
     expect(deriveRouteInjections(routes, "/pkg").map(({ pattern, entrypoint }) => [pattern, entrypoint])).toEqual([
       ["/ui", "/pkg/routes-src/components-index.tsx"],
       ["/ui/[slug]", "/pkg/routes-src/components-slug.tsx"],
       ["/ui-preview", "/pkg/routes-src/components-preview.tsx"],
       ["/ui/tokens", "/pkg/routes-src/tokens.tsx"],
+      ["/ui/sets/[collection]/", "/pkg/routes-src/collection.tsx"],
+      ["/ui/sets/[collection]/[variant]", "/pkg/routes-src/collection-variant.tsx"],
     ]);
   });
 
   it("omits disabled route keys entirely", () => {
-    expect(deriveRouteInjections({ ...DEFAULT_SG_ROUTES }, "/pkg", ["componentsPreview", "tokens"]).map((i) => i.key)).toEqual([
+    expect(deriveRouteInjections({ ...DEFAULT_SG_ROUTES }, "/pkg", ["componentsPreview", "tokens", "collection"]).map((i) => i.key)).toEqual([
       "componentsIndex",
       "componentsSlug",
     ]);
@@ -547,8 +560,9 @@ describe("routes plugin setup", () => {
       { base: "/styleguide/" },
     );
 
-    expect([...reg.virtualModules.keys()]).toEqual([CONTEXT_MODULE_ID, REGISTRY_MODULE_ID, TOKENS_MODULE_ID]);
+    expect([...reg.virtualModules.keys()]).toEqual([CONTEXT_MODULE_ID, REGISTRY_MODULE_ID, TOKENS_MODULE_ID, COLLECTIONS_MODULE_ID]);
     expect(await reg.virtualModules.get(TOKENS_MODULE_ID)!()).toBe("export const tokensManifest = null;\n");
+    expect(await reg.virtualModules.get(COLLECTIONS_MODULE_ID)!()).toBe("export const collections = [];\n");
     expect(await loadContext(reg)).toEqual({
       base: "/styleguide/",
       routes: { ...DEFAULT_SG_ROUTES, componentsIndex: "/ui" },
@@ -558,7 +572,7 @@ describe("routes plugin setup", () => {
       previewCssUrl: "/_zudo-sg/preview.css",
       catalog: { title: "Component catalog", intro: null },
       componentDocs: [{ keyPrefix: "ui", collection: "componentDocs" }],
-      disabledRoutes: [],
+      disabledRoutes: ["collection"],
       externalPreviewUrl: null,
       externalPreviewRuntime: "legacy",
       previewTokenPanel: false,
@@ -586,7 +600,7 @@ describe("routes plugin setup", () => {
       componentDocs: [],
       externalPreviewUrl: "/preview/frame",
       // No token manifest configured: descriptor mode implies /tokens disabled too.
-      disabledRoutes: ["componentsPreview", "tokens"],
+      disabledRoutes: ["componentsPreview", "tokens", "collection"],
     });
     const source = await reg.virtualModules.get(REGISTRY_MODULE_ID)!();
     expect(source).toContain(`import * as descriptorModule from ${JSON.stringify(toForwardSlash(join(projectRoot, DESCRIPTORS)))};`);
@@ -608,7 +622,7 @@ describe("routes plugin setup", () => {
   it("externalPreview implies componentsPreview disabled at setup and threads externalPreviewUrl into the context", async () => {
     const reg = runSetup({ registryModule: REGISTRY, externalPreview: { url: "/preview/frame" } });
     expect(reg.routes.map((r) => r.pattern)).toEqual(["/components", "/components/[slug]", "/tokens"]);
-    expect(await loadContext(reg)).toMatchObject({ externalPreviewUrl: "/preview/frame", disabledRoutes: ["componentsPreview"] });
+    expect(await loadContext(reg)).toMatchObject({ externalPreviewUrl: "/preview/frame", disabledRoutes: ["componentsPreview", "collection"] });
   });
 
   it('defaults base to "/" when the zfb config has none', async () => {
@@ -639,5 +653,73 @@ describe("resolvePackageRoot", () => {
 
   it("backs the default export, named after its descriptor", () => {
     expect(routesPlugin.name).toBe(PLUGIN_NAME);
+  });
+});
+
+describe("compact collections (#1162)", () => {
+  it("resolves collectionsModule inside the project and enables the collection route", () => {
+    const resolved = resolveRoutesPluginOptions(projectRoot, { registryModule: REGISTRY, collectionsModule: COLLECTIONS });
+    expect(resolved.collectionsModule).toBe(toForwardSlash(join(projectRoot, COLLECTIONS)));
+    expect(resolved.disabledRoutes).toEqual([]);
+  });
+
+  it("rejects a collections module outside the project root or missing on disk", () => {
+    expect(() => resolveRoutesPluginOptions(projectRoot, { registryModule: REGISTRY, collectionsModule: "../outside/descriptors.ts" })).toThrow(
+      /collectionsModule/,
+    );
+    expect(() => resolveRoutesPluginOptions(projectRoot, { registryModule: REGISTRY, collectionsModule: "./nope.tsx" })).toThrow(
+      /option "collectionsModule" = "\.\/nope\.tsx" resolved to/,
+    );
+  });
+
+  it("an explicit routes.collection: false keeps the route off even with a module", () => {
+    const resolved = resolveRoutesPluginOptions(projectRoot, {
+      registryModule: REGISTRY,
+      collectionsModule: COLLECTIONS,
+      routes: { collection: false },
+    });
+    expect(resolved.disabledRoutes).toEqual(["collection"]);
+  });
+
+  it.each(["/sets", "/sets/[collection]/[collection]"])("rejects a collection pattern without exactly one [collection]: %s", (pattern) => {
+    expect(() =>
+      resolveRoutesPluginOptions(projectRoot, { registryModule: REGISTRY, collectionsModule: COLLECTIONS, routes: { collection: pattern } }),
+    ).toThrow(/routes.collection.*exactly one "\[collection\]"/);
+  });
+
+  it("registers the collections virtual module and injects the collection and variant routes", async () => {
+    const reg = runSetup({ registryModule: REGISTRY, collectionsModule: COLLECTIONS, routes: { collection: "/sets/[collection]" } }, { base: "/sg/" });
+    expect(await reg.virtualModules.get(COLLECTIONS_MODULE_ID)!()).toBe(
+      `import * as collectionsModule from ${JSON.stringify(toForwardSlash(join(projectRoot, COLLECTIONS)))};\n` +
+        'export const collections = "collections" in collectionsModule ? collectionsModule.collections : Reflect.get(collectionsModule, "default");\n',
+    );
+    expect(reg.routes.slice(-2)).toEqual([
+      { pattern: "/sets/[collection]", entrypoint: `${packageRoot}/routes-src/collection.tsx` },
+      { pattern: "/sets/[collection]/[variant]", entrypoint: `${packageRoot}/routes-src/collection-variant.tsx` },
+    ]);
+    expect(await loadContext(reg)).toMatchObject({ base: "/sg/", disabledRoutes: [], routes: { collection: "/sets/[collection]" } });
+  });
+
+  it("works in descriptor mode, which renders collections without the host framework", () => {
+    const reg = runSetup({
+      registryMode: "descriptor",
+      descriptorModule: DESCRIPTORS,
+      externalPreview: { url: "/preview/frame" },
+      collectionsModule: COLLECTIONS,
+    });
+    expect(reg.routes.map((r) => r.pattern)).toEqual([
+      "/components",
+      "/components/[slug]",
+      "/collections/[collection]",
+      "/collections/[collection]/[variant]",
+    ]);
+  });
+
+  it("evaluates the virtual module source against a named or default export", () => {
+    const source = buildCollectionsModuleSource("/host/c.tsx").split("\n")[1]!;
+    const evaluate = (mod: Record<string, unknown>) =>
+      new Function("collectionsModule", `${source.replace("export const collections =", "return")}`)(mod) as unknown;
+    expect(evaluate({ collections: ["named"], default: ["default"] })).toEqual(["named"]);
+    expect(evaluate({ default: ["default"] })).toEqual(["default"]);
   });
 });

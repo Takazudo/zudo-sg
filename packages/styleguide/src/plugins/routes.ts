@@ -58,6 +58,7 @@ export const ZUDO_DOC_ROUTES_PLUGIN_NAME = "@takazudo/zudo-doc/plugins/routes";
 export const CONTEXT_MODULE_ID = "virtual:zudo-sg-context";
 export const REGISTRY_MODULE_ID = "virtual:zudo-sg-registry";
 export const TOKENS_MODULE_ID = "virtual:zudo-sg-tokens";
+export const COLLECTIONS_MODULE_ID = "virtual:zudo-sg-collections";
 
 /**
  * Named exports of a `zudo-sg gen-token-manifest` output file, keyed by the
@@ -78,7 +79,11 @@ export const ROUTE_ENTRYPOINTS: Readonly<Record<keyof SgRoutes, string>> = Objec
   componentsSlug: "components-slug.tsx",
   componentsPreview: "components-preview.tsx",
   tokens: "tokens.tsx",
+  collection: "collection.tsx",
 });
+
+/** Entrypoint of the derived `<collection pattern>/[variant]` route (issue #1162). */
+export const COLLECTION_VARIANT_ENTRYPOINT = "collection-variant.tsx";
 
 export interface RoutesPluginOptions {
   /** Default `"module"`. `"descriptor"` reads plain-data story descriptors from `descriptorModule` instead. */
@@ -125,6 +130,12 @@ export interface RoutesPluginOptions {
    * its own to derive it from. Default `false` (unwired) when omitted.
    */
   previewTokenPanel?: boolean;
+  /**
+   * Project-root-relative module exporting `collections: CollectionDefinition[]`
+   * (named, or as the default export) — the opt-in compact collections of
+   * issue #1162. Omitted → the `collection` route is not injected.
+   */
+  collectionsModule?: string;
 }
 
 /** The resolved story source; both paths are forward-slash absolute. */
@@ -149,6 +160,8 @@ export interface ResolvedRoutesPluginOptions {
   componentDocs: ComponentDocsRoot[];
   /** See `RoutesPluginOptions.previewTokenPanel`. */
   previewTokenPanel: boolean;
+  /** Forward-slash absolute path of the host collections module, or `null`. */
+  collectionsModule: string | null;
 }
 
 export interface RouteInjection {
@@ -171,6 +184,7 @@ const OPTION_KEYS = new Set([
   "tokensManifestModule",
   "componentDocs",
   "previewTokenPanel",
+  "collectionsModule",
 ]);
 const ROUTE_KEYS = Object.keys(DEFAULT_SG_ROUTES) as Array<keyof SgRoutes>;
 const CATALOG_KEYS = new Set(["title", "intro"]);
@@ -221,6 +235,12 @@ function normalizeRoutes(value: unknown): NormalizedRoutes {
     }
     const pattern = optionalString(`routes.${key}`, raw);
     if (pattern !== undefined) routes[key] = urlPath(`routes.${key}`, pattern);
+  }
+  if (!disabledRoutes.includes("collection")) {
+    const count = routes.collection.split("[collection]").length - 1;
+    if (count !== 1) {
+      fail(`option "routes.collection" = "${routes.collection}" must contain exactly one "[collection]" segment`);
+    }
   }
   if (!routes.componentsSlug.includes("[slug]")) {
     fail(`option "routes.componentsSlug" = "${routes.componentsSlug}" must contain the "[slug]" segment`);
@@ -369,6 +389,10 @@ export function resolveRoutesPluginOptions(
   const tokensManifestModule = resolveHostModule(projectRoot, "tokensManifestModule", tokensValue, {
     example: "./src/config/ui-design-tokens-manifest.ts",
   });
+  const collectionsModule = resolveHostModule(projectRoot, "collectionsModule", hostPathValue("collectionsModule", options.collectionsModule), {
+    example: "./src/styleguide/collections.tsx",
+    insideRoot: true,
+  });
 
   const rawRoutes = isPlainObject(options.routes) ? options.routes : {};
   const { routes, disabledRoutes: explicitlyDisabledRoutes } = normalizeRoutes(options.routes);
@@ -401,6 +425,9 @@ export function resolveRoutesPluginOptions(
     disabledRoutes.add("tokens");
   }
 
+  // Collections are opt-in: no module, no route (an explicit pattern alone does not enable it).
+  if (!collectionsModule) disabledRoutes.add("collection");
+
   return {
     registry,
     routes,
@@ -414,6 +441,7 @@ export function resolveRoutesPluginOptions(
     tokensManifestModule: tokensManifestModule ?? null,
     componentDocs: normalizeComponentDocs(options.componentDocs),
     previewTokenPanel: optionalBoolean("previewTokenPanel", options.previewTokenPanel),
+    collectionsModule: collectionsModule ?? null,
   };
 }
 
@@ -480,6 +508,15 @@ export function buildTokensModuleSource(tokensManifestModule: string | null): st
   );
 }
 
+/** `virtual:zudo-sg-collections`: the host's raw definitions (validated by the route-side `_collections.ts`), or `[]`. */
+export function buildCollectionsModuleSource(collectionsModule: string | null): string {
+  if (collectionsModule === null) return "export const collections = [];\n";
+  return (
+    `import * as collectionsModule from ${JSON.stringify(toForwardSlash(collectionsModule))};\n` +
+    'export const collections = "collections" in collectionsModule ? collectionsModule.collections : Reflect.get(collectionsModule, "default");\n'
+  );
+}
+
 /**
  * This package's own root realpath — the workspace dir or
  * `node_modules/.pnpm/…/@takazudo/zudo-sg`, whichever the plugin loaded from.
@@ -501,11 +538,15 @@ export function deriveRouteInjections(
 ): RouteInjection[] {
   const routesSrc = toForwardSlash(join(packageRoot, "routes-src"));
   const disabled = new Set(disabledRoutes);
-  return ROUTE_KEYS.filter((key) => !disabled.has(key)).map((key) => ({
-    key,
-    pattern: routes[key],
-    entrypoint: `${routesSrc}/${ROUTE_ENTRYPOINTS[key]}`,
-  }));
+  return ROUTE_KEYS.filter((key) => !disabled.has(key)).flatMap((key) => {
+    const injection = { key, pattern: routes[key], entrypoint: `${routesSrc}/${ROUTE_ENTRYPOINTS[key]}` };
+    if (key !== "collection") return [injection];
+    // One static page per non-default variant, next to the collection page.
+    return [
+      injection,
+      { key, pattern: `${routes.collection.replace(/\/+$/, "")}/[variant]`, entrypoint: `${routesSrc}/${COLLECTION_VARIANT_ENTRYPOINT}` },
+    ];
+  });
 }
 
 export interface CreateRoutesPluginOptions {
@@ -535,6 +576,7 @@ export function createRoutesPlugin({ packageRoot = resolvePackageRoot }: CreateR
       ctx.addVirtualModule(CONTEXT_MODULE_ID, () => buildContextModuleSource(context));
       ctx.addVirtualModule(REGISTRY_MODULE_ID, () => buildRegistryModuleSource(resolved.registry));
       ctx.addVirtualModule(TOKENS_MODULE_ID, () => buildTokensModuleSource(resolved.tokensManifestModule));
+      ctx.addVirtualModule(COLLECTIONS_MODULE_ID, () => buildCollectionsModuleSource(resolved.collectionsModule));
 
       for (const { pattern, entrypoint } of injections) {
         ctx.injectRoute(pattern, entrypoint);

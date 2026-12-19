@@ -201,7 +201,11 @@ describe("no-stub build: engine routes own /components, /components/[slug], /com
     const index = read("dist/components/index.html");
     expect(index).toContain("data-sg-catalog");
     expect(index).toMatch(attr("data-zfb-island", "CatalogFilter"));
-    const titles = [...index.matchAll(/<h3 class="?sg-tile-title"?>([^<]+)<\/h3>/g)].map((m) => m[1]!);
+    // Compact collection cards (#1162) sit above the story catalog and reuse
+    // the tile title class; count story tiles from the catalog region only.
+    expect(index).toMatch(attr("data-sg-coll-card", "true"));
+    const catalog = index.slice(index.search(attr("data-sg-catalog", "true")));
+    const titles = [...catalog.matchAll(/<h3 class="?sg-tile-title"?>([^<]+)<\/h3>/g)].map((m) => m[1]!);
     expect(new Set(titles).size).toBe(storyCount);
 
     const slugs = readdirSync(join(hostDir, "dist/components"), { withFileTypes: true })

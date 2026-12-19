@@ -644,3 +644,504 @@
     transition: none;
   }
 }
+
+/* ============================================================================
+ * Compact collections (issue #1162)
+ *
+ * One page per collection variant lists many small items. The SSR grid is
+ * complete without JavaScript; CollectionExplorer adds the toolbar and the
+ * details panel, rendered into the same `.sg-coll-layout` grid through a
+ * `display: contents` island wrapper. `--sg-coll-art-n` is the artwork size in
+ * unitless CSS px (page default inline, reader choice via
+ * `:root[data-sg-coll-size]` rules emitted per page).
+ * ========================================================================== */
+
+[data-sg-coll-section][hidden],
+[data-sg-coll] li[hidden],
+[data-sg-coll-empty][hidden],
+[data-sg-coll-toolbar][hidden],
+[data-sg-coll-panel][hidden] {
+  display: none;
+}
+
+.sg-coll {
+  --sg-coll-art-n: 24;
+  --sg-coll-panel-w: 19rem;
+  /* Query container for the panel's sheet/side switch (container queries
+   * cannot style the container itself, so it sits above .sg-coll-layout). */
+  container-type: inline-size;
+}
+
+.sg-coll-header {
+  max-width: 56rem;
+  margin-bottom: var(--spacing-vsp-md);
+}
+.sg-coll-intro {
+  margin-top: var(--spacing-vsp-2xs);
+  color: var(--sg-muted);
+  font-size: var(--text-small);
+}
+.sg-coll-meta {
+  margin-top: var(--spacing-vsp-3xs);
+  color: var(--sg-muted);
+  font-size: var(--text-caption);
+}
+
+/* Artwork slot: fixed square, decorative, scales vector artwork to fit. */
+.sg-coll-art {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--sg-coll-art-n) * 1px);
+  height: calc(var(--sg-coll-art-n) * 1px);
+  color: var(--sg-fg);
+  line-height: 0;
+}
+.sg-coll-art > svg,
+.sg-coll-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Visually hidden, still announced. */
+.sg-coll-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Variant switcher (plain links) --------------------------------------- */
+.sg-coll-variants {
+  margin-bottom: var(--spacing-vsp-sm);
+}
+.sg-coll-variant-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-hsp-2xs);
+  padding: var(--spacing-hsp-2xs);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-md);
+  background: var(--sg-surface);
+  width: fit-content;
+  max-width: 100%;
+}
+.sg-coll-variant {
+  position: relative;
+  display: inline-block;
+  padding: var(--spacing-vsp-3xs) var(--spacing-hsp-md);
+  border-radius: var(--radius-sm);
+  color: var(--sg-muted);
+  font-size: var(--text-caption);
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+@media (hover: hover) {
+  .sg-coll-variant:hover {
+    color: var(--sg-fg);
+  }
+}
+.sg-coll-variant:focus-visible {
+  outline: 2px solid var(--sg-focus);
+  outline-offset: 2px;
+}
+/* Same selected treatment as the segmented control: neutral raised fill plus
+ * an accent underline, keeping the accent fill budget for the pressed chip. */
+.sg-coll-variant[aria-current="page"] {
+  background: var(--sg-surface-2);
+  box-shadow: var(--shadow-card);
+  color: var(--sg-fg);
+}
+.sg-coll-variant[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--spacing-hsp-md);
+  bottom: var(--spacing-hsp-2xs);
+  height: calc(2 * var(--spacing-px));
+  border-radius: var(--radius-full);
+  background: var(--sg-accent);
+}
+
+/* --- Usage templates (no-JS stand-in for the panel's copy buttons) -------- */
+.sg-coll-usage {
+  margin-bottom: var(--spacing-vsp-md);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-md);
+  background: var(--sg-surface);
+  font-size: var(--text-caption);
+}
+.sg-coll-usage-summary {
+  padding: var(--spacing-vsp-2xs) var(--spacing-hsp-md);
+  color: var(--sg-muted);
+  cursor: pointer;
+}
+.sg-coll-usage-summary:focus-visible {
+  outline: 2px solid var(--sg-focus);
+  outline-offset: calc(-2 * var(--spacing-px));
+}
+.sg-coll-usage-list {
+  display: grid;
+  gap: var(--spacing-vsp-3xs);
+  padding: 0 var(--spacing-hsp-md) var(--spacing-vsp-xs);
+}
+.sg-coll-usage-label {
+  color: var(--sg-muted);
+}
+.sg-coll-usage-code {
+  overflow-x: auto;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+/* --- Layout: toolbar over grid + details panel ---------------------------- */
+.sg-coll-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "toolbar"
+    "grid";
+  column-gap: var(--spacing-hsp-xl);
+}
+.sg-coll-layout > [data-zfb-island] {
+  display: contents;
+}
+.sg-coll-toolbar {
+  grid-area: toolbar;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-vsp-sm);
+  margin-bottom: var(--spacing-vsp-md);
+}
+.sg-coll-grid-root {
+  grid-area: grid;
+  min-width: 0;
+}
+
+/* --- The grid -------------------------------------------------------------- */
+.sg-coll-section {
+  margin-bottom: var(--spacing-vsp-lg);
+}
+.sg-coll-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-hsp-xs);
+  margin-bottom: var(--spacing-vsp-2xs);
+  color: var(--sg-fg);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.sg-coll-group-count {
+  color: var(--sg-muted);
+  font-size: var(--text-micro);
+  font-weight: 400;
+}
+.sg-coll-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(5.25rem, calc(var(--sg-coll-art-n) * 2.75px)), 1fr)
+  );
+  gap: var(--spacing-hsp-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sg-coll-li {
+  display: flex;
+  min-width: 0;
+}
+.sg-coll-cell {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-vsp-2xs);
+  padding: var(--spacing-vsp-xs) var(--spacing-hsp-2xs) var(--spacing-vsp-2xs);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--sg-muted);
+  text-decoration: none;
+  scroll-margin-block: calc(var(--sg-header-h) + var(--spacing-vsp-md)) var(--spacing-vsp-md);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+@media (hover: hover) {
+  .sg-coll-cell:hover {
+    border-color: var(--sg-border);
+    background: var(--sg-surface);
+    color: var(--sg-fg);
+  }
+}
+.sg-coll-cell:focus-visible {
+  outline: 2px solid var(--sg-focus);
+  outline-offset: 1px;
+}
+/* Selected (island) and the no-JS `#item-…` target share one treatment: a
+ * raised neutral surface and an accent border — never an accent fill. */
+.sg-coll-cell[aria-current="true"],
+.sg-coll-cell:target {
+  border-color: var(--sg-accent);
+  background: var(--sg-surface-2);
+  color: var(--sg-fg);
+}
+.sg-coll-id {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-micro);
+  line-height: var(--leading-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sg-coll-empty {
+  padding: var(--spacing-vsp-lg) 0;
+  color: var(--sg-muted);
+  font-size: var(--text-small);
+}
+
+/* --- Details panel ---------------------------------------------------------- */
+.sg-coll-panel {
+  grid-area: panel;
+  font-size: var(--text-caption);
+}
+.sg-coll-panel-hint {
+  color: var(--sg-muted);
+}
+.sg-coll-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-vsp-sm);
+}
+.sg-coll-details-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-hsp-sm);
+}
+.sg-coll-details-title {
+  color: var(--sg-fg);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.sg-coll-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-icon-md);
+  height: var(--spacing-icon-md);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-full);
+  background: var(--sg-surface);
+  color: var(--sg-muted);
+  font-size: var(--text-small);
+  line-height: 1;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .sg-coll-close:hover {
+    color: var(--sg-fg);
+  }
+}
+.sg-coll-close:focus-visible {
+  outline: 2px solid var(--sg-focus);
+  outline-offset: 2px;
+}
+.sg-coll-stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 1;
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-md);
+  background: var(--sg-bg);
+}
+.sg-coll-stage-art {
+  --sg-coll-art-n: 96;
+}
+.sg-coll-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-hsp-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sg-coll-size {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-vsp-3xs);
+}
+/* The dashed frame is the exact pixel box the artwork is drawn into. */
+.sg-coll-size-frame {
+  display: inline-flex;
+  outline: 1px dashed var(--sg-border-strong);
+}
+.sg-coll-size-label {
+  color: var(--sg-muted);
+  font-size: var(--text-micro);
+}
+.sg-coll-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--spacing-vsp-2xs) var(--spacing-hsp-sm);
+  margin: 0;
+}
+.sg-coll-facts > dt,
+.sg-coll-facts > dd {
+  margin: 0;
+  padding: 0;
+}
+.sg-coll-facts > dt {
+  color: var(--sg-muted);
+}
+.sg-coll-facts > dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--sg-fg);
+  overflow-wrap: anywhere;
+}
+.sg-coll-fact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-hsp-xs);
+}
+.sg-coll-fact-row code,
+.sg-coll-snippet-code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.sg-coll-fact-row code {
+  padding: 0;
+  background: none;
+  font-size: var(--text-caption);
+}
+.sg-coll-labels {
+  display: grid;
+  gap: var(--spacing-vsp-3xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sg-coll-labels > li {
+  margin: 0;
+}
+.sg-coll-lang {
+  color: var(--sg-muted);
+  font-size: var(--text-micro);
+  text-transform: uppercase;
+}
+.sg-coll-keywords {
+  color: var(--sg-muted);
+}
+.sg-coll-snippets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-vsp-xs);
+}
+.sg-coll-snippet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-hsp-xs);
+  margin-bottom: var(--spacing-vsp-3xs);
+  color: var(--sg-muted);
+}
+.sg-coll-snippet-code {
+  margin: 0;
+  padding: var(--spacing-vsp-2xs) var(--spacing-hsp-sm);
+  overflow-x: auto;
+  border: 1px solid var(--sg-border);
+  border-radius: var(--radius-sm);
+  background: var(--sg-bg);
+  color: var(--sg-fg);
+  font-size: var(--text-micro);
+  /* Wrapped, not scrolled: the panel is narrow and the copy button carries
+   * the exact text, line breaks included. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Narrow band: the panel is a dismissible bottom sheet that appears only
+ * while an item is selected; the grid reserves room so its last row can
+ * scroll clear of the sheet. */
+@container (max-width: 45.999rem) {
+  .sg-coll-panel {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--z-index-popover, 40);
+    max-height: min(55vh, 30rem);
+    overflow-y: auto;
+    padding: var(--spacing-vsp-sm) var(--spacing-hsp-lg) var(--spacing-vsp-md);
+    border-top: 1px solid var(--sg-border-strong);
+    background: var(--sg-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .sg-coll-panel:not([data-open]) {
+    display: none;
+  }
+  .sg-coll-panel .sg-coll-stage {
+    aspect-ratio: auto;
+    padding: var(--spacing-vsp-xs);
+  }
+  .sg-coll-panel .sg-coll-stage-art {
+    --sg-coll-art-n: 64;
+  }
+  .sg-coll-layout:has([data-sg-coll-panel][data-open]) .sg-coll-grid-root {
+    padding-bottom: min(55vh, 30rem);
+  }
+}
+
+/* Wide band: a sticky side panel beside the grid. */
+@container (min-width: 46rem) {
+  .sg-coll-layout {
+    grid-template-columns: minmax(0, 1fr) var(--sg-coll-panel-w);
+    grid-template-areas:
+      "toolbar toolbar"
+      "grid panel";
+  }
+  .sg-coll-panel {
+    position: sticky;
+    top: calc(var(--sg-header-h) + var(--spacing-vsp-md));
+    align-self: start;
+    max-height: calc(100vh - var(--sg-header-h) - 2 * var(--spacing-vsp-md));
+    overflow-y: auto;
+    padding: var(--spacing-vsp-sm) var(--spacing-hsp-md);
+    border: 1px solid var(--sg-border);
+    border-radius: var(--radius-md);
+    background: var(--sg-surface);
+  }
+}
+
+/* --- Catalog-index collection card ------------------------------------------ */
+.sg-coll-card-strip {
+  --sg-coll-art-n: 24;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: var(--spacing-hsp-md);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  padding: var(--spacing-hsp-xl);
+  border-bottom: 1px solid var(--sg-border);
+  background: var(--sg-bg);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-coll-cell,
+  .sg-coll-variant {
+    transition: none;
+  }
+}

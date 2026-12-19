@@ -31,6 +31,8 @@ dogfoods the engine as its own styleguide host — see
   candidates without depending on the host's source scan.
 - Token dashboards and a preview design-token panel, driven by a
   `gen-token-manifest`-produced manifest.
+- Opt-in compact collections (`/collections/[collection]`) for large sets of
+  small items such as icons, without a story or route per item.
 
 ## Catalog thumbnails and shared SVG sprites
 
@@ -68,6 +70,80 @@ embeds its own copy**, because the prefixed id would not match a single
 page-level definition. Six tiles that all draw a 170 KiB mark still pay for
 six copies. The saving is the tiles that only carried the sprite so the
 document would contain it.
+
+## Compact collections
+
+Stories suit components with a handful of variants. A set of hundreds of small
+items (an icon library, emoji, flags, illustrations) needs something else: one
+story, route or preview iframe per item would make the catalog slow and hard to
+scan. A compact collection is one page per collection variant that lists every
+item as a small, server-rendered cell.
+
+Collections are off until a host names a module that exports them:
+
+```js
+// zudo-sg.config.mjs
+export default {
+  // …
+  collections: { module: "./src/styleguide/collections.ts" },
+};
+```
+
+```ts
+// src/styleguide/collections.ts
+import { defineCollection } from "@takazudo/zudo-sg/collections";
+
+export const collections = [
+  defineCollection({
+    slug: "icons",
+    title: "Icons",
+    description: "Every icon in the product.",
+    items: [
+      {
+        id: "rocket",
+        label: "Launch",
+        altLabels: [{ lang: "ja", text: "開始" }],
+        keywords: ["start", "はじめに"],
+        group: "onboarding",
+      },
+    ],
+    variants: [
+      { id: "outline", label: "Outline" },
+      { id: "solid", label: "Solid" },
+    ],
+    defaultVariant: "outline",
+    render: (item, { variant }) => ({ html: svgFor(item.id, variant) }),
+    snippets: [{ label: "Import", template: 'import icon from "icons/{variant}/{id}";' }],
+  }),
+];
+```
+
+The engine stays independent of what the items are. The host supplies bulk
+metadata and a `render(item, { variant })` that returns JSX, `{ html }` or
+`null` (skip the item in that variant). Optional fields: `groupOrder`,
+`gridSizes` (default `[20, 24, 32]`), `defaultGridSize`, `inspectSizes`
+(default `[16, 20, 24, 32, 48, 64]`), `snippets` (placeholders `{id}`,
+`{variant}`, `{collection}`) and `previewCount` (catalog card strip, default
+12). Invalid definitions fail the build with a `[zudo-sg] collections:` error.
+
+What a host gets:
+
+- `/collections/<slug>` for the default variant and
+  `/collections/<slug>/<variant>` for each other one, a "Collections" sidebar
+  category, and a card per collection above the `/components` filter.
+- Without JavaScript: every cell, grouped by `group`, with an accessible
+  label; each cell links to its own `#item-<id>` anchor, which is highlighted;
+  variant links and the usage snippets work.
+- With JavaScript (one island per page): filtering across id, labels in every
+  language and keywords (NFKC, case-insensitive, katakana matches hiragana),
+  group chips, a persisted artwork size, roving-tabindex keyboard navigation
+  (arrows, Home, End, Space, Escape, `/` to search), a details panel with the
+  item at every inspect size and copyable ID and snippets, and `?q=` plus
+  `#item-<id>` kept in the URL and carried across variant links. Below a
+  46rem content width the details panel becomes a bottom sheet.
+
+Rename or remove the route with `routes.collection` (`"/icons/[collection]"`,
+or `false`). The pattern must contain `[collection]` exactly once.
 
 ## Host-owned token vocabulary
 

@@ -132,6 +132,15 @@ export interface ZudoSgComposeBaseOptions {
    * dead with no signal. An explicit `false` always stays off.
    */
   headerTokenTrigger?: boolean;
+  /**
+   * Opt-in compact collections (issue #1162): `module` is a
+   * project-root-relative file exporting `collections: CollectionDefinition[]`
+   * (named, or as the default export) — bulk item metadata plus one build-time
+   * renderer per collection. Adds the `routes.collection` page, a
+   * "Collections" sidebar group and catalog-index cards. Omitted → nothing
+   * changes.
+   */
+  collections?: { module: string };
   /** Extra keys of `zudo-sg.config.mjs` (e.g. `barrelIndex`) are CLI-only and ignored here. */
   [key: string]: unknown;
 }
@@ -331,6 +340,21 @@ function descriptorModuleOf(registry: unknown): string | null {
   throw new Error(`[zudo-sg] option "registry.mode" must be "module" or "descriptor" (got ${JSON.stringify(registry.mode)})`);
 }
 
+/** Validates `options.collections`; returns the module path, or `undefined` when unset. */
+function collectionsModuleOf(collections: unknown): string | undefined {
+  if (collections === undefined) return undefined;
+  if (!isRecord(collections)) throw new Error('[zudo-sg] option "collections" must be { module } (project-root-relative path)');
+  for (const key of Object.keys(collections)) {
+    if (key !== "module") throw new Error(`[zudo-sg] option "collections.${key}" is not supported (expected module)`);
+  }
+  if (typeof collections.module !== "string" || collections.module === "") {
+    throw new Error(
+      '[zudo-sg] option "collections.module" is required (project-root-relative path, e.g. "./src/styleguide/collections.tsx")',
+    );
+  }
+  return collections.module;
+}
+
 /** Strips the `false` opt-out values `SgRoutesOption` allows, for callers (`resolveSgRoutes`) that need plain patterns. */
 function stringRoutesOnly(routes: SgRoutesOption | undefined): Partial<SgRoutes> {
   const out: Partial<SgRoutes> = {};
@@ -373,6 +397,7 @@ export function zudoSg(options: ZudoSgComposeOptions): ZudoSgFragment {
         catalog: options.catalog,
         tokensManifestModule: options.tokens?.manifestOut,
         previewTokenPanel: isPreviewTokenPanelWired(options.zdtpApplyProxy),
+        collectionsModule: collectionsModuleOf(options.collections),
       }),
     },
     {

@@ -32,6 +32,19 @@ export interface BuildNavNodesOptions {
   routes?: Partial<SgRoutes>;
   /** Label of the leading index leaf. Default `"Overview"`. */
   overviewLabel?: string;
+  /**
+   * Compact collections (issue #1162), listed as a trailing "Collections"
+   * parent. `href` is already base-prefixed. Omitted or empty → no parent.
+   */
+  collections?: ReadonlyArray<{ slug: string; title: string; href: string }>;
+}
+
+/** Label of the sidebar parent that lists the compact collections. */
+export const COLLECTIONS_NAV_LABEL = "Collections";
+
+/** Nav slug of a collection leaf; the prefix keeps it apart from story slugs. */
+export function collectionNavSlug(slug: string): string {
+  return `collection:${slug}`;
 }
 
 /** Anything with the registry's grouping query: a module `Registry` or a mode-neutral `Catalog`. */
@@ -73,5 +86,26 @@ export function buildNavNodes(registry: NavNodesSource, options: BuildNavNodesOp
     })),
   }));
 
-  return [overview, ...categoryNodes];
+  const collections = options.collections ?? [];
+  const collectionNodes: NavNode[] =
+    collections.length === 0
+      ? []
+      : [
+          {
+            slug: "category:collections",
+            label: COLLECTIONS_NAV_LABEL,
+            position: next(),
+            hasPage: false,
+            children: collections.map((collection) => ({
+              slug: collectionNavSlug(collection.slug),
+              label: collection.title,
+              position: next(),
+              href: collection.href,
+              hasPage: true,
+              children: [],
+            })),
+          },
+        ];
+
+  return [overview, ...categoryNodes, ...collectionNodes];
 }

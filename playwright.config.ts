@@ -77,6 +77,13 @@ export default defineConfig({
       use: { baseURL: smokeServer.origin },
     },
     {
+      // Compact collections (#1162): the Zudo Icons demo — one page per family,
+      // compact SSR cells, the explorer island and the no-JS fallback.
+      name: "collection-gallery",
+      testMatch: "collection-gallery.spec.ts",
+      use: { baseURL: smokeServer.origin },
+    },
+    {
       name: "foreign-thumbnail-colors",
       testMatch: "foreign-thumbnail-colors.spec.ts",
       use: { baseURL: smokeServer.origin },

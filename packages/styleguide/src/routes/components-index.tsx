@@ -16,6 +16,8 @@ import { componentHref } from "../sg-routes.js";
 import { chromeProps } from "./_chrome.js";
 import { ctx, withBase } from "./_context.js";
 import { registry } from "./_registry.js";
+import { collections } from "./_collections.js";
+import { CollectionCard, collectionPath } from "../collections/index.js";
 
 export const frontmatter = { title: "Components" };
 
@@ -25,6 +27,20 @@ export default async function ComponentsIndexRoute(_props: unknown, { content }:
   const categories = groups.map((g) => g.category);
 
   const filterIsland = <Island when="load"><CatalogFilter categories={categories} total={total} /></Island>;
+
+  // Compact collections (issue #1162) sit above the story filter and outside
+  // `[data-sg-catalog]`, so the existing search, chips and counts are unchanged.
+  const collectionCards =
+    collections.length === 0 || (ctx.disabledRoutes ?? []).includes("collection") ? null : (
+      <section class="sg-gallery-section" data-sg-collections aria-labelledby="sg-collections-heading">
+        <h2 id="sg-collections-heading" class="mb-vsp-sm text-heading font-semibold">Collections</h2>
+        <div class="sg-grid">
+          {collections.map((collection) => (
+            <CollectionCard collection={collection} href={withBase(collectionPath(ctx.routes.collection, collection.slug))} />
+          ))}
+        </div>
+      </section>
+    );
 
   return (
     <StyleguideLayout
@@ -56,6 +72,8 @@ export default async function ComponentsIndexRoute(_props: unknown, { content }:
           ))}
         </p>
       </header>
+
+      {collectionCards}
 
       {filterIsland}
 
