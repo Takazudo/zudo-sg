@@ -57,6 +57,8 @@ interface SelectedItem {
 
 const ROOT_SELECTOR = "[data-sg-coll]";
 const CELL_SELECTOR = "[data-sg-coll-item]";
+const PANEL_SELECTOR = "[data-sg-coll-panel]";
+const REVEAL_GAP_PX = 8;
 
 function parseJsonList<T>(raw: string | undefined): T[] {
   if (!raw) return [];
@@ -101,6 +103,7 @@ export default function CollectionExplorer(props: CollectionExplorerProps): Desc
   const visibleCount = signal(total);
   const gridSize = signal(defaultGridSize);
   const selected = signal<SelectedItem | null>(null);
+  let revealFrame = 0;
   const copiedKey = signal<string | null>(null);
   const announcement = signal("");
   const inputRef = { current: null as HTMLInputElement | null };
@@ -157,8 +160,24 @@ export default function CollectionExplorer(props: CollectionExplorerProps): Desc
     cell.setAttribute("aria-current", "true");
     selected.value = readItem(cell);
     setTabStop(cell);
-    if (focus) cell.focus();
+    if (focus) cell.focus({ preventScroll: true });
     syncUrl();
+    reveal(cell);
+  }
+
+  // Keep the selected cell in view and, below the panel breakpoint, clear of
+  // the fixed bottom sheet so focus is never obscured (WCAG 2.2 SC 2.4.11).
+  function reveal(cell: HTMLElement): void {
+    window.cancelAnimationFrame(revealFrame);
+    revealFrame = window.requestAnimationFrame(() => {
+      if (scope.abortSignal.aborted || !cell.isConnected) return;
+      cell.scrollIntoView({ block: "nearest" });
+      const panel = document.querySelector<HTMLElement>(PANEL_SELECTOR);
+      if (!panel || getComputedStyle(panel).position !== "fixed") return;
+      const sheetTop = panel.getBoundingClientRect().top;
+      const overlap = cell.getBoundingClientRect().bottom + REVEAL_GAP_PX - sheetTop;
+      if (overlap > 0) window.scrollBy({ top: overlap, behavior: "instant" });
+    });
   }
 
   function closeDetails(): void {
@@ -244,7 +263,6 @@ export default function CollectionExplorer(props: CollectionExplorerProps): Desc
         if (!target) return;
         event.preventDefault();
         select(target, { focus: true });
-        target.scrollIntoView({ block: "nearest" });
       },
       signalOpt,
     );

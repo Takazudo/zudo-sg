@@ -40,7 +40,8 @@ describe("collection SSR markup", () => {
     expect(html).toContain('data-art="arrow-up-line"');
     expect(html).toContain('data-keywords="[&quot;favorite&quot;,&quot;お気に入り&quot;]"');
     expect(html).toContain('data-alt="[{&quot;lang&quot;:&quot;ja&quot;,&quot;text&quot;:&quot;星&quot;}]"');
-    expect(html).toContain('<span class="sg-coll-sr">, Star</span>');
+    expect(html).toContain('<span class="sg-coll-sr">star, Star</span>');
+    expect(html).toContain('<span class="sg-coll-id" aria-hidden="true">star</span>');
     expect(html).toMatch(/<span[^>]*data-sg-coll-art[^>]*aria-hidden="true"/);
     // The empty state ships hidden; no item is hidden server-side.
     expect(html).toMatch(/data-sg-coll-empty[^>]*hidden/);

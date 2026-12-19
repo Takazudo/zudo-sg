@@ -2,6 +2,7 @@
 // module evaluation of the route-side `_collections.ts`, i.e. during the build,
 // so a bad definition fails the build with the collection and field named.
 
+import { itemAnchorId } from "./model.js";
 import type {
   CollectionDefinition,
   CollectionItem,
@@ -114,10 +115,15 @@ function validateCollection(index: number, value: unknown): ResolvedCollection {
   if (!Array.isArray(value.items) || value.items.length === 0) fail(`${where}: items must be a non-empty array`);
 
   const ids = new Set<string>();
+  const anchors = new Map<string, string>();
   const items = value.items.map((item, i) => {
     const checked = validateItem(`${where} items[${i}]`, item);
     if (ids.has(checked.id)) fail(`${where}: item id "${checked.id}" is repeated`);
     ids.add(checked.id);
+    const anchor = itemAnchorId(checked.id);
+    const clash = anchors.get(anchor);
+    if (clash !== undefined) fail(`${where}: item ids "${clash}" and "${checked.id}" share the anchor #${anchor}`);
+    anchors.set(anchor, checked.id);
     return checked;
   });
 

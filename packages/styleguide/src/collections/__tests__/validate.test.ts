@@ -44,6 +44,7 @@ describe("validateCollections", () => {
     ["no render", [{ ...base(), render: undefined }], /render must be a function/],
     ["no items", [{ ...base(), items: [] }], /items must be a non-empty array/],
     ["a repeated item id", [{ ...base(), items: [{ id: "a", label: "A" }, { id: "a", label: "A2" }] }], /item id "a" is repeated/],
+    ["item ids sharing an anchor", [{ ...base(), items: [{ id: "a.b", label: "A" }, { id: "a_b", label: "B" }] }], /"a\.b" and "a_b" share the anchor #item-a_b/],
     ["an item without label", [{ ...base(), items: [{ id: "a" }] }], /items\[0\]\.label must be a non-empty string/],
     ["a bad alt label", [{ ...base(), items: [{ id: "a", label: "A", altLabels: [{ lang: "ja" }] }] }], /altLabels\[0\]\.text/],
     ["repeated variants", [{ ...base(), variants: [{ id: "x", label: "X" }, { id: "x", label: "Y" }] }], /repeats the id "x"/],

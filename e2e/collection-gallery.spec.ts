@@ -153,6 +153,46 @@ test.describe("compact collection", () => {
       .toBe("rocket");
   });
 
+  // WCAG 2.2 SC 2.4.11: below the 46rem panel breakpoint the details panel is
+  // a fixed bottom sheet; the focused cell must stay visible above it.
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1000],
+  ] as const) {
+    test(`keeps the focused cell clear of the bottom sheet at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(COLLECTION);
+      await search(page).focus();
+      await page.keyboard.press("ArrowDown");
+      for (let i = 0; i < 4; i += 1) await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Space");
+      await expect(panel(page)).toBeVisible();
+
+      const assertClear = async () => {
+        await expect
+          .poll(() =>
+            page.evaluate(() => {
+              const cell = document.activeElement as HTMLElement | null;
+              const sheet = document.querySelector("[data-sg-coll-panel]");
+              if (!cell?.matches("[data-sg-coll-item]") || !sheet) return "no focus";
+              const c = cell.getBoundingClientRect();
+              const s = sheet.getBoundingClientRect();
+              if (getComputedStyle(sheet).position !== "fixed") return "not a sheet";
+              return c.bottom <= s.top && c.top >= 0 ? "clear" : `cell ${c.top}-${c.bottom}, sheet ${s.top}`;
+            }),
+          )
+          .toBe("clear");
+      };
+      await assertClear();
+      for (let i = 0; i < 3; i += 1) {
+        await page.keyboard.press("ArrowDown");
+        await assertClear();
+      }
+    });
+  }
+
   for (const width of [390, 1280]) {
     test(`fits ${width}px without horizontal scroll`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });

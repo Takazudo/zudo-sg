@@ -69,8 +69,8 @@ function CollectionCell({ item, artwork }: RenderedItem): JSX.Element {
         title={item.label}
       >
         <CollectionArt artwork={artwork} />
-        <span class="sg-coll-id">{item.id}</span>
-        <span class="sg-coll-sr">, {item.label}</span>
+        <span class="sg-coll-id" aria-hidden="true">{item.id}</span>
+        <span class="sg-coll-sr">{`${item.id}, ${item.label}`}</span>
       </a>
     </li>
   );
