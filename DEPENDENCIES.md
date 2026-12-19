@@ -1,5 +1,26 @@
 # Dependency audit register
 
+## zudo-doc 17.1.1 — 2026-12-19
+
+`@takazudo/zudo-doc` and `@takazudo/zudo-doc-history-server` move from
+17.1.0 to 17.1.1 in the workspace, engine, docs, fixtures and generated
+starter; the engine peer floor follows to `^17.1.1`. The ZFB family stays
+9.2.0 and zdtp 0.11.2. 17.1.1 fixes the zudo-doc 17.1.0 declaration defect
+this adoption found in the packed Astro fixture (`tsc6`, `skipLibCheck:
+false`): `dist/category-icons/index.d.ts` failed with `TS2307: Cannot find
+module '@takazudo/zudo-icons/validate'` because TypeScript resolved it from
+the consumer's pnpm symlink path (zudolab/zudo-doc#4934). The declarations
+now carry a generated copy of the icon types, and runtime validation still
+uses `@takazudo/zudo-icons` 0.1.0. 17.1.1 also stops `virtual-modules.d.ts`
+from requiring the optional zdtp peer (zudolab/zudo-doc#4938) and reloads
+media elements left without a source after a client-router swap
+(zudolab/zudo-doc#4933). history-server 17.1.1 changes only `package.json`
+and `CHANGELOG.md`. `tsconfig.base.json` and `dist/compiled.css` are
+unchanged. The Astro fixture and the starter's exact release-age entries
+move to `@takazudo/zudo-doc@17.1.1` (published 2026-12-19). All three
+packages publish npm provenance; `create-zudo-doc@17.1.1` gitHead
+`4faababe8e1e042b811454ea79cfddc08635a194`.
+
 ## zudo-doc 17.1.0 and ZFB 9.2.0 — 2026-12-18
 
 The workspace, engine, docs, `apps/demo`, external fixtures, and generated

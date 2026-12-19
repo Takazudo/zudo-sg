@@ -20,7 +20,7 @@
     "@takazudo/zfb": "9.2.0",
     "@takazudo/zfb-md-wasm": "9.2.0",
     "@takazudo/zfb-runtime": "9.2.0",
-    "@takazudo/zudo-doc": "17.1.0",
+    "@takazudo/zudo-doc": "17.1.1",
     "@takazudo/zudo-sg": "file:.tarball/zudo-sg-engine.tgz",
     "diff": "9.0.0",
     "katex": "0.19.1",
