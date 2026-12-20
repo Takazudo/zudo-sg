@@ -4,6 +4,29 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.16.2] - 2026-12-20
+
+This release lets a compact collection record where and why a project uses each item, and adds a short
+static list mode for small collections. It also raises the tested zudo-doc peer floor to 19.0.1, whose Wind
+manifest no longer emits an unlayered `.container` rule into host CSS.
+
+### Features
+
+- A collection item can carry a `reference` (`{ label, href }`) that points to a consumer story, a source
+  file or a design reference, and the collection itself can carry one too. The `href` must be a site path
+  before the base or an HTTPS URL; anything else fails the build with a `[zudo-sg] collections:` error.
+- An item's `description` now states where and why the project uses it, and is shown in the server-rendered
+  listing as well as in the details panel.
+- `explorer: false` on a collection renders a short static list with native fragment links and no toolbar or
+  details panel.
+
+### Other Changes
+
+- The `@takazudo/zudo-doc` peer floor is now `^19.0.1`. zudo-doc 19.0.1 drops the false `container`
+  candidate from its Wind manifest, so hosts no longer receive Wind's unlayered `.container` width rules
+  (zudolab/zudo-doc#4968). Hosts that set `wind.authoredClasses: { container: true }` only to suppress
+  those rules can drop that setting.
+
 ## [0.16.1] - 2026-12-19
 
 This release adds compact collections, an opt-in way to show a large set of small items, such as an icon
