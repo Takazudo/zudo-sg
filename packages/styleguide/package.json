@@ -168,7 +168,7 @@
   },
   "dependencies": {
     "@takazudo/zudo-editor": "^0.1.5",
-    "postcss": "^8.5.34"
+    "postcss": "^8.5.35"
   },
   "peerDependencies": {
     "@codemirror/commands": "^6.10.4",
