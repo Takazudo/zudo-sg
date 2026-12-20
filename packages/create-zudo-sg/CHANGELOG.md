@@ -4,6 +4,19 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.5.5] - 2026-12-20
+
+### Changed
+
+- Generated hosts pin zudo-doc 19.0.1 and `@takazudo/zudo-sg ^0.16.2`.
+  zudo-doc 19.0.1 no longer emits Wind's unlayered `.container` width rules
+  into host CSS. ZFB stays 10.0.0 and zdtp 0.11.3. The exact
+  `minimumReleaseAgeExclude` entries move to `@takazudo/zudo-doc@19.0.1` and
+  `@takazudo/zudo-sg@0.16.2`.
+- There is no `feat:`, `fix:`, or breaking commit in this package since
+  0.5.4. The 0.x bump is a patch; this package ships because the generated
+  template changed.
+
 ## [0.5.4] - 2026-12-19
 
 ### Changed
