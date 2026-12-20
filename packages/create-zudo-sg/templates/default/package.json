@@ -22,7 +22,7 @@
     "@takazudo/zfb": "10.0.0",
     "@takazudo/zfb-md-wasm": "10.0.0",
     "@takazudo/zfb-runtime": "10.0.0",
-    "@takazudo/zudo-doc": "19.0.0",
+    "@takazudo/zudo-doc": "19.0.1",
     "@takazudo/zudo-sg": "^0.16.1",
     "diff": "^9.0.0",
     "katex": "^0.19.1",

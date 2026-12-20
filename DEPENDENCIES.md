@@ -1,5 +1,20 @@
 # Dependency audit register
 
+## zudo-doc 19.0.1 — 2026-12-20
+
+The workspace, engine, docs, external fixtures, and generated starter move
+`@takazudo/zudo-doc` and `@takazudo/zudo-doc-history-server` from 19.0.0 to
+the 19.0.1 patch. The engine's zudo-doc peer floor follows to `^19.0.1` (the
+peer-floor gate keeps it equal to the root pin); zdtp stays `^0.11.3` and ZFB
+stays 10.0.0. zudo-doc 19.0.1 changes only `dist/wind.json`,
+`dist/compiled.css`, `package.json` and `CHANGELOG.md`: the Wind manifest no
+longer lists the false `container` candidate (zudolab/zudo-doc#4968), so hosts
+stop receiving Wind's unlayered `.container` width rules. No host here
+reserved `container` through `wind.authoredClasses`. history-server 19.0.1
+has no package-specific change. `tsconfig.base.json` is unchanged, so the
+snapshot comments stay at 19.0.0. The Astro fixture and the starter's exact
+release-age entries move to `@takazudo/zudo-doc@19.0.1`.
+
 ## zudo-doc 19.0.0 and zdtp 0.11.3 — 2026-12-19
 
 The workspace, engine, docs, external fixtures, and generated starter move

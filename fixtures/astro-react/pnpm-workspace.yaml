@@ -13,6 +13,6 @@ minimumReleaseAgeExclude:
   - "@takazudo/zfb-slugify@10.0.0"
   - "@takazudo/zfb-win32-x64-msvc@10.0.0"
   - "@takazudo/zfb@10.0.0"
-  - "@takazudo/zudo-doc@19.0.0"
+  - "@takazudo/zudo-doc@19.0.1"
   - "@takazudo/zudo-editor"
   - "@takazudo/zudo-sg@0.16.0"
