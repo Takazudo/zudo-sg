@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       cf:
-        specifier: 1.0.0
-        version: 1.0.0(@types/node@26.6.11)
+        specifier: 1.1.0
+        version: 1.1.0(@types/node@26.6.11)
 
 packages:
 
@@ -434,8 +434,8 @@ packages:
   '@types/ws@8.5.10':
     resolution: {integrity: sha512-vmQSUcfalpIq0R9q7uTo2lXs6eGIpt9wtnLdMv9LVpIjCA/+ufZRozlVoVelIYixx1ugCBKDhn89vnsEGOCx9A==}
 
-  cf@1.0.0:
-    resolution: {integrity: sha512-sTyJsNgozO6yHI7l5U1pNdshUXbiHB/bsY7RgPp2Nxx5d3tAkKkyV25+Ql5bXIRw30y5ucX1UY+Sy5qCihmyFg==}
+  cf@1.1.0:
+    resolution: {integrity: sha512-c271h/ZYq/icFbb2SieCNHlY17VQWrMXHntX8lYyMTvGpL04E6MS29wRGYoq4Jm1VObW/xFMGM18a9Yp+MIgQA==}
     engines: {node: ^22.23.0 || ^24.22.0 || ^26.12.0}
     hasBin: true
 
@@ -702,7 +702,7 @@ snapshots:
     dependencies:
       '@types/node': 26.6.11
 
-  cf@1.0.0(@types/node@26.6.11):
+  cf@1.1.0(@types/node@26.6.11):
     dependencies:
       '@cloudflare/build-output-utils': 1.0.0
       '@cloudflare/config': 1.0.0
