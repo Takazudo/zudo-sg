@@ -41,7 +41,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@takazudo/zudo-sg": "^0.16.2",
+    "@takazudo/zudo-sg": "^0.16.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

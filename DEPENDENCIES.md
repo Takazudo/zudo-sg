@@ -1,5 +1,34 @@
 # Dependency audit register
 
+## TypeScript 7.1.2, DOMPurify 3.5.2, and adapter peer floors — 2026-12-21
+
+The shared workspace and `fixtures/react-descriptor-host` move the native
+compiler alias from TypeScript 7.0.2 to 7.1.2 (`@typescript/native`:
+`npm:typescript@^7.1.2`, exact `7.1.2` in the React fixture). The
+`typescript` import stays `@typescript/typescript6@^6.0.2` / exact `6.0.2`.
+`pnpm check` typechecks and builds with `tsc` 7.1.2. Engine-host,
+descriptor-host, and the generated starter stay on TypeScript `^5.9.0`.
+`@takazudo/zudo-sg-react` and `@takazudo/zudo-sg-vite` raise their
+`@takazudo/zudo-sg` peer floor from `^0.16.2` to `^0.16.3`. demo-ui's
+`dompurify` range and the React descriptor fixture pin / Monaco override
+move to 3.5.2 (published 2026-12-20T12:00:50Z). The Astro fixture
+`minimumReleaseAgeExclude` entry for the packed engine moves to
+`@takazudo/zudo-sg@0.16.3`.
+
+First-party `@takazudo/*` registry pins were already current: ZFB 10.0.1,
+zudo-doc 19.1.1, zdtp 0.11.3, mdx-formatter 1.3.2, design-token-lint 2.2.0.
+`@takazudo/mdx-formatter --check` passed on 186 `.md`/`.mdx` files.
+The workspace catalog stays `vite-plus` 1.11.1, `vite` alias
+`@voidzero-dev/vite-plus-core@8.4.4001`, and `vitest` 5.1.2. Independent
+fixtures keep official `vite` 8.4.4. `html-validate` 11.30.0,
+`msw` 3.0.13, and official `vite` 8.4.5 remain inside pnpm's one-day
+`minimumReleaseAge` window. pnpm stays 12.29.0 from `mise.toml`.
+
+`pnpm audit` on the root workspace still reports the four moderate
+glob/minimatch advisories tracked in #1174. The Astro fixture
+`svgo@4.1.0` → `css-what@7.0.0` advisories remain tracked in #1188;
+latest `svgo` is still 4.1.0 and still depends on `css-what@^7.0.0`.
+
 ## ZFB 10.0.1, zudo-doc 19.1.1, and Dependabot patches — 2026-12-21
 
 The workspace, engine, docs, `apps/demo`, external fixtures, and generated
