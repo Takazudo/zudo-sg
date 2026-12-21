@@ -31,11 +31,13 @@ the runbook disagree, the runbook wins.
 - **Candidate.** Pin it with `release.mjs pick-candidate` (main's HEAD with
   green push CI) and dispatch exactly that SHA. Never replace it silently when
   `main` moves; a resume keeps the SHA the tag already carries.
-- **Cloud sessions.** Use the PR integration route (step 5), then dispatch
-  `release.yml` (step 7) through the runbook's "Dispatch routes" (REST, then
-  GitHub MCP). If neither can dispatch, stop after integration, report exactly
-  which permission is missing, and give the user the Actions UI link with the
-  exact inputs; do not fall back to a tag push with other credentials.
+- **Cloud sessions.** Use the PR integration route (step 5). After merge,
+  wait for `Production Deploy` and the automatic `release.yml` run (step 7).
+  Dispatch only for a dry run, resume or recovery, through the runbook's
+  "Dispatch routes" (REST, then GitHub MCP). If a needed dispatch cannot
+  start, stop and report exactly which permission is missing, and give the
+  user the Actions UI link with the exact inputs; do not fall back to a tag
+  push with other credentials.
 - **Exact runs.** Follow the publisher run id the coordinator's `dispatch`
   job reports; report publish and finalize outcomes separately
   (`release.mjs publisher-runs`).

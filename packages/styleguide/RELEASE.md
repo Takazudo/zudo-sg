@@ -99,9 +99,11 @@ version is needed.
 ## The procedure
 
 There is **one release decision**: the operator invoking a release (or, with
-Claude's `--confirm`, confirming its proposal). After it, run to completion
-without further routine prompts. Releases normally run engine first, then
-initializer.
+Claude's `--confirm`, confirming its proposal). After the release commit is on
+`main` and its push CI is green, `release.yml` starts automatically and runs
+verify → tag → dispatch for every unpublished prepared package. Manual
+`workflow_dispatch` remains the fallback for dry runs, resumes and recovery.
+Releases normally run engine first, then initializer.
 
 ### 1. Preconditions and resume point
 
@@ -248,7 +250,10 @@ Either route is permitted:
 The **release candidate** is the exact commit on `main` that contains the
 release files — the pushed commit, or the PR's merge commit. Wait until its
 push CI (`Production Deploy`, `main-deploy.yml`) is green; the guards require
-success of that exact SHA, not of a later or earlier `main`.
+success of that exact SHA, not of a later or earlier `main`. A successful
+`Production Deploy` push run on `main` starts `release.yml` through
+`workflow_run`. That automatic run releases only when the triggering SHA is
+still `main`'s HEAD.
 
 **Pin it.** For a new release, the candidate is `main`'s HEAD once its push CI
 is green:
@@ -291,15 +296,34 @@ already published with matching provenance.
 
 ### 7. Release
 
-Preferred — the hosted coordinator (works from any environment that can
-dispatch workflows; see "Dispatch routes" below):
+Preferred — automatic, after step 5. When `Production Deploy` succeeds for a
+push to `main`, `release.yml` runs `release.mjs auto-plan` on that SHA:
+
+- if the SHA is no longer `main` HEAD, skip (the later HEAD's CI run decides);
+- if a package's manifest version is already on npm, skip that package
+  without failing (ordinary non-release pushes);
+- if the version is unpublished but release notes are missing or unfinalized,
+  skip that package (the commit is not a prepared release);
+- if the registry answer is uncertain, or a release tag already points at
+  another commit, fail;
+- otherwise run the same verify → tag → dispatch jobs as a manual release.
+  Engine runs first. If the initializer is also unpublished and its template
+  needs the engine being published in this run, the initializer waits until
+  that engine version is visible on npm.
+
+The automatic path uses the same coordinator jobs, permissions and
+idempotent tag/dispatch helpers as `workflow_dispatch`. It does not change
+the publisher workflow filenames or the `id-token: write` publish jobs.
+
+Fallback — the hosted coordinator by manual dispatch (dry run, resume,
+recovery, or when the automatic run did not start):
 
 ```sh
 gh workflow run release.yml --ref main \
   -f package=<key> -f version=X.Y.Z -f sha=<candidate-sha> -f dry_run=false
 ```
 
-`release.yml` has three jobs, each holding only the permission it needs:
+Manual `release.yml` dispatch has three jobs, each holding only the permission it needs. The automatic `workflow_run` path repeats those jobs per package after a read-only `auto-detect` plan:
 
 | Job | Permission | What it does |
 | --- | --- | --- |
@@ -460,8 +484,10 @@ Actions colour, decides.
 ## Codex Cloud
 
 Cloud sessions use this same procedure. Clone access alone is not enough: the
-session must be able to push a branch (or `main`), open/merge a PR, read
-Actions runs, and **dispatch** `release.yml`. Until an owner-started Cloud
+session must be able to push a branch (or `main`), open/merge a PR, and read
+Actions runs. After the release commit is on `main` and `Production Deploy`
+is green, `release.yml` starts automatically; **dispatch** is only required
+for a dry run, resume or recovery. Until an owner-started Cloud
 session passes the acceptance below, Cloud runtime acceptance is **pending**
 (tracked in #1072).
 
@@ -502,13 +528,15 @@ In Takazudo/zudo-sg, run the release preflight from packages/styleguide/RELEASE.
    failing step with its exact error. Post the report on issue #1072.
 ```
 
-A real Cloud release then follows steps 1–9 with the PR integration route and
-the `release.yml` dispatch.
+A real Cloud release then follows steps 1–9 with the PR integration route.
+After merge, wait for `Production Deploy` and the automatic `Release` run;
+dispatch `release.yml` only if that automatic run did not start.
 
 ## Manual verification (no publish)
 
 ```sh
 pnpm vitest run scripts/__tests__/release.test.ts   # orchestration behaviour
+node scripts/release/release.mjs auto-plan --sha "$(git rev-parse origin/main)"
 bash scripts/check-pack.sh                          # tarball shape + import smoke
 npm view @takazudo/zudo-sg version                  # public read
 ```

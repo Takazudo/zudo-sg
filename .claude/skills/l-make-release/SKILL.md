@@ -53,7 +53,10 @@ runbook ever disagree, the runbook wins — fix this file.
   HEAD once its push CI is green) and pass that exact SHA to every dispatch.
   Never swap it for a newer `main` on your own; on resume reuse the SHA the
   tag/publication already carries.
-- **Release step.** Prefer dispatching `release.yml` (step 7). Run
+- **Release step.** After the release commit is on `main` and
+  `Production Deploy` is green, `release.yml` starts automatically (step 7).
+  Watch that run; do not dispatch unless it did not start, or the runbook
+  recovery path requires a resume. For a dry run or fallback dispatch, run
   `release.mjs preflight` first. If `gh` is unauthenticated, do not conclude
   dispatch is impossible: use the GitHub MCP tools (`actions_run_trigger`
   `run_workflow`, inputs as strings; read back with `actions_list` /
