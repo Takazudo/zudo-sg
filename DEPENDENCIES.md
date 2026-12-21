@@ -35,6 +35,17 @@ the one-day release-age window.
 TypeScript stays on the documented 7.0.2 / 6.0.2 alias arrangement.
 pnpm stays 12.29.0 from `mise.toml`.
 
+`pnpm audit` on the root workspace still reports the four moderate
+glob/minimatch advisories already tracked in #1174
+(`@takazudo/mdx-formatter` and `@takazudo/zudo-design-token-lint` pin
+`glob@13`). `tools/deploy`, engine-host, descriptor-host, and the React
+descriptor fixture are clean. The Astro website fixture, now on Astro
+7.5.2, still resolves `svgo@4.1.0` → `css-what@7.0.0` (GHSA-4x64-245j-54h4,
+GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff). Latest `svgo` remains 4.1.0
+and still depends on `css-what@^7.0.0`; the patched line is `css-what`
+8.1.0, so this is left for an upstream Astro/SVGO bump rather than a
+forced override.
+
 ## zudo-doc 19.0.1 — 2026-12-20
 
 The workspace, engine, docs, external fixtures, and generated starter move
