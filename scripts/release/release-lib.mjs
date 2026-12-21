@@ -1069,6 +1069,154 @@ export async function dispatchPublisher({
   );
 }
 
+/**
+ * Decide whether one package should auto-release from a CI-green main commit.
+ * Already-published versions skip. Uncertain registry answers fail. Missing or
+ * unfinalized notes skip (the commit is not a prepared release). A tag at
+ * another SHA fails. The initializer also waits when this run is publishing
+ * the engine its template needs.
+ */
+export function planAutoReleasePackage({
+  pkg,
+  version,
+  sha,
+  registry,
+  notesError = null,
+  tagSha = null,
+  engineDependency = "ready",
+}) {
+  if (!isStableVersion(version)) {
+    return {
+      action: "skip",
+      waitForEngine: false,
+      reason: `${pkg.name} version '${version}' is not a stable X.Y.Z`,
+    };
+  }
+  if (registry === "uncertain") {
+    return {
+      action: "fail",
+      waitForEngine: false,
+      reason: `cannot confirm whether ${pkg.name}@${version} is on npm`,
+    };
+  }
+  if (registry === "found") {
+    return {
+      action: "skip",
+      waitForEngine: false,
+      reason: `${pkg.name}@${version} is already on npm`,
+    };
+  }
+  if (notesError) {
+    return { action: "skip", waitForEngine: false, reason: notesError };
+  }
+  if (tagSha && tagSha !== sha) {
+    return {
+      action: "fail",
+      waitForEngine: false,
+      reason: `tag ${tagFor(pkg, version)} already points at ${tagSha}; release tags are never moved`,
+    };
+  }
+  if (pkg.key === "create-zudo-sg") {
+    if (engineDependency === "uncertain") {
+      return {
+        action: "fail",
+        waitForEngine: false,
+        reason: "cannot confirm the template's engine version on npm",
+      };
+    }
+    if (engineDependency === "waiting") {
+      return {
+        action: "release",
+        waitForEngine: true,
+        reason: `${pkg.name}@${version} waits for this run's engine publish`,
+      };
+    }
+    if (engineDependency === "missing") {
+      return {
+        action: "skip",
+        waitForEngine: false,
+        reason: `the template's engine is not on npm; skip ${pkg.name}@${version}`,
+      };
+    }
+  }
+  return {
+    action: "release",
+    waitForEngine: false,
+    reason: `${pkg.name}@${version} is unpublished and prepared`,
+  };
+}
+
+/**
+ * Combined auto-release plan for both packages. Only current main HEAD is
+ * released automatically; an older CI-green SHA is left for the later HEAD
+ * run. Engine is always considered before the initializer.
+ */
+export function planAutoRelease({ sha, mainHead, engine, initializer }) {
+  if (sha !== mainHead) {
+    const reason = `candidate ${sha} is not main HEAD ${mainHead}; a later main CI run will decide`;
+    return {
+      skip: true,
+      fail: false,
+      reason,
+      waitForEngine: false,
+      engine: { action: "skip", waitForEngine: false, reason, version: engine.version },
+      initializer: {
+        action: "skip",
+        waitForEngine: false,
+        reason,
+        version: initializer.version,
+      },
+    };
+  }
+  const enginePlan = planAutoReleasePackage(engine);
+  if (enginePlan.action === "fail") {
+    return {
+      skip: false,
+      fail: true,
+      reason: enginePlan.reason,
+      waitForEngine: false,
+      engine: { ...enginePlan, version: engine.version },
+      initializer: {
+        action: "skip",
+        waitForEngine: false,
+        reason: "engine auto-release plan failed",
+        version: initializer.version,
+      },
+    };
+  }
+  const initializerPlan = planAutoReleasePackage({
+    ...initializer,
+    engineDependency:
+      initializer.engineDependency === "missing" && enginePlan.action === "release"
+        ? "waiting"
+        : initializer.engineDependency,
+  });
+  if (initializerPlan.action === "fail") {
+    return {
+      skip: false,
+      fail: true,
+      reason: initializerPlan.reason,
+      waitForEngine: false,
+      engine: { ...enginePlan, version: engine.version },
+      initializer: { ...initializerPlan, version: initializer.version },
+    };
+  }
+  const releasing = enginePlan.action === "release" || initializerPlan.action === "release";
+  return {
+    skip: !releasing,
+    fail: false,
+    reason: releasing
+      ? [enginePlan, initializerPlan]
+          .filter((plan) => plan.action === "release")
+          .map((plan) => plan.reason)
+          .join("; ")
+      : `${enginePlan.reason}; ${initializerPlan.reason}`,
+    waitForEngine: Boolean(initializerPlan.waitForEngine),
+    engine: { ...enginePlan, version: engine.version },
+    initializer: { ...initializerPlan, version: initializer.version },
+  };
+}
+
 /** Publication and finalization outcomes of one publisher run, kept apart. */
 export function summarizePublisherJobs(jobs) {
   const pick = (prefix) => {

@@ -18,6 +18,8 @@ import {
   finalizeRelease,
   nextStage,
   parseTag,
+  planAutoRelease,
+  planAutoReleasePackage,
   planDispatch,
   planFinalization,
   publishDecision,
@@ -196,8 +198,12 @@ describe("dry run", () => {
       text.slice(text.indexOf(`\n  ${name}:`), next ? text.indexOf(`\n  ${next}:`) : undefined);
     const verify = job("verify", "tag");
     expect(verify).not.toMatch(/: write/);
-    expect(job("tag", "dispatch")).toContain("if: ${{ !inputs.dry_run }}");
-    expect(job("dispatch")).toContain("if: ${{ !inputs.dry_run }}");
+    expect(job("tag", "dispatch")).toContain(
+      "if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}",
+    );
+    expect(job("dispatch", "auto-detect")).toContain(
+      "if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}",
+    );
     expect(text).toMatch(/dry_run:[\s\S]*?default: true/);
   });
 
@@ -1065,10 +1071,18 @@ describe("coordinator workflow contract", () => {
 
   it("scopes write permissions to exactly the job that writes", () => {
     expect(text).toMatch(/^permissions: \{\}$/m);
-    expect(text.match(/contents: write/g)).toHaveLength(1);
-    expect(text.match(/actions: write/g)).toHaveLength(1);
+    expect(text.match(/contents: write/g)).toHaveLength(3);
+    expect(text.match(/actions: write/g)).toHaveLength(3);
     expect(job("tag", "dispatch")).toContain("contents: write");
-    expect(job("dispatch")).toContain("actions: write");
+    expect(job("dispatch", "auto-detect")).toContain("actions: write");
+    expect(job("auto-engine-tag", "auto-engine-dispatch")).toContain("contents: write");
+    expect(job("auto-engine-dispatch", "auto-wait-engine")).toContain("actions: write");
+    expect(job("auto-initializer-tag", "auto-initializer-dispatch")).toContain("contents: write");
+    expect(job("auto-initializer-dispatch")).toContain("actions: write");
+    expect(job("auto-detect", "auto-engine-verify")).not.toMatch(/: write/);
+    expect(job("auto-engine-verify", "auto-engine-tag")).not.toMatch(/: write/);
+    expect(job("auto-wait-engine", "auto-initializer-verify")).not.toMatch(/: write/);
+    expect(job("auto-initializer-verify", "auto-initializer-tag")).not.toMatch(/: write/);
     expect(text).not.toContain("id-token");
     expect(text).not.toMatch(/secrets\./);
   });
@@ -1076,8 +1090,35 @@ describe("coordinator workflow contract", () => {
   it("routes writes through the rechecking helpers and waits for pending CI", () => {
     expect(job("verify", "tag")).toContain("--wait-ci 600");
     expect(job("tag", "dispatch")).toContain("release.mjs create-tag");
-    expect(job("dispatch")).toContain("release.mjs dispatch-publisher");
+    expect(job("dispatch", "auto-detect")).toContain("release.mjs dispatch-publisher");
+    expect(job("auto-engine-verify", "auto-engine-tag")).toContain("--wait-ci 600");
+    expect(job("auto-engine-tag", "auto-engine-dispatch")).toContain("release.mjs create-tag");
+    expect(job("auto-engine-dispatch", "auto-wait-engine")).toContain(
+      "release.mjs dispatch-publisher",
+    );
+    expect(job("auto-initializer-verify", "auto-initializer-tag")).toContain("--wait-ci 600");
+    expect(job("auto-initializer-tag", "auto-initializer-dispatch")).toContain(
+      "release.mjs create-tag",
+    );
+    expect(job("auto-initializer-dispatch")).toContain("release.mjs dispatch-publisher");
     expect(text).not.toMatch(/gh api -X POST|gh workflow run/);
+  });
+
+  it("starts automatically after a successful main Production Deploy and keeps manual dispatch", () => {
+    expect(text).toContain("workflow_dispatch:");
+    expect(text).toMatch(/workflow_run:[\s\S]*Production Deploy[\s\S]*completed/);
+    expect(job("verify", "tag")).toContain("if: github.event_name == 'workflow_dispatch'");
+    expect(job("auto-detect", "auto-engine-verify")).toContain(
+      "github.event.workflow_run.conclusion == 'success'",
+    );
+    expect(job("auto-detect", "auto-engine-verify")).toContain("release.mjs auto-plan");
+    expect(job("auto-engine-verify", "auto-engine-tag")).toContain(
+      "needs.auto-detect.outputs.engine_needed == 'true'",
+    );
+    expect(job("auto-wait-engine", "auto-initializer-verify")).toContain(
+      "needs.auto-detect.outputs.wait_engine == 'true'",
+    );
+    expect(text).toContain("release-auto");
   });
 
   it("keeps publication green once pnpm publish succeeded and waits for visibility in finalize", () => {
@@ -1199,6 +1240,103 @@ describe("review follow-ups: superseded candidates and error details", () => {
   it("names every coordinator run by its exact inputs", () => {
     const text = readFileSync(join(ROOT, ".github/workflows/release.yml"), "utf8");
     expect(text).toMatch(/^run-name: .*inputs\.package.*inputs\.version.*inputs\.sha.*dry run/m);
+    expect(text).toContain("Release auto");
+  });
+});
+
+describe("automatic release planning", () => {
+  const unpublished = {
+    pkg: engine,
+    version: "1.0.0",
+    sha: SHA,
+    registry: "not-found" as const,
+    notesError: null,
+    tagSha: null,
+  };
+
+  it("skips a package whose version is already on npm", () => {
+    expect(planAutoReleasePackage({ ...unpublished, registry: "found" })).toMatchObject({
+      action: "skip",
+      reason: "@takazudo/zudo-sg@1.0.0 is already on npm",
+    });
+  });
+
+  it("fails closed when the registry answer is uncertain", () => {
+    expect(planAutoReleasePackage({ ...unpublished, registry: "uncertain" }).action).toBe("fail");
+  });
+
+  it("skips an unpublished version that is not a prepared release", () => {
+    expect(
+      planAutoReleasePackage({
+        ...unpublished,
+        notesError: "doc/src/content/docs/changelog/zudo-sg/1.0.0.mdx has no frontmatter",
+      }).action,
+    ).toBe("skip");
+  });
+
+  it("refuses a tag that already points at another commit", () => {
+    expect(planAutoReleasePackage({ ...unpublished, tagSha: OTHER }).action).toBe("fail");
+  });
+
+  it("releases engine first and makes the initializer wait for that publish", () => {
+    const plan = planAutoRelease({
+      sha: SHA,
+      mainHead: SHA,
+      engine: unpublished,
+      initializer: {
+        pkg: initializer,
+        version: "0.2.0",
+        sha: SHA,
+        registry: "not-found",
+        notesError: null,
+        tagSha: null,
+        engineDependency: "missing",
+      },
+    });
+    expect(plan).toMatchObject({
+      skip: false,
+      fail: false,
+      waitForEngine: true,
+      engine: { action: "release" },
+      initializer: { action: "release", waitForEngine: true },
+    });
+  });
+
+  it("skips both packages on an ordinary already-published main commit", () => {
+    const plan = planAutoRelease({
+      sha: SHA,
+      mainHead: SHA,
+      engine: { ...unpublished, registry: "found" },
+      initializer: {
+        pkg: initializer,
+        version: "0.2.0",
+        sha: SHA,
+        registry: "found",
+        notesError: null,
+        tagSha: null,
+        engineDependency: "ready",
+      },
+    });
+    expect(plan).toMatchObject({ skip: true, fail: false, waitForEngine: false });
+  });
+
+  it("does not auto-release a CI-green commit that is no longer main HEAD", () => {
+    const plan = planAutoRelease({
+      sha: SHA,
+      mainHead: OTHER,
+      engine: unpublished,
+      initializer: {
+        pkg: initializer,
+        version: "0.2.0",
+        sha: SHA,
+        registry: "not-found",
+        notesError: null,
+        tagSha: null,
+        engineDependency: "ready",
+      },
+    });
+    expect(plan.skip).toBe(true);
+    expect(plan.engine.action).toBe("skip");
   });
 });
 
