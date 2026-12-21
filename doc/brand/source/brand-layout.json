@@ -53,8 +53,8 @@
     "light": "#ffffff"
   },
   "favicons": {
-    "adaptiveSvg": "compact symbol, transparent background; dark ink on light scheme and white on dark",
-    "pngIco": "compact symbol, opaque white background including gutters",
+    "adaptiveSvg": "approved symbol, transparent background; #111111 on light scheme and #ffffff on dark",
+    "pngIco": "approved symbol, opaque white background including gutters",
     "icoSizes": [
       16,
       32,
@@ -66,12 +66,9 @@
       1200,
       630
     ],
-    "background": "#ffffff",
-    "lockupPosition": [
-      190,
-      219
-    ],
-    "lockupScale": 2
+    "background": "#191b1d",
+    "source": "social-card.svg",
+    "published": "public/img/social-card.png"
   },
   "unchangedMasterSources": {
     "assets/zudo-sg-symbol.svg": "assets/zudo-sg-a06-rhythm-symbol.svg",

@@ -100,7 +100,7 @@ describe("root zfb integration contract", () => {
       },
       siteUrl: "https://zudo-sg.zudolab.dev",
       metaTags: {
-        ogImage: "/img/ogp.png",
+        ogImage: "/img/social-card.png",
         twitterCard: "summary_large_image",
       },
       entryDocSlug: "overview",

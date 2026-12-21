@@ -85,7 +85,7 @@ The same library drives a multi-page demo site, so the components can be explore
   metaTags: {
     description: true,
     keywords: "",
-    ogImage: "/img/ogp.png",
+    ogImage: "/img/social-card.png",
     ogSiteName: true,
     twitterCard: "summary_large_image",
     // Branding identity field (#194) — kept here because MetaTagsConfig is
