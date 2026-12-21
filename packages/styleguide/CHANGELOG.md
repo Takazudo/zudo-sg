@@ -4,6 +4,23 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.16.3] - 2026-12-21
+
+This release raises the tested peer floors to ZFB 10.0.1 and zudo-doc 19.1.1.
+The engine API is unchanged. Hosts already on ZFB 10.0.0 and zudo-doc 19.0.1
+can move to the new patch line.
+
+### Other Changes
+
+- The `@takazudo/zfb` peer floor is now `^10.0.1`, and the `@takazudo/zudo-doc`
+  peer floor is now `^19.1.1`. Version 0.16.2 accepted `^10.0.0` and `^19.0.1`.
+  The `@takazudo/zdtp` peer stays `^0.11.3`. The other peers do not change.
+- The generated starter pins ZFB 10.0.1 and zudo-doc 19.1.1, and picks up this
+  engine release (`@takazudo/zudo-sg ^0.16.3`). New projects get it with
+  create-zudo-sg 0.5.6.
+- There is no `feat:`, `fix:`, or breaking commit in this package since 0.16.2.
+  The 0.x bump is a patch.
+
 ## [0.16.2] - 2026-12-20
 
 This release lets a compact collection record where and why a project uses each item, and adds a short
