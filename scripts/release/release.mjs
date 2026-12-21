@@ -6,7 +6,6 @@
 //
 // Commands:
 //   preflight         which GitHub/registry access this session has (no --package)
-//   auto-plan         decide whether a CI-green main SHA should auto-release (no --package)
 //   status            resume point from durable state (main, tag, registry, Release)
 //   pick-candidate    pin main's HEAD as the candidate if its manifest/notes/exact CI agree
 //   prepare           bump the manifest (+ initializer template sync for the engine)
@@ -38,9 +37,7 @@ import {
   extractReleaseNotes,
   finalizeRelease,
   isStableVersion,
-  PACKAGES,
   nextStage,
-  planAutoRelease,
   publishDecision,
   publisherRunsFor,
   registryState,
@@ -180,80 +177,6 @@ async function engineDependencyErrors(sha) {
       ? `cannot confirm the template's engine ${engineVersion} on npm: ${reg.detail}`
       : `the template needs @takazudo/zudo-sg@${engineVersion}, which is not on npm: release the engine first`,
   ];
-}
-
-function notesErrorAt(pkg, version, sha) {
-  try {
-    notesAt(pkg, version, sha);
-    return null;
-  } catch (error) {
-    return error.message.split("\n")[0];
-  }
-}
-
-async function inspectAutoPackage(pkg, sha, client) {
-  const version = manifestVersionAt(pkg, sha);
-  const registry = await registryState({ name: pkg.name, version });
-  const tag = isStableVersion(version) ? tagFor(pkg, version) : null;
-  return {
-    pkg,
-    version,
-    sha,
-    registry: registry.state,
-    notesError: isStableVersion(version) ? notesErrorAt(pkg, version, sha) : null,
-    tagSha: tag ? await client.tagSha(tag) : null,
-  };
-}
-
-async function autoPlan() {
-  const sha = requireSha();
-  git("fetch", "--quiet", "origin", "main", "--tags", "--prune");
-  if (!gitOk("cat-file", "-e", `${sha}^{commit}`))
-    throw new ReleaseError(
-      "unknown-commit",
-      `${sha} is not in this clone (fetch with full history)`,
-    );
-  const mainHead = git("rev-parse", "origin/main");
-  const client = github();
-  const engine = await inspectAutoPackage(PACKAGES.engine, sha, client);
-  const initializer = await inspectAutoPackage(PACKAGES["create-zudo-sg"], sha, client);
-  let engineDependency = "ready";
-  if (initializer.registry !== "found" && isStableVersion(initializer.version)) {
-    const errors = await engineDependencyErrors(sha);
-    if (errors.some((error) => error.startsWith("cannot confirm"))) engineDependency = "uncertain";
-    else if (errors.length) engineDependency = "missing";
-  }
-  const plan = planAutoRelease({
-    sha,
-    mainHead,
-    engine,
-    initializer: { ...initializer, engineDependency },
-  });
-  if (!gitOk("merge-base", "--is-ancestor", sha, "origin/main") && sha === mainHead) {
-    throw new ReleaseError(
-      "candidate-rejected",
-      `${sha} is not on origin/main; only commits integrated into main are released`,
-    );
-  }
-  output({
-    sha,
-    skip: plan.skip,
-    fail: plan.fail,
-    wait_engine: plan.waitForEngine,
-    engine_needed: plan.engine.action === "release",
-    engine_version: plan.engine.version,
-    engine_action: plan.engine.action,
-    initializer_needed: plan.initializer.action === "release",
-    initializer_version: plan.initializer.version,
-    initializer_action: plan.initializer.action,
-  });
-  console.log(`engine: ${plan.engine.action} — ${plan.engine.reason}`);
-  console.log(`create-zudo-sg: ${plan.initializer.action} — ${plan.initializer.reason}`);
-  console.log(plan.reason);
-  summary(
-    `### Auto-release plan for \`${sha}\`\n\n- engine: **${plan.engine.action}** ${plan.engine.version} — ${plan.engine.reason}\n- create-zudo-sg: **${plan.initializer.action}** ${plan.initializer.version} — ${plan.initializer.reason}${plan.waitForEngine ? "\n- initializer waits until the engine version is visible on npm" : ""}`,
-  );
-  if (plan.fail) throw new ReleaseError("auto-plan-failed", plan.reason);
 }
 
 async function preflight() {
@@ -600,13 +523,12 @@ const commands = {
 
 const [command] = positionals;
 try {
-  if (!commands[command] && command !== "preflight" && command !== "auto-plan")
+  if (!commands[command] && command !== "preflight")
     throw new ReleaseError(
       "usage",
       `unknown command '${command ?? ""}' (see the header of this file)`,
     );
   if (command === "preflight") await preflight();
-  else if (command === "auto-plan") await autoPlan();
   else await commands[command](resolvePackage(need("package")));
 } catch (error) {
   const message = error instanceof ReleaseError ? `[${error.code}] ${error.message}` : error.stack;

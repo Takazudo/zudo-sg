@@ -1,14 +1,9 @@
 # Release coordinator for @takazudo/zudo-sg and create-zudo-sg.
 #
 # The hosted half of the canonical procedure in packages/styleguide/RELEASE.md.
-# After a release commit lands on main, Production Deploy succeeding on that
-# commit starts this workflow automatically. It plans both packages from the
-# CI-green main HEAD and, for every unpublished prepared version, runs the
-# same verify → tag → dispatch path as a manual release. Ordinary main pushes
-# whose package versions are already on npm skip without failing.
-#
-# Manual fallback / resume / dry run: dispatch this workflow from main with
-# the exact package, version and commit.
+# An operator (local Claude Code, Codex Cloud, or a human) prepares and merges
+# the release commit into main, then dispatches this workflow once with the
+# exact package, version and commit. That dispatch is the release decision.
 #
 #   verify   (read-only)       candidate on main, manifest/notes/tag agree,
 #                              exact push CI green (waits for a pending run),
@@ -22,10 +17,10 @@
 #                              the tag, else dispatch it and record the exact
 #                              run id
 #
-# The SHA is the pinned candidate: for a new release, the CI-green main HEAD.
-# It is never re-resolved here, so a main that moved on does not silently
-# change what is released; a resume (tag or publication exists) keeps the
-# original SHA.
+# The SHA input is the pinned candidate: for a new release, the CI-green main
+# HEAD the operator picked (`release.mjs pick-candidate`). It is never
+# re-resolved here, so a main that moved on does not silently change what is
+# released; a resume (tag or publication exists) keeps the original SHA.
 #
 # A tag created with GITHUB_TOKEN does not trigger the publisher's `push: tags`
 # event, so publication is started by an explicit workflow_dispatch of the
@@ -42,13 +37,11 @@
 # running one is never cancelled), and every write re-checks durable state, so
 # a duplicate dispatch reuses the tag and the publisher run instead of
 # repeating them. Do not dispatch a dry run while a real run is still pending.
-# Automatic runs share the release-auto group and never cancel a run already
-# in progress.
 
 name: Release
 # Exact identity of each coordinator run, so a readback (gh, GitHub MCP, the
 # Actions UI) matches its run by display_title instead of "the newest run".
-run-name: "${{ github.event_name == 'workflow_dispatch' && format('Release {0} {1} {2}{3}', inputs.package, inputs.version, inputs.sha, inputs.dry_run && ' (dry run)' || '') || format('Release auto {0}', github.event.workflow_run.head_sha) }}"
+run-name: "Release ${{ inputs.package }} ${{ inputs.version }} ${{ inputs.sha }}${{ inputs.dry_run && ' (dry run)' || '' }}"
 
 on:
   workflow_dispatch:
@@ -73,16 +66,9 @@ on:
         required: true
         type: boolean
         default: true
-  # Wait until main's required push CI (Production Deploy) has finished, then
-  # decide from durable state. A failed or cancelled deploy does not release.
-  workflow_run:
-    workflows:
-      - Production Deploy
-    types:
-      - completed
 
 concurrency:
-  group: ${{ github.event_name == 'workflow_dispatch' && format('release-{0}', inputs.package) || 'release-auto' }}
+  group: release-${{ inputs.package }}
   cancel-in-progress: false
 
 permissions: {}
@@ -90,7 +76,6 @@ permissions: {}
 jobs:
   verify:
     name: Verify candidate
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -135,7 +120,7 @@ jobs:
   tag:
     name: Create release tag
     needs: verify
-    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -170,7 +155,7 @@ jobs:
   dispatch:
     name: Dispatch publisher
     needs: [verify, tag]
-    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -201,262 +186,4 @@ jobs:
           SHA: ${{ inputs.sha }}
         run: >-
           node scripts/release/release.mjs dispatch-publisher --package "$PACKAGE"
-          --version "$VERSION" --sha "$SHA" --github-output
-
-  auto-detect:
-    name: Plan automatic release
-    if: >-
-      github.event_name == 'workflow_run' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.event == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      sha: ${{ steps.plan.outputs.sha }}
-      skip: ${{ steps.plan.outputs.skip }}
-      wait_engine: ${{ steps.plan.outputs.wait_engine }}
-      engine_needed: ${{ steps.plan.outputs.engine_needed }}
-      engine_version: ${{ steps.plan.outputs.engine_version }}
-      initializer_needed: ${{ steps.plan.outputs.initializer_needed }}
-      initializer_version: ${{ steps.plan.outputs.initializer_version }}
-    steps:
-      - name: Refuse non-main automatic run
-        if: github.ref != 'refs/heads/main'
-        run: |
-          echo "::error::automatic Release runs only from main, not '$GITHUB_REF'"
-          exit 1
-
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          cache: true
-
-      - name: Plan unpublished prepared packages
-        id: plan
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
-        run: node scripts/release/release.mjs auto-plan --sha "$SHA" --github-output
-
-  auto-engine-verify:
-    name: Verify engine candidate
-    needs: auto-detect
-    if: needs.auto-detect.outputs.engine_needed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          cache: true
-
-      - name: Verify engine release candidate
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.auto-detect.outputs.engine_version }}
-          SHA: ${{ needs.auto-detect.outputs.sha }}
-        run: >-
-          node scripts/release/release.mjs verify-candidate --package engine
-          --version "$VERSION" --sha "$SHA" --wait-ci 600 --github-output
-
-  auto-engine-tag:
-    name: Create engine release tag
-    needs: [auto-detect, auto-engine-verify]
-    if: needs.auto-detect.outputs.engine_needed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          cache: true
-
-      - name: Create the exact engine tag at the verified commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.auto-detect.outputs.engine_version }}
-          SHA: ${{ needs.auto-detect.outputs.sha }}
-        run: >-
-          node scripts/release/release.mjs create-tag --package engine
-          --version "$VERSION" --sha "$SHA" --github-output
-
-  auto-engine-dispatch:
-    name: Dispatch engine publisher
-    needs: [auto-detect, auto-engine-verify, auto-engine-tag]
-    if: needs.auto-detect.outputs.engine_needed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: write
-    outputs:
-      run_id: ${{ steps.dispatch.outputs.run_id }}
-      run_url: ${{ steps.dispatch.outputs.run_url }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          cache: true
-
-      - name: Start (or reuse) the engine publish workflow at the exact tag
-        id: dispatch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.auto-detect.outputs.engine_version }}
-          SHA: ${{ needs.auto-detect.outputs.sha }}
-        run: >-
-          node scripts/release/release.mjs dispatch-publisher --package engine
-          --version "$VERSION" --sha "$SHA" --github-output
-
-  auto-wait-engine:
-    name: Wait for engine publication
-    needs: [auto-detect, auto-engine-dispatch]
-    if: needs.auto-detect.outputs.wait_engine == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          cache: true
-
-      - name: Wait until the engine version is visible on npm
-        env:
-          VERSION: ${{ needs.auto-detect.outputs.engine_version }}
-        run: >-
-          node scripts/release/release.mjs await-published --package engine
-          --version "$VERSION" --timeout 2400
-
-  auto-initializer-verify:
-    name: Verify initializer candidate
-    needs: [auto-detect, auto-engine-dispatch, auto-wait-engine]
-    if: >-
-      always() &&
-      needs.auto-detect.result == 'success' &&
-      needs.auto-detect.outputs.initializer_needed == 'true' &&
-      (needs.auto-engine-dispatch.result == 'success' || needs.auto-engine-dispatch.result == 'skipped') &&
-      (needs.auto-wait-engine.result == 'success' || needs.auto-wait-engine.result == 'skipped')
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          cache: true
-
-      - name: Verify initializer release candidate
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.auto-detect.outputs.initializer_version }}
-          SHA: ${{ needs.auto-detect.outputs.sha }}
-        run: >-
-          node scripts/release/release.mjs verify-candidate --package create-zudo-sg
-          --version "$VERSION" --sha "$SHA" --wait-ci 600 --github-output
-
-  auto-initializer-tag:
-    name: Create initializer release tag
-    needs: [auto-detect, auto-initializer-verify]
-    if: needs.auto-detect.outputs.initializer_needed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          cache: true
-
-      - name: Create the exact initializer tag at the verified commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.auto-detect.outputs.initializer_version }}
-          SHA: ${{ needs.auto-detect.outputs.sha }}
-        run: >-
-          node scripts/release/release.mjs create-tag --package create-zudo-sg
-          --version "$VERSION" --sha "$SHA" --github-output
-
-  auto-initializer-dispatch:
-    name: Dispatch initializer publisher
-    needs: [auto-detect, auto-initializer-verify, auto-initializer-tag]
-    if: needs.auto-detect.outputs.initializer_needed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: write
-    outputs:
-      run_id: ${{ steps.dispatch.outputs.run_id }}
-      run_url: ${{ steps.dispatch.outputs.run_url }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          cache: true
-
-      - name: Start (or reuse) the initializer publish workflow at the exact tag
-        id: dispatch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.auto-detect.outputs.initializer_version }}
-          SHA: ${{ needs.auto-detect.outputs.sha }}
-        run: >-
-          node scripts/release/release.mjs dispatch-publisher --package create-zudo-sg
           --version "$VERSION" --sha "$SHA" --github-output
