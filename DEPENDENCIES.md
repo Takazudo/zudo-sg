@@ -1,5 +1,40 @@
 # Dependency audit register
 
+## ZFB 10.0.1, zudo-doc 19.1.1, and Dependabot patches — 2026-12-21
+
+The workspace, engine, docs, `apps/demo`, external fixtures, and generated
+starter move the ZFB family from 10.0.0 to 10.0.1
+(`@takazudo/zfb@10.0.1` gitHead
+`c7e16103064266eb0efacfed7afc2e69b9b8ef4b`, verified) and
+`@takazudo/zudo-doc` / history-server from 19.0.1 to 19.1.1
+(`create-zudo-doc@19.1.1` gitHead
+`b0f0fb050e16a83dac27368819f80029cb735ed2`, verified). zdtp stays 0.11.3.
+The engine peer floors follow the installed versions: zfb `^10.0.1` and
+zudo-doc `^19.1.1`. zudo-doc 19.1.1 requires the ZFB family at `^10.0.1`.
+The published ZFB 10.0.1 tarballs change package versions, native-carrier
+pins, and the four md-wasm digests; `zfb` and `zfb-runtime` JavaScript is
+otherwise unchanged. zudo-doc 19.1.0 adds opt-in HTML preview
+`loading="manual"`; the default stays eager. history-server 19.1.1 has no
+package-specific runtime change. `tsconfig.base.json` is unchanged.
+`create-zudo-doc` 19.1.1 `templates/` is byte-identical to 19.0.1.
+
+Safe Dependabot updates incorporated in the same change: `vite-plus`
+1.10.0 → 1.11.1 (Dependabot asked for 1.11.0; 1.11.1 is the current
+patch and pins `@voidzero-dev/vite-plus-core@8.4.4001`), `@playwright/test`
+1.65.2 → 1.66.1, `postcss` 8.5.34 → 8.5.35, `@types/node` 26.6.11 →
+26.6.12 in the React and Astro fixtures, and `cf` 1.0.0 → 1.2.0 in
+`tools/deploy`. The workspace catalog `vite` alias moves from
+`vite-plus-core@8.4.2000` to `8.4.4001` so it matches the Vite+ 1.11.1
+dependency. Independent fixtures move official `vite` 8.4.2 → 8.4.4 and
+the Astro website fixture moves `astro` 7.5.1 → 7.5.2. `msw` moves
+3.0.11 → 3.0.12, and `public/mockServiceWorker.js` is regenerated for
+3.0.12 (checksum unchanged at `b71e2968b7bc7cd2b2b2da03bf1126f1`). Exact
+`minimumReleaseAgeExclude` entries move with those pins. `html-validate`
+11.30.0 and `dompurify` 3.5.2 stay out because they were published inside
+the one-day release-age window.
+TypeScript stays on the documented 7.0.2 / 6.0.2 alias arrangement.
+pnpm stays 12.29.0 from `mise.toml`.
+
 ## zudo-doc 19.0.1 — 2026-12-20
 
 The workspace, engine, docs, external fixtures, and generated starter move
