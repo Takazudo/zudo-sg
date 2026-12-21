@@ -34,12 +34,12 @@ minimumReleaseAgeExclude:
   - '@takazudo/zfb-linux-arm64-gnu'
   - '@takazudo/zfb-linux-x64-gnu'
   - '@takazudo/zfb-win32-x64-msvc'
-  - '@takazudo/zfb-slugify@10.0.0'
-  - '@playwright/test@1.65.2'
-  - playwright-core@1.65.2
-  - playwright@1.65.2
+  - '@takazudo/zfb-slugify@10.0.1'
+  - '@playwright/test@1.66.1'
+  - playwright-core@1.66.1
+  - playwright@1.66.1
   - '@takazudo/zudo-icons@0.1.1'
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vitest: 5.1.2
-  vite-plus: 1.10.0
+  vite-plus: 1.11.1

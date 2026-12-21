@@ -168,7 +168,7 @@
   },
   "dependencies": {
     "@takazudo/zudo-editor": "^0.1.5",
-    "postcss": "^8.5.34"
+    "postcss": "^8.5.35"
   },
   "peerDependencies": {
     "@codemirror/commands": "^6.10.4",
@@ -176,9 +176,9 @@
     "@codemirror/language": "^6.12.4",
     "@codemirror/state": "^6.7.1",
     "@codemirror/view": "^6.43.8",
-    "@takazudo/zfb": "^10.0.0",
+    "@takazudo/zfb": "^10.0.1",
     "@takazudo/zdtp": "^0.11.3",
-    "@takazudo/zudo-doc": "^19.0.1"
+    "@takazudo/zudo-doc": "^19.1.1"
   },
   "devDependencies": {
     "@codemirror/commands": "^6.10.4",
@@ -187,8 +187,8 @@
     "@codemirror/state": "^6.7.1",
     "@codemirror/view": "^6.43.8",
     "@takazudo/zdtp": "0.11.3",
-    "@takazudo/zfb": "10.0.0",
-    "@takazudo/zudo-doc": "19.0.1",
+    "@takazudo/zfb": "10.0.1",
+    "@takazudo/zudo-doc": "19.1.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/culori": "^4.0.1",
     "@types/node": "^26.6.12",
