@@ -16,4 +16,4 @@ minimumReleaseAgeExclude:
   - '@takazudo/zfb-win32-x64-msvc@10.0.1'
 
 overrides:
-  monaco-editor>dompurify: 3.5.0
+  monaco-editor>dompurify: 3.5.2

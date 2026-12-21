@@ -877,15 +877,15 @@ pnpm dlx create-zudo-doc@<ver> a<ver> --yes --pm pnpm --no-install --no-git \
 
 The six shared-workspace importers and `fixtures/react-descriptor-host` use
 TypeScript 7's `tsc` through the `@typescript/native` alias
-(`npm:typescript@^7.0.2`, exact `7.0.2` in the React fixture) and the
+(`npm:typescript@^7.1.2`, exact `7.1.2` in the React fixture) and the
 TypeScript 6 compiler API through the `typescript` import name
 (`npm:@typescript/typescript6@^6.0.2`, exact `6.0.2` in the React fixture).
 `@typescript/typescript6@6.0.2` publishes `tsc6` and re-exports the
 programmatic API. It depends on `@typescript/old` (`npm:typescript@^6`),
 which is not the compiler that owns `node_modules/.bin/tsc`. Native `tsc`
 must come from each importer's direct `@typescript/native` dependency.
-Published stable versions checked on 2026-10-12: `typescript` latest
-**7.0.2** (bin `tsc` only, no peer dependencies) and
+Published stable versions checked on 2026-12-21: `typescript` latest
+**7.1.2** (bin `tsc` only, no peer dependencies) and
 `@typescript/typescript6` latest **6.0.2** (bin `tsc6` only, no peer
 dependencies).
 
