@@ -4,6 +4,18 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.5.6] - 2026-12-21
+
+### Changed
+
+- Generated hosts pin ZFB 10.0.1, zudo-doc 19.1.1, Vite 8.4.4, and
+  `@takazudo/zudo-sg ^0.16.3`. zdtp stays 0.11.3. The exact
+  `minimumReleaseAgeExclude` entries move to the ZFB 10.0.1 family,
+  `@takazudo/zudo-doc@19.1.1`, and `@takazudo/zudo-sg@0.16.3`.
+- There is no `feat:`, `fix:`, or breaking commit in this package since
+  0.5.5. The 0.x bump is a patch; this package ships because the generated
+  template changed.
+
 ## [0.5.5] - 2026-12-20
 
 ### Changed
