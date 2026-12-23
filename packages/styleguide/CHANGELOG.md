@@ -4,6 +4,28 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.16.5] - 2026-12-23
+
+This release raises the engine's tested peer floors to ZFB 10.1.0, zudo-doc
+19.2.0 and zdtp 0.11.5. The engine API is unchanged. Update the
+`@takazudo/zfb*` packages, `@takazudo/zudo-doc` and `@takazudo/zdtp` together
+with this release.
+
+### Other Changes
+
+- The peer ranges are now `^10.1.0` for the ZFB family, `^19.2.0` for
+  `@takazudo/zudo-doc` and `^0.11.5` for `@takazudo/zdtp`.
+- ZFB 10.1.0 accepts the HTML `enterkeyhint` attribute in zudo-react, and
+  `zfb build` finds a runtime hoisted by an npm workspace.
+- zudo-doc 19.2.0 localizes more of the shell for Japanese sites, shows the
+  page tree in the mobile drawer on pages outside a header category, and keeps
+  the fixed sidebar and table-of-contents handles above the footer.
+- The generated starter picks up this engine release
+  (`@takazudo/zudo-sg ^0.16.5`). New projects get it with the matching
+  create-zudo-sg release.
+- There is no `feat:`, `fix:`, or breaking commit in this package since 0.16.4.
+  The 0.x bump is a patch.
+
 ## [0.16.4] - 2026-12-21
 
 This release moves the engine package's native TypeScript compiler alias from
