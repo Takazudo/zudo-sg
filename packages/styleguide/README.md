@@ -267,10 +267,10 @@ output as drift and never writes it.
 ## Installation
 
 ```sh
-pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^10.1.0 @takazudo/zfb-md-wasm@^10.1.0 @takazudo/zfb-runtime@^10.1.0 @takazudo/zudo-doc@^19.1.4 @takazudo/zdtp@^0.11.5 @codemirror/commands@^6.10.4 @codemirror/lang-markdown@^6.5.0 @codemirror/language@^6.12.4 @codemirror/state@^6.7.1 @codemirror/view@^6.43.8 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
+pnpm add @takazudo/zudo-sg@latest @takazudo/zfb@^10.1.0 @takazudo/zfb-md-wasm@^10.1.0 @takazudo/zfb-runtime@^10.1.0 @takazudo/zudo-doc@^19.2.0 @takazudo/zdtp@^0.11.5 @codemirror/commands@^6.10.4 @codemirror/lang-markdown@^6.5.0 @codemirror/language@^6.12.4 @codemirror/state@^6.7.1 @codemirror/view@^6.43.8 diff@^9.0.0 katex@^0.19.1 zod@^4.3.6
 ```
 
-The engine peers are `@takazudo/zfb ^10.1.0`, `@takazudo/zudo-doc ^19.1.4`,
+The engine peers are `@takazudo/zfb ^10.1.0`, `@takazudo/zudo-doc ^19.2.0`,
 `@takazudo/zdtp ^0.11.5`, and the one CodeMirror stack the code panel shares
 through `@takazudo/zudo-editor`: `@codemirror/commands ^6.10.4`,
 `@codemirror/lang-markdown ^6.5.0`, `@codemirror/language ^6.12.4`,

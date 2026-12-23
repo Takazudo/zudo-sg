@@ -1,15 +1,18 @@
 # Dependency audit register
 
-## ZFB 10.1.0, zudo-doc 19.1.4, zdtp 0.11.5, and glob advisories — 2026-12-23
+## ZFB 10.1.0, zudo-doc 19.2.0, zdtp 0.11.5, and glob advisories — 2026-12-23
 
 The workspace, engine, docs, `apps/demo`, external fixtures, and generated
 starter move the ZFB family from 10.0.1 to 10.1.0, `@takazudo/zudo-doc` /
-history-server from 19.1.1 to 19.1.4, and `@takazudo/zdtp` from 0.11.3 to
+history-server from 19.1.1 to 19.2.0, and `@takazudo/zdtp` from 0.11.3 to
 0.11.5. The engine peer floors follow the installed versions: zfb `^10.1.0`,
-zudo-doc `^19.1.4`, and zdtp `^0.11.5`. zudo-doc 19.1.4 requires the ZFB
+zudo-doc `^19.2.0`, and zdtp `^0.11.5`. zudo-doc 19.2.0 requires the ZFB
 family at `^10.1.0`. ZFB 10.1.0 accepts the HTML `enterkeyhint` attribute in
 zudo-react and lets `zfb build` find a runtime hoisted by an npm workspace.
-zdtp 0.11.5 bundles that zudo-react and has no API change. The unpublished
+zdtp 0.11.5 bundles that zudo-react and has no API change. zudo-doc 19.2.0 adds
+labels for breadcrumbs, admonitions and shell controls, and keeps the fixed
+sidebar and table-of-contents handles above the footer; no host override
+needed a change. The unpublished
 `@takazudo/zudo-sg-react` and `@takazudo/zudo-sg-vite` adapters raise their
 engine peer floor to `^0.16.4`.
 
@@ -21,7 +24,7 @@ Third-party updates in the same change: `html-validate` 11.29.0 → 11.30.0,
 pnpm stays 12.29.0 from `mise.toml`.
 
 The four glob/minimatch advisories tracked in #1174 are resolved.
-`@takazudo/mdx-formatter` 1.3.3 depends on `glob@^14.0.9`.
+`@takazudo/mdx-formatter` 1.3.4 depends on `glob@^14.0.9`.
 `@takazudo/zudo-design-token-lint` 2.2.0 still declares `glob@^13`, so a
 scoped root override moves only that edge to `^14.0.9`; `pnpm lint:tokens`
 scans the same files with the same result. Remove the override when a
