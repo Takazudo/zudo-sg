@@ -29,13 +29,13 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "peerDependencies": {
-    "@takazudo/zfb": "^10.0.1",
-    "@takazudo/zudo-sg": "^0.16.3",
+    "@takazudo/zfb": "^10.1.0",
+    "@takazudo/zudo-sg": "^0.16.4",
     "@takazudo/zudo-sg-react": "^0.1.0",
-    "vite": "^8.4.4"
+    "vite": "^8.4.5"
   },
   "devDependencies": {
-    "@takazudo/zfb": "10.0.1",
+    "@takazudo/zfb": "10.1.0",
     "@takazudo/zudo-sg": "workspace:*",
     "@takazudo/zudo-sg-react": "workspace:*",
     "@types/node": "^26.6.12",
