@@ -63,19 +63,13 @@ case-sensitive and npm does not validate them until a publish runs.
 `repository.url` in both manifests already matches
 `https://github.com/Takazudo/zudo-sg`.
 
-### Retiring the old credentials (owner, after each package's first OIDC publish)
+### Token publishing is disabled
 
-Only after **both** packages have published through OIDC (see "Proving a
-cutover" below):
-
-1. Find every consumer of the npm token before revoking it — other
-   repositories or secrets that reuse the same npm token. Migrate or
-   deliberately keep those; do not leave a hidden fallback here.
-2. Delete the repository secret: `gh secret delete NPM_TOKEN -R Takazudo/zudo-sg`
-   (and any org/environment copy that reaches this repo).
-3. Revoke the obsolete npm granular write token(s) at npmjs.com → Access Tokens.
-4. For each package: **Settings → Publishing access → "Require two-factor
-   authentication and disallow tokens"**. Trusted publishing keeps working.
+Both packages use **Settings → Publishing access → "Require two-factor
+authentication and disallow bypass 2fa tokens (recommended)"**, and this
+repository holds no `NPM_TOKEN` secret (checked 2026-12-23, #1072). Trusted
+publishing is unaffected. The older npm tokens are shared with other
+repositories, so they are not revoked from here.
 
 ### Proving a cutover
 
@@ -457,53 +451,20 @@ Actions colour, decides.
   exact-version document before it counts as "not found".
 - **Tag exists at a different commit** — stop; never move a release tag.
 
-## Codex Cloud
+## Cloud sessions
 
-Cloud sessions use this same procedure. Clone access alone is not enough: the
-session must be able to push a branch (or `main`), open/merge a PR, read
-Actions runs, and **dispatch** `release.yml`. Until an owner-started Cloud
-session passes the acceptance below, Cloud runtime acceptance is **pending**
-(tracked in #1072).
+Cloud sessions use this same procedure, with the PR integration route and the
+`release.yml` dispatch. Clone access alone is not enough: the session must be
+able to push a branch, open/merge a PR, read Actions runs, and **dispatch**
+`release.yml`. `node scripts/release/release.mjs preflight` reports what it can
+reach.
 
-**Environment setup** (Cloud environment settings): install the Node 26.15.0
-and pnpm 12.29.0 pins from `mise.toml` (`mise install`) before
-`pnpm install --frozen-lockfile`. The session also needs
-internet access to `api.github.com`, `github.com` and `registry.npmjs.org`.
-GitHub access comes from either a `GH_TOKEN` secret scoped to
-`Takazudo/zudo-sg` with Contents, Pull requests and Actions **read/write**, or
-the platform's GitHub MCP tools (see "Dispatch routes"). Never an npm
-credential of any kind.
-
-**Preflight + acceptance prompt** (paste into the Cloud session):
-
-```text
-In Takazudo/zudo-sg, run the release preflight from packages/styleguide/RELEASE.md
-("Codex Cloud"). Do not publish anything and do not create tags or Releases.
-
-1. Report node -v, pnpm -v, git remote -v, git rev-parse HEAD origin/main, and
-   node scripts/release/release.mjs preflight. If preflight reports GitHub REST
-   unavailable, do steps 2 and 4 through the GitHub MCP tools instead
-   (RELEASE.md "Dispatch routes") and say which route you used.
-2. Prove GitHub access beyond clone, recording each command's exact result:
-   - gh api repos/Takazudo/zudo-sg --jq .permissions   (push must be true)
-   - gh run list --workflow main-deploy.yml --limit 1
-   - git push origin HEAD:refs/heads/cloud-preflight-<date> then delete that
-     branch with git push origin :refs/heads/cloud-preflight-<date>
-3. For both packages run node scripts/release/release.mjs status --package <key>
-   and report stage/registry/identity.
-4. Dispatch the non-publishing dry run for the engine's latest released
-   version at its tag commit:
-   gh workflow run release.yml --ref main -f package=engine
-     -f version=<v> -f sha=<git rev-parse v<v>^{commit}> -f dry_run=true
-   Watch it to completion and report the run URL and its summary
-   ("already published … skipping publication"). Confirm the tag and dispatch
-   jobs were skipped.
-5. Report PASS only if every step succeeded; otherwise report the first
-   failing step with its exact error. Post the report on issue #1072.
-```
-
-A real Cloud release then follows steps 1–9 with the PR integration route and
-the `release.yml` dispatch.
+The session needs the Node 26.15.0 and pnpm 12.29.0 pins from `mise.toml`
+before `pnpm install --frozen-lockfile`, and internet access to
+`api.github.com`, `github.com` and `registry.npmjs.org`. GitHub access comes
+from either a `GH_TOKEN` secret scoped to `Takazudo/zudo-sg` with Contents,
+Pull requests and Actions **read/write**, or the platform's GitHub MCP tools
+(see "Dispatch routes"). Never an npm credential of any kind.
 
 ## Manual verification (no publish)
 
