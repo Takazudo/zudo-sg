@@ -1,5 +1,43 @@
 # Dependency audit register
 
+## ZFB 10.1.0, zudo-doc 19.2.0, zdtp 0.11.5, and glob advisories — 2026-12-23
+
+The workspace, engine, docs, `apps/demo`, external fixtures, and generated
+starter move the ZFB family from 10.0.1 to 10.1.0, `@takazudo/zudo-doc` /
+history-server from 19.1.1 to 19.2.0, and `@takazudo/zdtp` from 0.11.3 to
+0.11.5. The engine peer floors follow the installed versions: zfb `^10.1.0`,
+zudo-doc `^19.2.0`, and zdtp `^0.11.5`. zudo-doc 19.2.0 requires the ZFB
+family at `^10.1.0`. ZFB 10.1.0 accepts the HTML `enterkeyhint` attribute in
+zudo-react and lets `zfb build` find a runtime hoisted by an npm workspace.
+zdtp 0.11.5 bundles that zudo-react and has no API change. zudo-doc 19.2.0 adds
+labels for breadcrumbs, admonitions and shell controls, and keeps the fixed
+sidebar and table-of-contents handles above the footer; no host override
+needed a change. The unpublished
+`@takazudo/zudo-sg-react` and `@takazudo/zudo-sg-vite` adapters raise their
+engine peer floor to `^0.16.4`.
+
+Third-party updates in the same change: `html-validate` 11.29.0 → 11.30.0,
+`msw` 3.0.12 → 3.0.13 (worker regenerated, checksum unchanged), transitive
+`hono` 4.13.23 → 4.13.27, `cf` 1.2.0 → 1.3.0 in `tools/deploy`, official
+`vite` 8.4.4 → 8.4.5 in the independent fixtures and starter, and `astro`
+7.5.2 → 7.5.3 with `@astrojs/react` 7.1.10 → 7.1.11 in the Astro fixture.
+pnpm stays 12.29.0 from `mise.toml`.
+
+The four glob/minimatch advisories tracked in #1174 are resolved.
+`@takazudo/mdx-formatter` 1.3.4 depends on `glob@^14.0.9`.
+`@takazudo/zudo-design-token-lint` 2.2.0 still declares `glob@^13`, so a
+scoped root override moves only that edge to `^14.0.9`; `pnpm lint:tokens`
+scans the same files with the same result. Remove the override when a
+design-token-lint release depends on `glob >=14.0.6`. With `hono` 4.13.27
+(GHSA-fchq-xxfc-3c5m), `pnpm audit` is clean for the root workspace and
+`tools/deploy`.
+
+The Astro fixture still resolves `svgo@4.1.0`, tracked in #1188. Besides the
+three `css-what` advisories, `css-select@6` now also brings advisories for
+`domutils <4.1.0`. Latest `svgo` is still 4.1.0 and pins `css-select@^6` and
+`css-what@^7`, so a fix would force two majors under it. It stays open for an
+upstream release.
+
 ## TypeScript 7.1.2, DOMPurify 3.5.2, and adapter peer floors — 2026-12-21
 
 The shared workspace and `fixtures/react-descriptor-host` move the native
