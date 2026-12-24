@@ -59,7 +59,7 @@ required, and the generated token manifest feeds the dashboards.
    - `componentsRoots`: one entry per directory of `*.stories.tsx` files to catalog (`{ dir, importBase }`).
    - `registryOut`: where the generated registry file should be written.
    - `previewStyles`: the project-root-relative CSS entry the preview iframes should compile (see [Tokens and preview CSS](./tokens-and-preview-css)).
-   - Optionally `categoryOrder`, `uiPackageName`, `tokens: { cssFiles, manifestOut }`, and `routes` overrides for the four URL patterns.
+   - Optionally `categoryOrder`, `uiPackageName`, `tokens: { cssFiles, manifestOut }`, and `routes` overrides for the catalog URL patterns.
 
    <Note>
      `componentsRoots` always points at a component package the adopting project brings itself — the engine installs no component set of its own. The `new-component` CLI command scaffolds one component at a time into that package; it never installs or seeds a starter library. A components-only package with its stories co-located beside each component (the shape this repository's own `@zudo-sg/demo-ui` uses) is the recommended structure to point `componentsRoots` at.
@@ -98,8 +98,8 @@ required, and the generated token manifest feeds the dashboards.
 
 7. **(Optional) Import the islands seed.** `@takazudo/zudo-sg/islands` is a
    one-line side-effect import that pulls every engine island into the host's
-   island graph. With the engine's zfb 4.4.0 peer floor, the scanner includes
-   injected routes in dev and build, so this import is not required. It stays
+   island graph. At the engine's zfb peer floor the scanner includes injected
+   routes in dev and build, so this import is not required. It stays
    exported for API compatibility and is harmless if present. See
    [The engine package](./engine-package).
 
