@@ -63,7 +63,8 @@ export function runGenTokenManifest(
   let current: string | null;
   try {
     current = readFileSync(manifestPath, "utf8");
-  } catch {
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
     current = null;
   }
 

@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { createInterface } from "node:readline/promises";
 import { basename, resolve } from "node:path";
 import { stdin, stdout } from "node:process";
@@ -10,7 +11,8 @@ import {
   type ScaffoldOptions,
 } from "./scaffold.js";
 
-export const VERSION = "0.1.0";
+// Same relative path from src/ and dist/.
+export const VERSION: string = (createRequire(import.meta.url)("../package.json") as { version: string }).version;
 
 export interface CliArgs {
   destination?: string;
@@ -107,10 +109,10 @@ function normalizeAliases(argv: string[]): string[] {
   });
 }
 
-export function formatNextSteps(projectDir: string): string {
+export function formatNextSteps(projectDir: string, options: { installed?: boolean } = {}): string {
   return [
     `cd ${shellEscapePath(projectDir)}`,
-    "pnpm install",
+    ...(options.installed ? [] : ["pnpm install"]),
     "pnpm gen-registry",
     "pnpm gen-token-manifest",
     "pnpm test",
@@ -207,7 +209,13 @@ export async function run(options: RunOptions = {}): Promise<string | undefined>
   const targetDir = resolve(options.cwd ?? process.cwd(), displayDestination);
   const projectName = args.name ?? basename(targetDir);
   const nameError = validateArgs({ ...args, name: projectName });
-  if (nameError) throw new CliUsageError(`Invalid project name: ${nameError}`);
+  if (nameError) {
+    throw new CliUsageError(
+      args.name === undefined
+        ? `Invalid project name "${projectName}" (taken from the directory name): ${nameError}. Pass --name <pkg-name> to choose a valid package name.`
+        : `Invalid project name: ${nameError}`,
+    );
+  }
 
   const scaffoldOptions: ScaffoldOptions = {
     targetDir,
@@ -217,20 +225,22 @@ export async function run(options: RunOptions = {}): Promise<string | undefined>
       : DEFAULT_TEMPLATE_DIR),
   };
   await scaffold(scaffoldOptions);
+  output(`Created ${displayDestination}`);
 
-  if (args.install === true) {
+  const installed = args.install === true;
+  if (installed) {
+    output("Installing dependencies with pnpm...");
     if (options.install) {
       await options.install(targetDir);
     } else {
-      installDependencies(targetDir);
+      installDependencies(targetDir, displayDestination);
     }
   }
 
-  output(`Created ${displayDestination}`);
   if (args.template === "astro-react") {
     output([
       `cd ${shellEscapePath(displayDestination)}`,
-      "pnpm install",
+      ...(installed ? [] : ["pnpm install"]),
       "pnpm check",
       "pnpm build",
       "pnpm dev",
@@ -238,7 +248,7 @@ export async function run(options: RunOptions = {}): Promise<string | undefined>
       "pnpm dev:website",
     ].join("\n"));
   } else {
-    printNextSteps(displayDestination, output);
+    output(formatNextSteps(displayDestination, { installed }));
   }
   return targetDir;
 }
@@ -255,11 +265,27 @@ export async function promptForProjectDirectory(
   }
 }
 
-export function installDependencies(targetDir: string): void {
-  execFileSync("pnpm", ["install"], {
+export function installDependencies(targetDir: string, displayDestination: string = targetDir): void {
+  // pnpm is a .cmd shim on Windows, which Node only spawns through a shell.
+  const result = spawnSync("pnpm", ["install"], {
     cwd: targetDir,
     stdio: "inherit",
+    shell: process.platform === "win32",
   });
+  const where = shellEscapePath(displayDestination);
+  if (result.error) {
+    if ((result.error as NodeJS.ErrnoException).code === "ENOENT") {
+      throw new Error(
+        `pnpm was not found. The project was created in ${where}; install pnpm (https://pnpm.io/installation), then run "pnpm install" there.`,
+      );
+    }
+    throw new Error(`Could not run pnpm install: ${result.error.message}. The project was created in ${where}.`);
+  }
+  if (result.status !== 0) {
+    throw new Error(
+      `pnpm install failed (${result.signal ? `signal ${result.signal}` : `exit code ${result.status}`}). The project was created in ${where}; fix the error above and run "pnpm install" there.`,
+    );
+  }
 }
 
 function hasTTY(stream: NodeJS.ReadableStream | NodeJS.WritableStream): boolean {

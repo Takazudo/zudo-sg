@@ -26,6 +26,8 @@ export interface ParsedNewComponentArgs {
   category: string | undefined;
   skipBarrel: boolean;
   nested: boolean;
+  /** Flags this command does not know, and positional arguments after `<name>`. */
+  unknown?: string[];
 }
 
 export function parseArgs(argv: string[]): ParsedNewComponentArgs {
@@ -33,6 +35,7 @@ export function parseArgs(argv: string[]): ParsedNewComponentArgs {
   let category: string | undefined;
   let skipBarrel = false;
   let nested = false;
+  const unknown: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] as string;
     if (arg === "--category") {
@@ -43,17 +46,20 @@ export function parseArgs(argv: string[]): ParsedNewComponentArgs {
       skipBarrel = true;
     } else if (arg === "--nested") {
       nested = true;
-    } else if (!arg.startsWith("--")) {
+    } else if (arg.startsWith("-")) {
+      unknown.push(arg);
+    } else {
       positional.push(arg);
     }
   }
-  return { name: positional[0], category, skipBarrel, nested };
+  unknown.push(...positional.slice(1));
+  return { name: positional[0], category, skipBarrel, nested, ...(unknown.length > 0 ? { unknown } : {}) };
 }
 
 export function printNewComponentUsage(validCategories: string[], barrelIndex: string | null): void {
   console.error(
-    `Usage: pnpm new:component <name> --category <Category> [--skip-barrel] [--nested]\n` +
-      `  <Category> is a free-form string. Declared categories: ${validCategories.join(", ")}\n` +
+    `Usage: zudo-sg new-component <name> --category <Category> [--skip-barrel] [--nested]\n` +
+      `  <Category> is a free-form string.${validCategories.length > 0 ? ` Declared categories: ${validCategories.join(", ")}` : ""}\n` +
       `  --skip-barrel skips inserting the export into ${barrelIndex ?? "the barrel file"}.\n` +
       `  --nested scaffolds <componentsRoot>/<category-slug>/<name>/ — still inserts into the\n` +
       `    barrel by default (import path adjusted for the nesting); --skip-barrel opts out.`,
@@ -73,7 +79,7 @@ export function runNewComponent(
   { name, category, skipBarrel, nested }: ParsedNewComponentArgs,
 ): number {
   if (!name || !category) {
-    printNewComponentUsage(config.categoryOrder, config.barrelIndex);
+    printNewComponentUsage(config.categoryOrder ?? [], config.barrelIndex ?? null);
     return 1;
   }
 
@@ -98,7 +104,7 @@ export function runNewComponent(
 
   try {
     assertValidName(name);
-    assertValidCategory(category, config.categoryOrder);
+    assertValidCategory(category, config.categoryOrder ?? []);
     const existingNames = existsSync(scanRoot)
       ? readdirSync(scanRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
       : [];
@@ -143,7 +149,7 @@ export function runNewComponent(
     runGenRegistry(projectRoot, config);
   } catch (err) {
     console.error(
-      `new-component: files were scaffolded, but gen-registry failed — run \`pnpm gen:sg-registry\` by hand.\n${(err as Error).message}`,
+      `new-component: files were scaffolded, but gen-registry failed — run \`zudo-sg gen-registry\` by hand.\n${(err as Error).message}`,
     );
     return 1;
   }
@@ -152,8 +158,8 @@ export function runNewComponent(
   if (!shouldInsertBarrel && indexPath !== null) {
     steps.push(`Add the barrel export to ${config.barrelIndex} by hand (skipped via --skip-barrel).`);
   }
-  steps.push(`Run \`pnpm lint:tokens\`, \`pnpm check\`, and \`pnpm test:unit\`.`);
-  steps.push(`\`pnpm build\`, then visit /components/${name} to confirm it renders.`);
+  steps.push("Run your project's type check and tests.");
+  steps.push(`Build the site, then visit /components/${name} to confirm it renders.`);
 
   console.log(`\nNext steps:\n${steps.map((step, i) => `  ${i + 1}. ${step}`).join("\n")}`);
   return 0;

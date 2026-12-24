@@ -20,7 +20,8 @@ const CONFIG_WITHOUT_TOKENS: ZudoSgConfig = vi.hoisted(() => ({
   previewStyles: "preview.css",
 }));
 
-vi.mock("../../config.js", () => ({
+vi.mock("../../config.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../config.js")>()),
   loadZudoSgConfig: async () => CONFIG_WITHOUT_TOKENS,
 }));
 
@@ -86,6 +87,17 @@ describe("gen-token-manifest provenance", () => {
       for (const path of new Set(normalizedPaths)) expect(rendered).toContain(path);
       expect(rendered).not.toMatch(/demo-ui|pnpm gen:|pnpm check:/);
     });
+
+  it("surfaces a manifest read error other than a missing file", () => {
+    const cssFiles: [string, string] = ["./src/styles/ui-tokens.css", "./src/styles/ui-tokens.css"];
+    writeTokenInputs(cssFiles);
+    mkdirSync(resolve(sandbox, "manifest-dir"));
+    const config: ZudoSgConfig = {
+      ...CONFIG_WITHOUT_TOKENS,
+      tokens: { cssFiles, manifestOut: "./manifest-dir" },
+    };
+    expect(() => runGenTokenManifest(sandbox, config, { check: true })).toThrow(/EISDIR/);
+  });
 
   it("uses the public CLI command in drift errors", () => {
     const cssFiles: [string, string] = ["./src/styles/ui-tokens.css", "./src/styles/ui-tokens.css"];
