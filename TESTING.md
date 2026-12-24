@@ -110,9 +110,9 @@ independent packed consumer proofs:
 - **react-descriptor-host-install** — `pnpm verify:react-descriptor-host-install`:
   packed React 19 descriptor consumer, root/non-root bases, real editor workers
   and browser lifecycle checks (20-minute job budget)
-- **retained-lezer-lock** — `pnpm verify:retained-lezer-lock`: reproduces a consumer
-  lock that keeps two `@lezer/common` copies and proves the `pnpm dedupe` recovery
-  (#963). A green run means the diagnosis still works, not that #963 is fixed.
+- **retained-lezer-lock** — `pnpm verify:retained-lezer-lock`: packed consumers whose
+  lock keeps two copies of a CodeMirror or Lezer package highlight without
+  `pnpm dedupe` (#963)
 - **astro-react-install** — `pnpm verify:astro-react-install`: packed
   `create-zudo-sg --template astro-react` with the packed React and Vite adapters
 - **create-zudo-sg** — `pnpm verify:create-zudo-sg`: packed initializer, generated
@@ -175,16 +175,20 @@ proofs before `check-pack` and package publication. Running any verifier locally
 does not publish a package or deploy a site. Full local packed/browser runs use
 the machine-wide heavy guard, like other browser suites.
 
-### Retained Lezer lock diagnostic
+### Duplicate CodeMirror and Lezer copies
 
-`pnpm verify:retained-lezer-lock` uses a real packed engine outside the workspace.
-It separates a clean-install control from an intentionally split, valid consumer
-lock. Frozen and ordinary installations must preserve the split; lost TSX/CSS
-highlighting and the known plugin error are expected diagnostic results, followed
-by consumer dedupe and fresh-build browser recovery. The dedicated PR job gates
-this proof; the diagnostic lock never enters the generated starter template.
-Run through the heavy/browser guards locally. `--keep` preserves stage evidence
-for inspection. This proves recovery, not a universal package-side fix for #963.
+`pnpm verify:retained-lezer-lock` builds three packed hosts side by side and checks
+TSX and CSS highlighting, Live CSS and preview isolation in a browser:
+
+- **control**: a clean install works and prints no duplicate notice.
+- **retained**: a valid old lock keeps two `@lezer/common` copies. The same tarball
+  with only the fix switched off must fail in the known way. An ordinary upgrade to
+  the real tarball keeps both copies and works, in `zfb build` and `zfb dev`.
+- **wide**: two copies of every package that the engine shares, forced with pnpm
+  overrides, work.
+
+Run it through the heavy guard locally. `--keep` leaves the hosts, logs and browser
+results in the temporary directory.
 
 ### Worktree E2E isolation
 

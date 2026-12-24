@@ -16,8 +16,8 @@
 #                          tarball, fixtures/descriptor-host, no react/.stories.tsx)
 #   react-descriptor-host-install — pnpm verify:react-descriptor-host-install
 #                          (#960 packed React 19 preview, root/non-root bases, workers)
-#   retained-lezer-lock  — pnpm verify:retained-lezer-lock (#963 diagnostic:
-#                          retained split @lezer/common lock and dedupe recovery)
+#   retained-lezer-lock  — pnpm verify:retained-lezer-lock (#963: packed hosts
+#                          whose old lock duplicates CodeMirror or Lezer packages)
 #   astro-react-install  — pnpm verify:astro-react-install (packed
 #                          create-zudo-sg --template astro-react with the React
 #                          and Vite adapters)
@@ -165,7 +165,7 @@ jobs:
         run: pnpm verify:styleguide-install
 
   retained-lezer-lock:
-    name: Retained Lezer Lock Recovery
+    name: Duplicate CodeMirror and Lezer Copies
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -178,7 +178,7 @@ jobs:
       - name: Install Chromium
         uses: ./.github/actions/setup-chromium
 
-      - name: Verify retained-lock diagnostic and recovery
+      - name: Verify hosts with duplicate copies
         run: pnpm verify:retained-lezer-lock
 
   # ---------------------------------------------------------------------------

@@ -1,47 +1,38 @@
-// #980 / #963: diagnose a valid retained consumer lock through the actual
-// packed browser host, then prove consumer-owned deduplication repairs it.
-// This is deliberately a negative diagnostic, not a universal dependency fix.
+// #963: a consumer lock can keep two copies of a CodeMirror or Lezer package
+// through any number of upgrades. Proves on packed hosts outside this workspace
+// that the engine makes such a host build with one copy:
+//
+//   control   a clean install highlights, and the build reports no duplicate.
+//   retained  a valid old lock keeps two `@lezer/common` copies. The engine
+//             without its fix loses highlighting in the known way. An ordinary
+//             upgrade to the real engine keeps the split and highlights, in
+//             `zfb build` and in `zfb dev`.
+//   wide      two copies of every package that the engine shares highlight too.
+//
+// No host runs `pnpm dedupe`. The three hosts run side by side.
 import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
-import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
-import { assert, assertForeignPackage, assertTarballShape, copyFixtureDir, packEngine, runCapture } from "./verify-styleguide-install.mjs";
+import {
+  assert,
+  assertForeignPackage,
+  assertTarballShape,
+  copyFixtureDir,
+  freePort,
+  packEngine,
+  runCapture,
+  stopDevServerAndWait,
+  waitForOk,
+} from "./verify-styleguide-install.mjs";
 import { BASE, launchChromium, startBuiltHost } from "./verify-styleguide-install-browser.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const hash = source => createHash("sha256").update(source).digest("hex");
 const oldCommon = "1.5.2";
-// The clean control resolves whatever @lezer/common is newest, so read the
-// shared version from its lock instead of pinning a release that goes stale.
-let sharedCommon;
-
-const snapshotsMarker = "\nsnapshots:\n";
-
-// pnpm 12 writes a leading package-manager document that has its own
-// snapshots section, then the project lockfile. The diagnostic only edits
-// the project document and keeps the package-manager document intact.
-function splitProjectLock(source) {
-  const parts = source.split("\n---\n");
-  const projectIndex = parts.findIndex((part) => part.includes("\nsettings:\n") && part.includes(snapshotsMarker));
-  assert(projectIndex !== -1, "expected a pnpm project lockfile document");
-  const project = parts[projectIndex];
-  assert(project.split(snapshotsMarker).length === 2, "expected one pnpm snapshots section");
-  return { parts, projectIndex, project };
-}
-
-export function sharedCommonFromLock(source) {
-  const { project } = splitProjectLock(source);
-  const highlightBlocks = [...project.split(snapshotsMarker)[1].matchAll(/^  '@lezer\/highlight@[^'\n]+':\n(?: {4}[^\n]*\n|\n)*/gmu)];
-  assert(highlightBlocks.length === 1, `expected one highlight snapshot, found ${highlightBlocks.length}`);
-  const edge = /^ {6}'@lezer\/common': (\d+\.\d+\.\d+)$/mu.exec(highlightBlocks[0][0]);
-  assert(edge, "highlight snapshot has no @lezer/common edge");
-  assert(edge[1] !== oldCommon, `clean control already resolves old common ${oldCommon}`);
-  return edge[1];
-}
+const duplicateNotice = /(@\S+) is installed \d+ times \([^)]+\)\. This build uses \S+ for every import\./gu;
 
 export function isExpectedHighlightFailure(error) {
   // Production minification renames the unminified `tags` identifier (the
@@ -53,87 +44,70 @@ export function isExpectedHighlightFailure(error) {
       .every(frame => error.text.includes(`\n    at ${frame} (`));
 }
 
-// Modify only a dependency edge permitted by the published parent range.
-// Fail on graph drift rather than silently manufacturing a different probe.
-export function seedRetainedLock(source, integrity) {
+const highlightEdge = /^(  '@lezer\/highlight@[^'\n]+':\n(?: {4}[^\n]*\n)*? {6}'@lezer\/common': )(\d+\.\d+\.\d+)$/gmu;
+
+/** The `@lezer/common` version that a pnpm lock gives to `@lezer/highlight`. */
+export function lockedHighlightCommon(lock) {
+  const edges = [...lock.matchAll(highlightEdge)];
+  assert(edges.length === 1, `expected one highlight → common edge in the lock, found ${edges.length}`);
+  return edges[0][2];
+}
+
+/** Turns a clean lock into an old one: `@lezer/highlight` keeps an earlier `@lezer/common`. */
+export function seedRetainedLock(lock, integrity) {
   assert(/^sha512-[A-Za-z0-9+/=]+$/u.test(integrity), "invalid published common integrity");
-  assert(!source.includes(`'@lezer/common@${oldCommon}':`), "clean control already contains old common");
-  const { parts, projectIndex, project } = splitProjectLock(source);
-  const [packages, snapshots] = project.split(snapshotsMarker);
-  const commonKey = `  '@lezer/common@${sharedCommon}':`;
-  assert(packages.split(commonKey).length === 2, "expected one shared common package record");
-  assert(snapshots.split(commonKey).length === 2, "expected one shared common snapshot");
-  const highlightBlocks = [...snapshots.matchAll(/^  '@lezer\/highlight@[^'\n]+':\n(?: {4}[^\n]*\n|\n)*/gmu)];
-  assert(highlightBlocks.length === 1, `expected one highlight snapshot, found ${highlightBlocks.length}`);
-  const block = highlightBlocks[0][0];
-  const edge = `      '@lezer/common': ${sharedCommon}`;
-  assert(block.split(edge).length === 2, "highlight does not resolve the expected shared common");
-  const seededPackages = packages.replace(commonKey, `  '@lezer/common@${oldCommon}':\n    resolution: {integrity: ${integrity}}\n\n${commonKey}`);
-  const seededSnapshots = snapshots.replace(block, block.replace(edge, `      '@lezer/common': ${oldCommon}`))
-    .replace(commonKey, `  '@lezer/common@${oldCommon}': {}\n\n${commonKey}`);
-  parts[projectIndex] = `${seededPackages}${snapshotsMarker}${seededSnapshots}`;
-  return parts.join("\n---\n");
-}
-
-async function resolutionGraphInProcess(host) {
-  const from = async (specifier, base) => await realpath(createRequire(base).resolve(specifier));
-  const editorSetup = await realpath(path.join(host, "node_modules/@takazudo/zudo-sg/dist/code-panel/editor-setup.js"));
-  // The packed engine imports the editor entry; CodeMirror and Lezer resolve from there.
-  const engine = await from("@takazudo/zudo-editor/code", editorSetup);
-  const language = await from("@codemirror/language", engine);
-  const langCss = await from("@codemirror/lang-css", engine);
-  const langJs = await from("@codemirror/lang-javascript", engine);
-  const css = await from("@lezer/css", langCss);
-  const javascript = await from("@lezer/javascript", langJs);
-  const highlight = await from("@lezer/highlight", engine);
-  const consumers = {
-    language, langCss, langJs, css, javascript, highlight,
-    commands: await from("@codemirror/commands", engine),
-    autocomplete: await from("@codemirror/autocomplete", langCss),
-    lr: await from("@lezer/lr", language),
-  };
-  const common = Object.fromEntries(await Promise.all(Object.entries(consumers).map(async ([name, base]) => [name, await from("@lezer/common", base)])));
-  const identities = {
-    "@lezer/common": Object.values(common),
-    "@lezer/highlight": await Promise.all([engine, language, css, javascript].map(base => from("@lezer/highlight", base))),
-    "@codemirror/language": await Promise.all([engine, langCss, langJs, consumers.commands].map(base => from("@codemirror/language", base))),
-    "@codemirror/state": await Promise.all([engine, language, langCss, langJs, await from("@codemirror/view", engine)].map(base => from("@codemirror/state", base))),
-    "@codemirror/view": await Promise.all([engine, language, langJs, consumers.commands].map(base => from("@codemirror/view", base))),
-  };
-  return { engine, common, identities };
-}
-
-export async function resolutionGraph(host) {
-  // Node caches require.resolve's symlink targets for the process lifetime.
-  // Each install/dedupe can replace the same pnpm paths with different links,
-  // so inspect every stage in a fresh process with an empty resolution cache.
-  const resultFile = path.join(host, ".retained-lezer-graph.json");
-  const probe = `
-    import { realpath, writeFile } from "node:fs/promises";
-    import { createRequire } from "node:module";
-    import path from "node:path";
-    const inspect = ${resolutionGraphInProcess.toString()};
-    await writeFile(process.argv[2], JSON.stringify(await inspect(process.argv[1])));
-  `;
-  await rm(resultFile, { force: true });
-  await runCapture(process.execPath, ["--input-type=module", "-e", probe, host, resultFile], host);
-  return JSON.parse(await readFile(resultFile, "utf8"));
-}
-
-function assertGraph(graph, split) {
-  for (const [name, paths] of Object.entries(graph.identities)) {
-    assert(new Set(paths).size === (split && name === "@lezer/common" ? 2 : 1), `unexpected ${name} identities: ${JSON.stringify(paths)}`);
+  const shared = lockedHighlightCommon(lock);
+  assert(shared !== oldCommon, `the clean lock already resolves ${oldCommon}`);
+  const packageRecord = `  '@lezer/common@${shared}':\n    resolution:`;
+  const snapshot = `  '@lezer/common@${shared}': {}`;
+  for (const record of [packageRecord, snapshot]) {
+    assert(lock.split(record).length === 2, `expected exactly one lock record like ${JSON.stringify(record)}`);
   }
-  assert(graph.common.highlight.includes(`@lezer+common@${split ? oldCommon : sharedCommon}/`), "highlight common identity differs from diagnostic target");
-  for (const [consumer, resolved] of Object.entries(graph.common)) {
-    if (consumer !== "highlight") assert(resolved.includes(`@lezer+common@${sharedCommon}/`), `${consumer} did not retain shared common ${sharedCommon}`);
-  }
+  return lock
+    .replace(highlightEdge, `$1${oldCommon}`)
+    .replace(packageRecord, `  '@lezer/common@${oldCommon}':\n    resolution: {integrity: ${integrity}}\n\n${packageRecord}`)
+    .replace(snapshot, `  '@lezer/common@${oldCommon}': {}\n\n${snapshot}`);
 }
 
-export async function browserProof(browser, host, split, evidenceFile) {
-  const server = await startBuiltHost(path.join(host, "dist"));
+/** Every CodeMirror and Lezer dependency that the installed engine's editor reaches, read from disk. */
+export async function installedEdges(host) {
+  const manifestOf = async directory => JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
+  const resolve = async (name, from) => {
+    for (let directory = from; ; directory = path.dirname(directory)) {
+      const candidate = path.join(directory, "node_modules", name);
+      if (existsSync(candidate)) return await realpath(candidate);
+      if (directory === path.dirname(directory)) return null;
+    }
+  };
+  const edges = [];
+  const visited = new Set();
+  const visit = async directory => {
+    if (visited.has(directory)) return;
+    visited.add(directory);
+    const { name: by, dependencies, peerDependencies } = await manifestOf(directory);
+    for (const [name, range] of Object.entries({ ...peerDependencies, ...dependencies })) {
+      if (!/^@(?:codemirror|lezer)\//u.test(name)) continue;
+      const target = await resolve(name, directory);
+      if (target === null) continue;
+      edges.push({ by, name, range, version: (await manifestOf(target)).version, target });
+      await visit(target);
+    }
+  };
+  await visit(await resolve("@takazudo/zudo-editor", await resolve("@takazudo/zudo-sg", host)));
+  return edges;
+}
+
+/** Whether `version` is in a caret range at or above 1.0.0, the only kind these packages declare. */
+function inCaretRange(version, range) {
+  const minimum = /^\^([1-9]\d*)\.(\d+)\.(\d+)$/u.exec(range)?.slice(1).map(Number);
+  assert(minimum, `unexpected range ${range}`);
+  const actual = version.split(".").map(Number);
+  return actual[0] === minimum[0] && (actual[1] - minimum[1] || actual[2] - minimum[2]) >= 0;
+}
+
+export async function browserProof(browser, origin, split, evidenceFile) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
-  page.setDefaultTimeout(20_000);
+  page.setDefaultTimeout(60_000);
   const errors = [], failedRequests = [];
   const observed = { expectedSplit: split, status: "running", syntax: null, errors, failedRequests,
     liveCssApplied: false, liveCssCleared: false, hostIsolated: false };
@@ -142,7 +116,7 @@ export async function browserProof(browser, host, split, evidenceFile) {
   page.on("response", response => { if (response.status() >= 400) failedRequests.push(`${response.status()} ${response.url()}`); });
   page.on("requestfailed", request => failedRequests.push(`${request.failure()?.errorText} ${request.url()}`));
   try {
-    await page.goto(`${server.origin}${BASE}components/button`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${origin}${BASE}components/button`, { waitUntil: "domcontentloaded" });
     const panel = page.locator("#sg-code-panel");
     const source = panel.locator('[data-sg-code-region="source"] .cm-content').first();
     const css = panel.getByRole("textbox", { name: /^Live CSS for / });
@@ -202,116 +176,184 @@ export async function browserProof(browser, host, split, evidenceFile) {
   } finally {
     if (evidenceFile) await writeFile(evidenceFile, `${JSON.stringify(observed, null, 2)}\n`);
     await page.close();
-    await server.close();
   }
 }
 
-async function main() {
-  const keep = process.argv.includes("--keep");
-  assert(process.argv.slice(2).every(arg => arg === "--keep"), "usage: node scripts/verify-retained-lezer-lock.mjs [--keep]");
-  const scratch = await mkdtemp(path.join(os.tmpdir(), "zudo-sg-retained-lezer-"));
-  const host = path.join(scratch, "host");
-  const evidence = path.join(scratch, "evidence");
-  await mkdir(evidence, { recursive: true });
-  const report = { purpose: "retained-lock diagnostic, not a universal fix", scratch, runtime: { node: process.version }, stages: [] };
-  let browser;
-  const save = async (name, value) => await writeFile(path.join(evidence, name), typeof value === "string" ? value : `${JSON.stringify(value, null, 2)}\n`);
-  const stage = async (name, action) => {
-    const entry = { name, status: "running" };
-    report.stages.push(entry);
-    await save("report.json", report);
-    console.log(`[retained lock] ${name}`);
-    try { await action(); entry.status = "passed"; }
-    catch (error) { entry.status = "failed"; entry.error = String(error); throw error; }
-    finally { await save("report.json", report); }
-  };
-  const pnpm = async (args, name, expectedFailure = false) => {
-    const result = await new Promise((resolve, reject) => {
-      const child = spawn("pnpm", args, { cwd: host, env: process.env });
-      let stdout = "", stderr = "";
-      child.stdout.on("data", chunk => { stdout += chunk; process.stdout.write(chunk); });
-      child.stderr.on("data", chunk => { stderr += chunk; process.stderr.write(chunk); });
-      child.on("error", reject);
-      child.on("close", (code, signal) => resolve({ args, code, signal, stdout, stderr }));
-    });
-    await save(`${name}.json`, result);
-    assert(result.signal === null && result.code === (expectedFailure ? 1 : 0), `${args.join(" ")} returned ${result.signal ?? result.code}, expected ${expectedFailure ? 1 : 0}`);
-    return result;
-  };
-  const build = async name => {
-    for (const directory of ["dist", ".zfb-build"]) await rm(path.join(host, directory), { recursive: true, force: true });
-    await pnpm(["exec", "zfb", "build"], `${name}-build`);
-  };
-  const graph = async (name, split) => {
-    const value = await resolutionGraph(host);
-    await save(`${name}-graph.json`, value);
-    assertGraph(value, split);
-  };
-  const lock = () => readFile(path.join(host, "pnpm-lock.yaml"), "utf8");
-  try {
-    await stage("pack and install clean foreign control", async () => {
-      const tarball = await packEngine(path.join(scratch, "packed"));
-      report.package = await assertTarballShape(tarball);
-      await copyFixtureDir(path.join(root, "fixtures/engine-host"), host);
-      await mkdir(path.join(host, ".tarball"), { recursive: true });
-      await cp(tarball, path.join(host, ".tarball/zudo-sg-engine.tgz"));
-      report.runtime.pnpm = (await runCapture("pnpm", ["--version"], host)).trim();
-      assert(report.runtime.pnpm === "12.29.0", "diagnostic requires pnpm 12.29.0");
-      await pnpm(["install", "--no-frozen-lockfile"], "control-install");
-      await assertForeignPackage(host);
-      sharedCommon = sharedCommonFromLock(await lock());
-      report.runtime.sharedCommon = sharedCommon;
-      await graph("control", false);
-      await save("control-lock.yaml", await lock());
-      browser = await launchChromium(chromium);
-      report.runtime.browser = browser.version();
-      await build("control");
-      await browserProof(browser, host, false, path.join(evidence, "control-browser.json"));
-    });
-    let seeded;
-    await stage("seed valid retained common split", async () => {
-      const integrity = JSON.parse(await runCapture("pnpm", ["view", `@lezer/common@${oldCommon}`, "dist.integrity", "--json"], host));
-      seeded = seedRetainedLock(await lock(), integrity);
-      await writeFile(path.join(host, "pnpm-lock.yaml"), seeded);
-      await save("seeded-lock.yaml", seeded);
-      report.seededLockSha256 = hash(seeded);
-      await rm(path.join(host, "node_modules"), { recursive: true, force: true });
-    });
-    for (const [name, args] of [["frozen", ["install", "--frozen-lockfile"]], ["normal", ["install", "--no-frozen-lockfile"]]]) {
-      await stage(`${name} install preserves retained split`, async () => {
-        await pnpm(args, `${name}-install`);
-        const installedLock = await lock();
-        await save(`${name}-lock.yaml`, installedLock);
-        assert(hash(installedLock) === hash(seeded), `${name} install changed the seeded valid lock`);
-        await assertForeignPackage(host);
-        await graph(name, true);
-      });
+/** The same tarball with only the fix switched off, so the negative control outlives zfb upgrades. */
+async function packWithoutFix(tarball, directory) {
+  await mkdir(directory, { recursive: true });
+  await runCapture("tar", ["-xzf", tarball, "-C", directory], root);
+  const fix = path.join(directory, "package/dist/plugins/editor-identity.js");
+  assert(existsSync(fix), "the packed engine no longer has dist/plugins/editor-identity.js");
+  await writeFile(fix, "export function shareEditorPackages() {}\n");
+  const result = path.join(directory, "engine-without-fix.tgz");
+  await runCapture("tar", ["-czf", result, "-C", directory, "package"], root);
+  return result;
+}
+
+class Host {
+  constructor(scratch, name, browser) {
+    this.name = name;
+    this.browser = browser;
+    this.directory = path.join(scratch, name);
+    this.evidence = path.join(scratch, "evidence", name);
+  }
+
+  log(message) {
+    console.log(`[${this.name}] ${message}`);
+  }
+
+  async create() {
+    await copyFixtureDir(path.join(root, "fixtures/engine-host"), this.directory);
+    await mkdir(path.join(this.directory, ".tarball"));
+    await mkdir(this.evidence, { recursive: true });
+  }
+
+  file(name) {
+    return path.join(this.directory, name);
+  }
+
+  /** Points the host at a packed engine. Every tarball keeps its own name, so pnpm sees a new package. */
+  async setEngine(tarball) {
+    const file = `.tarball/${path.basename(tarball)}`;
+    await cp(tarball, this.file(file));
+    const manifest = JSON.parse(await readFile(this.file("package.json"), "utf8"));
+    manifest.dependencies["@takazudo/zudo-sg"] = `file:${file}`;
+    await writeFile(this.file("package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  }
+
+  async pnpm(label, args) {
+    const output = await runCapture("pnpm", args, this.directory, true);
+    await writeFile(path.join(this.evidence, `${label}.log`), output);
+    return output;
+  }
+
+  /** Asserts which packages are installed twice, and that every edge is valid under its declared range. */
+  async assertDuplicates(label, expected) {
+    await assertForeignPackage(this.directory);
+    const edges = await installedEdges(this.directory);
+    await writeFile(path.join(this.evidence, `${label}-edges.json`), `${JSON.stringify(edges, null, 2)}\n`);
+    const copies = Map.groupBy(edges, ({ name }) => name);
+    const duplicates = [...copies].filter(([, group]) => new Set(group.map(({ target }) => target)).size > 1).map(([name]) => name);
+    assert(JSON.stringify(duplicates.sort()) === JSON.stringify([...expected].sort()),
+      `${this.name} has duplicates of ${JSON.stringify(duplicates)}, expected ${JSON.stringify(expected)}`);
+    for (const { by, name, range, version } of edges) {
+      assert(inCaretRange(version, range), `${this.name} installs ${name}@${version}, which ${by} does not accept (${range})`);
     }
-    await stage("packed browser reproduces retained-lock failure", async () => {
-      await build("retained");
-      await browserProof(browser, host, true, path.join(evidence, "retained-browser.json"));
+  }
+
+  assertReported(output, expected) {
+    const reported = [...output.matchAll(duplicateNotice)].map(([, name]) => name);
+    assert(JSON.stringify(reported.sort()) === JSON.stringify([...expected].sort()),
+      `${this.name} reported duplicates of ${JSON.stringify(reported)}, expected ${JSON.stringify(expected)}:\n${output}`);
+  }
+
+  /** Builds over any earlier output, as an upgraded host does. */
+  async proveBuild(label, { split = false, reported = [] } = {}) {
+    this.assertReported(await this.pnpm(`${label}-build`, ["exec", "zfb", "build"]), reported);
+    const server = await startBuiltHost(this.file("dist"));
+    try {
+      await browserProof(this.browser, server.origin, split, path.join(this.evidence, `${label}-browser.json`));
+    } finally {
+      await server.close();
+    }
+    this.log(split ? `zfb build (${label}): highlighting fails as expected` : `zfb build (${label}): highlighting works`);
+  }
+
+  async proveDev(reported) {
+    const port = await freePort();
+    let output = "";
+    const child = spawn("pnpm", ["exec", "zfb", "dev", "--port", String(port)], {
+      cwd: this.directory,
+      env: { ...process.env, NO_COLOR: "1" },
+      detached: true,
+      stdio: ["ignore", "pipe", "pipe"],
     });
-    await stage("dedupe check diagnoses without changing the lock", async () => {
-      const result = await pnpm(["dedupe", "--check"], "dedupe-check-before", true);
-      assert(/@lezer\/common/u.test(result.stdout + result.stderr), "dedupe diagnostic did not identify common");
-      assert(hash(await lock()) === hash(seeded), "dedupe --check mutated retained lock");
-      await graph("dedupe-check", true);
-    });
-    await stage("consumer deduplication recovers shared identity", async () => {
-      await pnpm(["dedupe", "--ignore-scripts"], "dedupe-recovery");
-      await save("recovered-lock.yaml", await lock());
-      await graph("recovered", false);
-      await pnpm(["install", "--frozen-lockfile"], "recovered-frozen-install");
-      await graph("recovered-frozen", false);
-      await pnpm(["dedupe", "--check"], "dedupe-check-after");
-      await build("recovered");
-      await browserProof(browser, host, false, path.join(evidence, "recovered-browser.json"));
-    });
-    console.log("PASS: packed clean control, retained-lock failure diagnostic, and consumer dedupe recovery; #963 remains a shared-identity compatibility obligation.");
+    for (const stream of [child.stdout, child.stderr]) stream.on("data", chunk => { output += String(chunk); });
+    try {
+      const origin = `http://127.0.0.1:${port}`;
+      await waitForOk(`${origin}${BASE}components/button`, 120_000, child, () => output);
+      this.assertReported(output, reported);
+      await browserProof(this.browser, origin, false, path.join(this.evidence, "dev-browser.json"));
+    } finally {
+      await stopDevServerAndWait(child);
+      await writeFile(path.join(this.evidence, "dev.log"), output);
+    }
+    this.log("zfb dev: highlighting works");
+  }
+}
+
+async function proveControl(host, engine) {
+  await host.create();
+  await host.setEngine(engine);
+  await host.pnpm("install", ["install", "--no-frozen-lockfile"]);
+  await host.assertDuplicates("installed", []);
+  await host.proveBuild("clean");
+}
+
+async function proveRetained(host, engine, engineWithoutFix) {
+  await host.create();
+  await host.setEngine(engineWithoutFix);
+  await host.pnpm("resolve", ["install", "--lockfile-only", "--no-frozen-lockfile"]);
+  const readLock = () => readFile(host.file("pnpm-lock.yaml"), "utf8");
+  const integrity = JSON.parse(await runCapture("pnpm", ["view", `@lezer/common@${oldCommon}`, "dist.integrity", "--json"], host.directory));
+  await writeFile(host.file("pnpm-lock.yaml"), seedRetainedLock(await readLock(), integrity));
+  await host.pnpm("install", ["install", "--frozen-lockfile"]);
+  await host.assertDuplicates("installed", ["@lezer/common"]);
+  await host.proveBuild("without-fix", { split: true });
+
+  await host.setEngine(engine);
+  await host.pnpm("upgrade", ["install", "--no-frozen-lockfile"]);
+  assert(lockedHighlightCommon(await readLock()) === oldCommon, "the upgrade removed the old @lezer/common from the lock");
+  await host.assertDuplicates("upgraded", ["@lezer/common"]);
+  await host.proveBuild("upgraded", { reported: ["@lezer/common"] });
+  await host.proveDev(["@lezer/common"]);
+}
+
+async function proveWide(host, engine, { peerDependencies }) {
+  await host.create();
+  await host.setEngine(engine);
+  // The oldest versions that the engine's peer ranges allow, so every edge stays valid.
+  const oldest = name => peerDependencies[name].replace("^", "");
+  const oldLanguage = oldest("@codemirror/language");
+  const overrides = {
+    "@codemirror/lang-css>@codemirror/language": oldLanguage,
+    [`@codemirror/language@${oldLanguage}>@codemirror/state`]: oldest("@codemirror/state"),
+    "@codemirror/lang-javascript>@codemirror/state": oldest("@codemirror/state"),
+    "@codemirror/lang-javascript>@codemirror/view": oldest("@codemirror/view"),
+    "@lezer/css>@lezer/highlight": "1.2.3",
+    "@lezer/lr>@lezer/common": oldCommon,
+  };
+  const workspace = await readFile(host.file("pnpm-workspace.yaml"), "utf8");
+  await writeFile(host.file("pnpm-workspace.yaml"),
+    `${workspace.trimEnd()}\noverrides:\n${Object.entries(overrides).map(([edge, version]) => `  "${edge}": ${version}\n`).join("")}`);
+  await host.pnpm("install", ["install", "--no-frozen-lockfile"]);
+  const duplicated = ["@codemirror/language", "@codemirror/state", "@codemirror/view", "@lezer/common", "@lezer/highlight"];
+  await host.assertDuplicates("installed", duplicated);
+  await host.proveBuild("duplicated", { reported: duplicated });
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  assert(args.every(arg => arg === "--keep"), "usage: node scripts/verify-retained-lezer-lock.mjs [--keep]");
+  const scratch = await mkdtemp(path.join(os.tmpdir(), "zudo-sg-retained-lezer-"));
+  let browser;
+  try {
+    const engine = await packEngine(path.join(scratch, "packed"));
+    const manifest = await assertTarballShape(engine);
+    const engineWithoutFix = await packWithoutFix(engine, path.join(scratch, "without-fix"));
+    browser = await launchChromium(chromium);
+    const results = await Promise.allSettled([
+      proveControl(new Host(scratch, "control", browser), engine),
+      proveRetained(new Host(scratch, "retained", browser), engine, engineWithoutFix),
+      proveWide(new Host(scratch, "wide", browser), engine, manifest),
+    ]);
+    const failures = results.flatMap(result => result.status === "rejected" ? [result.reason] : []);
+    if (failures.length > 0) throw new AggregateError(failures, failures.map(failure => failure.stack ?? String(failure)).join("\n\n"));
+    console.log("PASS: hosts with duplicate CodeMirror or Lezer copies build and highlight with one copy, without pnpm dedupe.");
   } finally {
     await browser?.close();
-    await save("report.json", report);
-    if (keep) console.log(`Retained diagnostic evidence: ${evidence}`);
+    if (args.includes("--keep")) console.log(`Hosts and evidence: ${scratch}`);
     else await rm(scratch, { recursive: true, force: true });
   }
 }
