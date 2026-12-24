@@ -159,7 +159,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Install Chromium
-        run: pnpm exec playwright install chromium --with-deps
+        uses: ./.github/actions/setup-chromium
 
       - name: Verify foreign install
         run: pnpm verify:styleguide-install
@@ -176,7 +176,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Install Chromium
-        run: pnpm exec playwright install chromium --with-deps
+        uses: ./.github/actions/setup-chromium
 
       - name: Verify retained-lock diagnostic and recovery
         run: pnpm verify:retained-lezer-lock
@@ -200,7 +200,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Install Chromium
-        run: pnpm exec playwright install chromium --with-deps
+        uses: ./.github/actions/setup-chromium
 
       - name: Verify descriptor-host foreign install
         run: pnpm verify:descriptor-host-install
@@ -223,7 +223,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Install Chromium
-        run: pnpm exec playwright install chromium --with-deps
+        uses: ./.github/actions/setup-chromium
 
       - name: Verify React descriptor-host foreign install
         env:
@@ -245,7 +245,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm exec playwright install chromium --with-deps
+      - name: Install Chromium
+        uses: ./.github/actions/setup-chromium
       - run: pnpm verify:astro-react-install --keep
         env:
           ASTRO_TELEMETRY_DISABLED: "1"
@@ -394,7 +395,7 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Install Playwright browsers
-        run: pnpm exec playwright install chromium --with-deps
+        uses: ./.github/actions/setup-chromium
 
       - name: Run smoke e2e
         run: pnpm test:e2e:ci

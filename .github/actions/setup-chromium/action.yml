@@ -1,0 +1,39 @@
+# Installs Playwright's Chromium for jobs that drive a browser. The browser
+# download is cached per Playwright version; the system packages still come
+# from apt, whose mirrors occasionally answer 403, so that step is retried.
+#
+# Run after ./.github/actions/setup (needs the installed @playwright/test).
+name: Setup Chromium
+description: Cached Playwright Chromium plus its system dependencies, with retries.
+
+runs:
+  using: composite
+  steps:
+    - name: Read Playwright version
+      id: version
+      shell: bash
+      run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Chromium
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-chromium-${{ runner.os }}-${{ steps.version.outputs.version }}
+
+    - name: Install Chromium
+      shell: bash
+      env:
+        CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+      run: |
+        if [ "$CACHE_HIT" = "true" ]; then
+          cmd=(pnpm exec playwright install-deps chromium)
+        else
+          cmd=(pnpm exec playwright install chromium --with-deps)
+        fi
+        for attempt in 1 2 3; do
+          if "${cmd[@]}"; then exit 0; fi
+          echo "::warning::'${cmd[*]}' failed (attempt $attempt of 3)"
+          sleep $((attempt * 15))
+        done
+        exit 1
