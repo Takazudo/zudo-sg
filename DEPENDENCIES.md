@@ -19,6 +19,12 @@ Per-bump history lives in git history and the package CHANGELOGs.
   version and checksum the tests assert. Regenerate the worker with every bump.
   `e2e/fixtures/msw-2.15.0-worker.js` is a real MSW 2 worker kept on purpose: the
   contact-preview e2e proves the upgrade from an already registered MSW 2 worker.
+- **CodeMirror and Lezer keep ordinary caret ranges.** An old consumer lockfile can hold
+  two copies of one of these packages, which breaks the Code panel
+  ([#963](https://github.com/Takazudo/zudo-sg/issues/963)). The engine aliases them to one
+  copy at build time (`packages/styleguide/src/plugins/editor-identity.ts`), so do not
+  raise floors, pin or override them for such a report. This relies on zfb applying a
+  plugin's alias inside `node_modules`, which `pnpm verify:retained-lezer-lock` proves.
 
 ## TypeScript runs as two packages
 
@@ -53,11 +59,6 @@ These look unused to a dependency detector but are required:
 
 ## Known limitations
 
-- **Retained consumer locks can split `@lezer/common`** ([#963](https://github.com/Takazudo/zudo-sg/issues/963)).
-  A consumer whose old lockfile keeps two `@lezer/common` copies loses Code panel
-  highlighting. `pnpm dedupe` in the consumer fixes it; `pnpm verify:retained-lezer-lock`
-  keeps that diagnosis and recovery working. Direct floor bumps or overrides are not a
-  fix; a real remedy needs the criteria in the issue.
 - **The Astro fixture resolves `svgo@4.1.0`** with `css-what`/`css-select` advisories
   ([#1188](https://github.com/Takazudo/zudo-sg/issues/1188)). Fixing it would force two
   majors under `svgo`, and the fixture is the source of the generated Astro starter, so it
