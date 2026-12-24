@@ -18,7 +18,7 @@ interface ZudoSgConfig {
   categoryOrder: string[];
   uiPackageName?: string;
   barrelIndex: string | null;
-  tokens?: { cssFiles: [string, string]; manifestOut: string };
+  tokens?: { cssFiles: [string, string]; manifestOut: string; spec?: HostTokensSpec };
   previewStyles: string;
   previewCssUrl?: string;
   routes?: Record<string, string | false>;
@@ -28,9 +28,11 @@ interface ZudoSgConfig {
 
 This is the shape read by the `zudo-sg` CLI. The same file is also passed as
 `withZudoSg()`'s second argument in `zfb.config.ts`, which accepts a few
-compose-only fields beyond this list — `registry`, `externalPreview`,
-`chromeDefaults`, `headerTokenTrigger`, `zdtpApplyProxy` — that the CLI never
-reads. See [Descriptor mode & external preview](./descriptor-mode) for those.
+compose-only fields beyond this list that the CLI never reads: `collections`
+(in the table below), `registry`, `externalPreview`, `chromeDefaults`,
+`headerTokenTrigger` and `zdtpApplyProxy`. See
+[Descriptor mode & external preview](./descriptor-mode) for `registry` and
+`externalPreview`.
 
 | field | type | default | meaning |
 |---|---|---|---|
@@ -42,10 +44,12 @@ reads. See [Descriptor mode & external preview](./descriptor-mode) for those.
 | `tokens` | `{ cssFiles, manifestOut }` | omitted | Optional. Needed only for `gen-token-manifest` and the `/tokens` dashboards. When omitted, `gen-token-manifest` exits with an error, `zudoSg()` passes no `tokensManifestModule`, and the `/tokens` route renders its header with an empty-state note. `gen-registry` and `new-component` never read it. |
 | `tokens.cssFiles` | `[string, string]` | required when `tokens` is set | `[tokensCssPath, colorsCssPath]`, project-root-relative. Position is significant: index 0 feeds spacing/font/size tokens, index 1 feeds the palette and semantic color tokens. |
 | `tokens.manifestOut` | `string` | required when `tokens` is set | Project-root-relative output path for the generated design-token manifest. |
+| `tokens.spec` | `HostTokensSpec` | omitted | Optional. Your own token groups, which replace the built-in vocabulary. See [Host-owned token vocabulary](https://github.com/Takazudo/zudo-sg/tree/main/packages/styleguide#host-owned-token-vocabulary) in the engine README. |
 | `previewStyles` | `string` | required | Project-root-relative path to the host's preview stylesheet entry (compiled standalone by the preview-css plugin). |
 | `previewCssUrl` | `string` | `/_zudo-sg/preview.css` | URL the compiled preview stylesheet is served/emitted at. |
-| `routes` | `Record<string, string \| false>` | see below | Overrides for the four catalog route patterns. `componentsPreview` and `tokens` also accept `false` to disable that route entirely; `componentsIndex` and `componentsSlug` cannot be disabled. |
+| `routes` | `Record<string, string \| false>` | see below | Overrides for the catalog route patterns. `componentsPreview`, `tokens` and `collection` also accept `false` to disable that route entirely; `componentsIndex` and `componentsSlug` cannot be disabled. |
 | `catalog` | `{ title?, intro? }` | `{ title: "Component catalog" }` | Catalog page heading text. |
+| `collections` | `{ module }` | omitted | Opt-in pages that list project assets such as icons or swatches. `module` is a project-root-relative file, inside the project, that exports an array of `defineCollection()` results as `collections` or as its default export. Each collection gets a page, a sidebar link and a card on the catalog index. See [Compact collections](https://github.com/Takazudo/zudo-sg/tree/main/packages/styleguide#compact-collections) in the engine README. |
 
 ### `routes` defaults
 
@@ -55,6 +59,7 @@ reads. See [Descriptor mode & external preview](./descriptor-mode) for those.
 | `componentsSlug` | `/components/[slug]` (must contain the `[slug]` segment) |
 | `componentsPreview` | `/components/preview` |
 | `tokens` | `/tokens` |
+| `collection` | `/collections/[collection]` (must contain the `[collection]` segment once; added only when `collections` is set) |
 
 A host `pages/` file with the same URL shape silently shadows the injected
 route (zfb precedence) — this is the documented escape hatch, not a bug.
@@ -74,7 +79,7 @@ all rather than failing the build. Tracked upstream at
 
 ```js
 // zudo-sg.config.mjs
-/** @type {import("@takazudo/zudo-sg/cli").ZudoSgConfig} */
+/** @satisfies {import("@takazudo/zudo-sg/config").ZudoSgComposeOptions} */
 export default {
   componentsRoots: [{ dir: "packages/demo-ui/src", importBase: "@zudo-sg/demo-ui/src" }],
   registryOut: "./src/styleguide/sg-registry.ts",
@@ -114,22 +119,39 @@ component docs.
 
 ```ts
 import { defineConfig } from "@takazudo/zfb/config";
+import { defaultDirectiveVocabulary } from "@takazudo/zudo-doc/directive-vocabulary-defaults";
+import { buildDocsSchema } from "@takazudo/zudo-doc/docs-schema";
 import { zudoDocPreset } from "@takazudo/zudo-doc/preset";
 import { withZudoSg } from "@takazudo/zudo-sg/config";
 import zudoSgConfig from "./zudo-sg.config.mjs";
 import { settings } from "./src/config/settings";
 
-const preset = zudoDocPreset({ settings /* , ... */ });
+const preset = zudoDocPreset({
+  settings,
+  buildDocsSchema,
+  directiveVocabulary: defaultDirectiveVocabulary,
+});
 
 export default defineConfig({
-  framework: "preact",
+  base: settings.base,
   ...preset,
   ...withZudoSg(
-    { collections: preset.collections, plugins: preset.plugins },
+    {
+      collections: preset.collections,
+      plugins: preset.plugins,
+      wind: {
+        // Every token your own utility classes use; an unknown one fails the build.
+        tokens: { colors: { accent: "var(--color-accent)" } },
+        sources: { roots: ["pages", "src", "packages/demo-ui/src"] },
+      },
+    },
     zudoSgConfig,
   ),
 });
 ```
+
+Keep the host's `wind` settings in the first argument. `withZudoSg` merges them
+with the engine's and returns one `wind` value.
 
 :::warning[`packageOwnedRoutes: true` is required]
 The engine's routes plugin imports `virtual:zudo-doc-route-context` and
