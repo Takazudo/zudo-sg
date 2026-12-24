@@ -94,13 +94,13 @@ function readInstalled(
     const manifest = readManifest(path);
     const copy: Copy = { folder: dirname(path), version: manifest.version ?? "unknown", manifest };
     read.set(path, copy);
-    for (const declared of [manifest.dependencies, manifest.peerDependencies]) {
-      follow(path, `${manifest.name}@${copy.version}`, declared);
-    }
+    // Workspace packages often have no version.
+    const by = [manifest.name, manifest.version].filter(Boolean).join("@");
+    for (const declared of [manifest.dependencies, manifest.peerDependencies]) follow(path, by, declared);
     return copy;
   };
-  const follow = (from: string, by: string, declared: Record<string, string> = {}): void => {
-    for (const [name, range] of Object.entries(declared)) {
+  const follow = (from: string, by: string, declared: Record<string, string> | undefined): void => {
+    for (const [name, range] of Object.entries(declared ?? {})) {
       const path = follows(name) ? findManifest(name, from) : undefined;
       if (path === undefined) continue;
       const copy = load(path);

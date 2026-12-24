@@ -1,5 +1,5 @@
-// npm's range syntax, except for hyphen ranges and prereleases. Anything else is
-// reported as unreadable instead of being guessed at.
+// Reads npm's version ranges. Hyphen ranges, prereleases and other specifiers,
+// such as `npm:` or `file:`, are reported as unreadable instead of guessed at.
 
 type VersionTest = (version: string) => boolean;
 

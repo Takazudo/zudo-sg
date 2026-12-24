@@ -304,6 +304,12 @@ describe.each([
       expect(warnings[0]).toContain("widget@3.0.0 asks for ^0.16.0");
     });
 
+    it("names it without a version when it has none, like many workspace packages", () => {
+      const tree = withWidget(splitTree(), "^0.16.0", "0.16.1");
+      tree.packages["widget@3.0.0"]!.entry = { version: undefined };
+      expect(setup(tree).warnings[0]).toContain("; widget asks for ^0.16.0");
+    });
+
     it("shares a version that it accepts", () => {
       const { aliases, warnings } = setup(withWidget(splitTree(), ">=1.0.0 <1.5.7", "1.5.0"));
       expect(versions(aliases)).toEqual({ "@lezer/common": "1.5.2" });
