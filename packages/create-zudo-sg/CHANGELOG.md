@@ -4,6 +4,25 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.5.8] - 2026-12-24
+
+### Fixed
+
+- `create-zudo-sg --version` prints the installed package version. It printed
+  a hard-coded `0.1.0`.
+- `--install` prints "Created …" and a progress line before installing, starts
+  pnpm through a shell on Windows (where pnpm is a `.cmd` shim), explains a
+  missing or failing pnpm and where the project was left, and no longer lists
+  `pnpm install` in the next steps.
+- When the project name taken from the directory is not a valid package name,
+  the error suggests `--name <pkg-name>`.
+
+### Changed
+
+- Generated hosts depend on `@takazudo/zudo-sg ^0.16.6`, whose `zudo-sg` CLI
+  gains `--help`/`--version` and clearer errors. The exact
+  `minimumReleaseAgeExclude` entry moves to `@takazudo/zudo-sg@0.16.6`.
+
 ## [0.5.7] - 2026-12-23
 
 ### Changed
