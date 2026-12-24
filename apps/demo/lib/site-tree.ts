@@ -21,8 +21,7 @@
  * {@link deriveLineKey} without changing this module's contract.
  *
  * This file is the thin content-view half; the pure tree-building
- * logic (no `@takazudo/zfb` import) lives in `site-tree-core.ts` — see that
- * file's module doc for why the split exists (Vitest SSR module loading).
+ * logic (no `@takazudo/zfb` import) lives in `site-tree-core.ts`.
  */
 import type { ContentView } from "@takazudo/zfb/content";
 import { buildContentSchema } from "./content-schema";

@@ -8,7 +8,7 @@ description: Coding and content conventions for zudo-sg contributors.
 
 Default to server-rendered JSX components. They produce HTML at build time, keep the client bundle small, and match the zfb static-site model.
 
-Use Preact islands only when a feature needs client-side interactivity. Island modules must opt in with `"use client"` and be mounted through zfb's `<Island>` wrapper with a loading mode such as `load` or `idle`. Do not use Astro-style `client:load` directives in this project.
+Use zudo-react islands only when a feature needs client-side interactivity. Island modules must opt in with `"use client"` and be mounted through zfb's `<Island>` wrapper with a loading mode such as `load` or `idle`. Do not use Astro-style `client:load` directives in this project.
 
 ## Component authoring
 
