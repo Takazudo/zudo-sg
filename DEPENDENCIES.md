@@ -61,4 +61,5 @@ These look unused to a dependency detector but are required:
 - **The Astro fixture resolves `svgo@4.1.0`** with `css-what`/`css-select` advisories
   ([#1188](https://github.com/Takazudo/zudo-sg/issues/1188)). Fixing it would force two
   majors under `svgo`, and the fixture is the source of the generated Astro starter, so it
-  waits for an upstream `svgo` release.
+  waits for an `svgo` release that includes
+  [svg/svgo#2357](https://github.com/svg/svgo/pull/2357).
