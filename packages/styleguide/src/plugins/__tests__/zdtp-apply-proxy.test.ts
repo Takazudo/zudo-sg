@@ -204,8 +204,6 @@ describe("createDevMiddlewareHandler", () => {
       writeRoot: sandbox,
       routing: { palette: "colors.css", color: "colors.css" },
     });
-    const before = readColorsCss();
-
     const res = await post(handler, { tokens: { "--color-fg": "red" } });
 
     expect(res.status).toBe(200);

@@ -83,7 +83,7 @@ describe("doc-history metadata serialization", () => {
       [
         "overview/token-panels",
         {
-          author: '\"; globalThis.__metadataExecuted = true; // </script>\u2028\u2029',
+          author: '"; globalThis.__metadataExecuted = true; // </script>\u2028\u2029',
           createdDate: "2026-06-23T01:46:24+09:00",
           updatedDate: "2026-09-13T02:17:58+09:00",
           ext: ".mdx",

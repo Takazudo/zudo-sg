@@ -618,7 +618,7 @@ export function extractReleaseNotes(pkg, version, source) {
       `${pkg.notesSource(version)} entry for ${version} has no release date`,
     );
   }
-  let end = lines.findIndex((line, i) => i > start && /^## /.test(line));
+  let end = lines.findIndex((line, i) => i > start && line.startsWith("## "));
   if (end < 0) end = lines.length;
   const body = lines
     .slice(start + 1, end)

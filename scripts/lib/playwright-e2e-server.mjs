@@ -256,7 +256,7 @@ function createWebServer(options, port, origin, defaultCommand) {
   );
 
   const webServer = {
-    ...(options.webServer ?? {}),
+    ...options.webServer,
     command,
     url,
     reuseExistingServer: false,

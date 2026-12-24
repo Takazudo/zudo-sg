@@ -1,4 +1,5 @@
-// Disposable catalog-size proof for shared SVG sprites (#1128).
+// Catalog-size proof for shared SVG sprites (#1128). Imported and run by
+// scripts/verify-styleguide-install.mjs in CI, so it is not disposable.
 //
 // Writes 162 story modules into a temporary copy of fixtures/engine-host.
 // Every tile inlines the same `logo` symbol. The path data is

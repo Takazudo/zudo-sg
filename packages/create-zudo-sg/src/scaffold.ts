@@ -26,7 +26,7 @@ function resolveTemplateDirectory(): string {
   // package itself always runs from a file URL, but keeping this fallback
   // makes the exported constant safe for the root vitest config too.
   const pathname = decodeURIComponent(templateUrl.pathname).replace(
-    /^\/\@fs\//,
+    /^\/@fs\//,
     "/",
   );
   // In the monorepo's root Vite runner, module URLs are rooted at

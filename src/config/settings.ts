@@ -159,11 +159,11 @@ The same library drives a multi-page demo site, so the components can be explore
   // Package default for an opt-in feature not enabled here.
   assetViewerIndex: false as boolean,
   // Package default for an opt-in feature not enabled here.
-  assetViewerIndexing: false as false,
+  assetViewerIndexing: false as const,
   docHistory: true as boolean,
   docHistoryUi: false,
   docHistoryExclude: [] as string[],
-  bodyFootUtilArea: false as false,
+  bodyFootUtilArea: false as const,
   htmlPreview: undefined as HtmlPreviewConfig | undefined,
   versions: [] satisfies VersionConfig[] as VersionConfig[] | false,
   defaultLocaleOnlyPrefixes: [] as string[],

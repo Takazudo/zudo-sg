@@ -7,9 +7,7 @@ import {
   getByRole,
   queryAllByRole,
 } from "../../__tests__/helpers/zudo-react.js";
-import DetailWorkbench, {
-  type DetailWorkbenchProps,
-} from "../detail-workbench.js";
+import DetailWorkbench from "../detail-workbench.js";
 import { MSG_HEIGHT, MSG_READY, MSG_SET_THEME } from "../messages.js";
 import {
   ATTR_CODE_PANEL_HIDDEN,

@@ -16,6 +16,11 @@
 #                          tarball, fixtures/descriptor-host, no react/.stories.tsx)
 #   react-descriptor-host-install — pnpm verify:react-descriptor-host-install
 #                          (#960 packed React 19 preview, root/non-root bases, workers)
+#   retained-lezer-lock  — pnpm verify:retained-lezer-lock (#963 diagnostic:
+#                          retained split @lezer/common lock and dedupe recovery)
+#   astro-react-install  — pnpm verify:astro-react-install (packed
+#                          create-zudo-sg --template astro-react with the React
+#                          and Vite adapters)
 #   create-zudo-sg       — pnpm verify:create-zudo-sg (#737 packed initializer
 #                          scaffold, local engine install, build + dev proof)
 #   build                — pnpm build (zfb build → dist/)
