@@ -329,20 +329,6 @@ function getSkillFileTree(
   return lines.join("\n");
 }
 
-function getScriptDescription(filePath: string): string {
-  try {
-    const topLines = fs.readFileSync(filePath, "utf8").split("\n", 2);
-    // Skip shebang, use second line if available
-    const commentLine = topLines[0].startsWith("#!")
-      ? topLines[1] || ""
-      : topLines[0];
-    // Match # comments (shell/python) or // comments (JS/TS)
-    const match = commentLine.match(/^(?:#|\/\/)\s*(.+)/);
-    return match ? ` — ${match[1]}` : "";
-  } catch {
-    return "";
-  }
-}
 
 function getSkillReferences(
   skillsDir: string,

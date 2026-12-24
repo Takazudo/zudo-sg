@@ -158,7 +158,7 @@ async function emittedGraphs(hostDir, base, require) {
   for (const name of ["react", "react-dom"]) {
     const version = (await readJson(path.join(hostDir, "node_modules", name, "package.json"))).version;
     versions.push(version);
-    assert(/^19\./.test(version), `external ${name} is not React 19: ${version}`);
+    assert(version.startsWith("19."), `external ${name} is not React 19: ${version}`);
     assert(inputs.some(filename => filename.includes(`/node_modules/${name}/`) || filename.startsWith(`node_modules/${name}/`)), `external preview graph omits ${name}`);
   }
   assert(versions[0] === versions[1], "external React and ReactDOM versions differ");

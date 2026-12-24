@@ -13,8 +13,8 @@
  * --dist=apps/demo/dist to check the demo site's build instead.
  */
 
-import { readFile, readdir, access, stat } from "node:fs/promises";
-import { join, dirname, resolve, relative } from "node:path";
+import { readFile, readdir, access } from "node:fs/promises";
+import { join, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));

@@ -436,7 +436,7 @@ export function withZudoSg<
 } {
   const sg = zudoSg(options);
   const wind = mergeWind(engineWindDefaults, presetFragment.wind ?? {});
-  wind.manifests = { ...(wind.manifests as Record<string, unknown> ?? {}), "zudo-sg": { path: "@takazudo/zudo-sg/wind.json" } };
+  wind.manifests = { ...(wind.manifests as Record<string, unknown> | undefined), "zudo-sg": { path: "@takazudo/zudo-sg/wind.json" } };
   sg.plugins.find(p => p.name === PREVIEW_CSS_PLUGIN_NAME)!.options!.wind = wind;
   const presetPlugins = [...(presetFragment.plugins ?? [])];
   const registryMode = descriptorModuleOf(options.registry) === null ? "module" : "descriptor";
