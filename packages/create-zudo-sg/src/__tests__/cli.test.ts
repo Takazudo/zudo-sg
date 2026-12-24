@@ -1,3 +1,5 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -5,9 +7,11 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   formatNextSteps,
+  installDependencies,
   parseArgs,
   run,
   validateProjectName,
+  VERSION,
 } from "../index.js";
 
 const fixtureUrl = new URL("./fixtures/", import.meta.url);
@@ -96,5 +100,59 @@ describe("run", () => {
     });
 
     expect(output.at(-1)).toBe(formatNextSteps("generated"));
+  });
+
+  it("prints the published package version", async () => {
+    const pkg = JSON.parse(
+      readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
+    ) as { version: string };
+    const output: string[] = [];
+    await run({ argv: ["--version"], output: (message) => output.push(message) });
+    expect(VERSION).toBe(pkg.version);
+    expect(output).toEqual([pkg.version]);
+  });
+
+  it("suggests --name when the directory name is not a valid package name", async () => {
+    const root = await mkdtemp(join(tmpdir(), "create-zudo-sg-name-"));
+    temporaryDirectories.push(root);
+    await expect(
+      run({ argv: ["MyStyleguide", "--yes"], cwd: root, output: () => {}, templateDir: fixtureDir }),
+    ).rejects.toThrow(/taken from the directory name.*--name <pkg-name>/);
+  });
+
+  it("reports progress and leaves pnpm install out of the next steps after --install", async () => {
+    const root = await mkdtemp(join(tmpdir(), "create-zudo-sg-install-"));
+    temporaryDirectories.push(root);
+    const output: string[] = [];
+    const installed: string[] = [];
+
+    await run({
+      argv: ["generated", "--install", "--yes"],
+      cwd: root,
+      output: (message) => output.push(message),
+      templateDir: fixtureDir,
+      install: (dir) => void installed.push(dir),
+    });
+
+    expect(installed).toEqual([join(root, "generated")]);
+    expect(output.slice(0, 2)).toEqual(["Created generated", "Installing dependencies with pnpm..."]);
+    expect(output.at(-1)).toBe(formatNextSteps("generated", { installed: true }));
+    expect(output.at(-1)).not.toContain("pnpm install");
+  });
+});
+
+describe("installDependencies", () => {
+  it("explains a missing pnpm and where the project was created", async () => {
+    const empty = await mkdtemp(join(tmpdir(), "create-zudo-sg-nopath-"));
+    temporaryDirectories.push(empty);
+    const originalPath = process.env.PATH;
+    process.env.PATH = empty;
+    try {
+      expect(() => installDependencies(empty, "my project")).toThrow(
+        /pnpm was not found\. The project was created in 'my project'.*pnpm\.io\/installation/,
+      );
+    } finally {
+      process.env.PATH = originalPath;
+    }
   });
 });
