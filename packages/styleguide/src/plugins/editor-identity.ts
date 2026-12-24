@@ -105,11 +105,10 @@ function readInstalled(
     for (const [name, range] of groups.flatMap((declared) => Object.entries(declared ?? {}))) {
       const found = follows(name) ? findManifest(name, path) : undefined;
       if (found === undefined) continue;
-      const requirement = { by, range, copy: load(found) };
+      const copy = load(found);
       const entry = installed.get(name);
-      entry?.copies.add(requirement.copy);
-      // A range that its installed copy already breaks was overruled at install time.
-      if (accepts(requirement, requirement.copy)) entry?.requirements.push(requirement);
+      entry?.copies.add(copy);
+      entry?.requirements.push({ by, range, copy });
     }
     return copy;
   };
@@ -161,13 +160,18 @@ export function shareEditorPackages(ctx: ZfbSetupContext, packageRoot: string): 
   const conflicts: string[] = [];
   for (const [name, { copies: found, hostCopy, requirements }] of wholeHost) {
     if (found.size < 2) continue;
-    const copies = [...found].sort((a, b) => a.version.localeCompare(b.version, "en", { numeric: true }));
-    const versions = new Set(copies.map(({ version }) => version));
-    const summary = `${name} is installed ${copies.length} times (${[...versions].join(", ")})`;
+    const newestFirst = [...found].sort((a, b) => b.version.localeCompare(a.version, "en", { numeric: true }));
+    const versions = [...new Set(newestFirst.map(({ version }) => version))].reverse();
+    const summary = `${name} is installed ${found.size} times (${versions.join(", ")})`;
 
-    // The host's own copy comes first, then the newest.
-    const usable = copies.filter((copy) => requirements.every((requirement) => accepts(requirement, copy)));
-    const chosen = usable.find((copy) => copy === hostCopy) ?? usable.at(-1);
+    // A range that its own installed copy breaks was overruled at install time.
+    // It cannot rule a copy out, but the copy that breaks the fewest ranges wins.
+    // After that, the host's own copy comes before the newest.
+    const binding = requirements.filter((requirement) => accepts(requirement, requirement.copy));
+    const broken = (copy: Copy): number => requirements.filter((requirement) => !accepts(requirement, copy)).length;
+    const [chosen] = newestFirst
+      .filter((copy) => binding.every((requirement) => accepts(requirement, copy)))
+      .sort((a, b) => broken(a) - broken(b) || Number(b === hostCopy) - Number(a === hostCopy));
     if (chosen) {
       aliases.push({
         name,
@@ -176,8 +180,8 @@ export function shareEditorPackages(ctx: ZfbSetupContext, packageRoot: string): 
       });
       continue;
     }
-    const objections = requirements
-      .filter((requirement) => !copies.every((copy) => accepts(requirement, copy)))
+    const objections = binding
+      .filter((requirement) => !newestFirst.every((copy) => accepts(requirement, copy)))
       .map(({ by, range }) => `${by} asks for ${range}`);
     conflicts.push(
       `${summary}, and no copy satisfies every version range: ${[...new Set(objections)].join("; ")}. ` +

@@ -190,6 +190,16 @@ describe.each([
     expect(warnings).toEqual([]);
   });
 
+  it("compares version numbers, not their text", () => {
+    const tree = cleanTree();
+    tree.packages["@codemirror/language@6.13.1"]!.dependencies!["@lezer/common"] = ["^1.5.8", "1.5.9"];
+    tree.packages["@lezer/highlight@1.2.5"]!.dependencies!["@lezer/common"] = ["^1.3.0", "1.5.10"];
+    Object.assign(tree.packages, { "@lezer/common@1.5.9": {}, "@lezer/common@1.5.10": {} });
+    const { aliases, info } = setup(tree);
+    expect(versions(aliases)).toEqual({ "@lezer/common": "1.5.10" });
+    expect(info[0]).toContain("1.5.9, 1.5.10)");
+  });
+
   it.each(["@takazudo/zudo-editor@2.0.0", "@takazudo/zudo-sg@1.0.0"])("treats another folder with the same version below %s as a second copy", (id) => {
     const tree = cleanTree();
     tree.packages[id]!.peerDependencies!["@codemirror/state"] = ["^6.7.1", "6.7.6_other"];
@@ -223,6 +233,18 @@ describe.each([
     tree.packages["@codemirror/state@6.5.0"] = {};
     const { aliases, warnings } = setup(tree);
     expect(versions(aliases)).toEqual({ "@codemirror/state": "6.7.6" });
+    expect(warnings).toEqual([]);
+  });
+
+  it("prefers a copy that satisfies a range which the host copy breaks", () => {
+    const tree = cleanTree();
+    tree.host["@codemirror/view"] = ["^6.0.0", "6.40.0"];
+    for (const id of ["@takazudo/zudo-sg@1.0.0", "@takazudo/zudo-editor@2.0.0"]) {
+      tree.packages[id]!.peerDependencies!["@codemirror/view"] = ["^6.43.8", "6.40.0"];
+    }
+    tree.packages["@codemirror/view@6.40.0"] = { dependencies: { "@codemirror/state": ["^6.0.0", "6.7.6"] } };
+    const { aliases, warnings } = setup(tree);
+    expect(versions(aliases)).toEqual({ "@codemirror/view": "6.44.3" });
     expect(warnings).toEqual([]);
   });
 
