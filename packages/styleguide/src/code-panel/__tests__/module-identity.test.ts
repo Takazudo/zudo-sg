@@ -5,6 +5,7 @@
 import { createRequire } from "node:module";
 import { realpathSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { EDITOR_IDENTITY_PACKAGES } from "../../plugins/editor-identity.js";
 
 describe("CodeMirror/Lezer module identity", () => {
   const from = (specifier: string, base: string): string =>
@@ -32,13 +33,15 @@ describe("CodeMirror/Lezer module identity", () => {
     lezerJs,
   ];
 
-  it.each([
-    ["@lezer/common", commonConsumers],
-    ["@lezer/highlight", [engine, language, lezerCss, lezerJs]],
-    ["@codemirror/language", [engine, langCss, langJs, from("@codemirror/commands", engine)]],
-    ["@codemirror/state", [engine, language, langCss, langJs, from("@codemirror/view", engine)]],
-    ["@codemirror/view", [engine, language, langJs, from("@codemirror/commands", engine)]],
-  ])("resolves a single %s instance", (specifier, bases) => {
-    expect(new Set(bases.map((base) => from(specifier, base))).size).toBe(1);
+  const consumers: Record<(typeof EDITOR_IDENTITY_PACKAGES)[number], string[]> = {
+    "@lezer/common": commonConsumers,
+    "@lezer/highlight": [engine, language, lezerCss, lezerJs],
+    "@codemirror/language": [engine, langCss, langJs, from("@codemirror/commands", engine)],
+    "@codemirror/state": [engine, language, langCss, langJs, from("@codemirror/view", engine)],
+    "@codemirror/view": [engine, language, langJs, from("@codemirror/commands", engine)],
+  };
+
+  it.each(EDITOR_IDENTITY_PACKAGES)("resolves a single %s instance", (specifier) => {
+    expect(new Set(consumers[specifier].map((base) => from(specifier, base))).size).toBe(1);
   });
 });

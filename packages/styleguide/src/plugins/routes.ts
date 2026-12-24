@@ -20,7 +20,8 @@
 //      `virtual:zudo-sg-tokens` (the `/tokens` route's design-token manifest,
 //      assembled from the host `tokensManifestModule` or `null`);
 //   4. injects the four routes, pointing at `routes-src/<entry>.tsx` under this
-//      package's own realpath.
+//      package's own realpath;
+//   5. aliases duplicate CodeMirror and Lezer copies to one (editor-identity.ts).
 //
 // NO STAGING (ADR spike findings 1–2): zfb 2.16 resolves virtual modules from
 // entrypoints whose realpath is under `node_modules/.pnpm/…` directly, so a
@@ -49,6 +50,7 @@ import {
   type SgRoutes,
   type SgRoutesOption,
 } from "../sg-routes.js";
+import { shareEditorPackages } from "./editor-identity.js";
 
 export const PLUGIN_NAME = "@takazudo/zudo-sg/plugins/routes";
 
@@ -562,7 +564,8 @@ export function createRoutesPlugin({ packageRoot = resolvePackageRoot }: CreateR
       const resolved = resolveRoutesPluginOptions(ctx.projectRoot, ctx.options);
       assertZudoDocRoutesPlugin(ctx.config);
 
-      const injections = deriveRouteInjections(resolved.routes, packageRoot(), resolved.disabledRoutes);
+      const root = packageRoot();
+      const injections = deriveRouteInjections(resolved.routes, root, resolved.disabledRoutes);
       for (const { entrypoint } of injections) {
         if (!existsSync(entrypoint)) {
           fail(
@@ -581,6 +584,8 @@ export function createRoutesPlugin({ packageRoot = resolvePackageRoot }: CreateR
       for (const { pattern, entrypoint } of injections) {
         ctx.injectRoute(pattern, entrypoint);
       }
+
+      shareEditorPackages(ctx, root);
     },
   };
 }
