@@ -4,6 +4,38 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.16.6] - 2026-12-24
+
+This release makes the `zudo-sg` CLI friendlier to run by hand. The library API
+and the generated files are unchanged.
+
+### Bug Fixes
+
+- `zudo-sg --help` (also `-h` and `help`) prints usage and exits 0, and
+  `zudo-sg --version` (also `-v`) prints the installed version. Before, both
+  failed as an unknown command.
+- A command now rejects arguments it does not accept. `gen-registry --chek`
+  used to ignore the typo and rewrite the registry; it now fails with exit 1.
+  `new-component` rejects unknown flags and extra positional arguments.
+- A missing `zudo-sg.config.mjs` is reported by name, and a config whose
+  `componentsRoots`, `registryOut`, `categoryOrder` or `barrelIndex` has the
+  wrong shape lists each problem, instead of a raw `TypeError` or module error.
+- Unexpected failures print a single `zudo-sg: …` line. Set `DEBUG=zudo-sg` to
+  see the stack trace.
+- `new-component` usage now reads `zudo-sg new-component …`, no longer prints an
+  empty category list, and its next steps no longer mention this repository's
+  own scripts.
+- `gen-token-manifest` only treats a missing manifest file as "not generated
+  yet"; other read errors such as a directory at that path are reported.
+
+### Other Changes
+
+- `@takazudo/zudo-sg/cli` exports the `ZudoSgConfig`, `ZudoSgComponentsRoot`
+  and `ZudoSgTokensConfig` types, which `zudo-sg.config.mjs` JSDoc annotations
+  already referenced.
+- The generated starter picks up this engine release
+  (`@takazudo/zudo-sg ^0.16.6`).
+
 ## [0.16.5] - 2026-12-23
 
 This release raises the engine's tested peer floors to ZFB 10.1.0, zudo-doc
