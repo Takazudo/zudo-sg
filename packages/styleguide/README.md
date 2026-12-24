@@ -275,8 +275,9 @@ The engine peers are `@takazudo/zfb ^10.1.0`, `@takazudo/zudo-doc ^19.2.0`,
 through `@takazudo/zudo-editor`: `@codemirror/commands ^6.10.4`,
 `@codemirror/lang-markdown ^6.5.0`, `@codemirror/language ^6.12.4`,
 `@codemirror/state ^6.7.1`, and `@codemirror/view ^6.43.8`. The engine does
-not depend on CodeMirror or Lezer directly. Install those five peers once
-on the host; a second `@codemirror/view` copy drops source-panel highlighting.
+not depend on CodeMirror or Lezer directly. Install those five peers on the
+host. If the lockfile ends up with a second copy of one of them, see
+[Duplicate CodeMirror or Lezer copies](#duplicate-codemirror-or-lezer-copies).
 zudo-doc 19.0.0 requires Node.js 26.15.0 or newer,
 and this engine and its generated hosts pin Node.js 26.15.0 (`>=26.15.0 <27`).
 zudo-doc requires KaTeX `^0.18.2 || ^0.19.0`. The former zudo-doc 6.2.0 /
@@ -298,40 +299,36 @@ and `manifestOut` to populate the `/tokens` dashboards. Manual adopters should
 also retain `@takazudo/zdtp`, `diff`, and `katex`; they are required host
 dependencies, not optional extras.
 
-## Recover highlighting in an existing consumer lock
+## Duplicate CodeMirror or Lezer copies
 
-The code panel's highlighting comes from `@takazudo/zudo-editor/code` on the
-host's single CodeMirror peer set. An existing lock can still retain two
-`@lezer/common` module identities, or two `@codemirror/view` copies, after
-installing compatible versions. The visible symptom is missing
-TSX or editable CSS highlighting with a CodeMirror plugin error
-`tags is not iterable` (the variable name can differ in a minified bundle);
-successful editor construction or typing does not
-establish that highlighting works.
+The Code panel needs one installed copy of each CodeMirror and Lezer package. An old
+lockfile can keep two, such as `@lezer/common` 1.5.2 and 1.5.7, even after you upgrade
+the engine.
 
-From the affected host, diagnose and deduplicate its own graph:
+Engine versions after 0.16.6 handle this for you. `zfb build` and `zfb dev` use one copy
+for every import, and print a line about each package that is installed more than once:
 
-```sh
-pnpm dedupe --check
-pnpm dedupe --ignore-scripts
-pnpm install --frozen-lockfile
+```text
+@lezer/common is installed 2 times (1.5.2, 1.5.7). This build uses 1.5.7 for every import. Run `pnpm dedupe` (or `npm dedupe`) to keep one copy.
 ```
 
-The first command is diagnostic and exits nonzero when deduplication is needed.
-Review the resulting lock diff. Rebuild the host's generated output from scratch
-(the packed proof removes only `dist` and `.zfb-build` before `pnpm exec zfb build`),
-then verify TSX source tokens, editable CSS tokens, Live CSS application and
-clearing, preview isolation, and absence of plugin/browser errors.
-An ordinary or frozen install alone can preserve the split.
+You can ignore that line, or run the command to clean up the lockfile.
 
-This recovery is scoped to pnpm **12.29.0**; other package managers need their own
-resolution proof. It is consumer remediation, not a universal package-side fix.
-Published compatible Lezer ranges still admit older common modules; direct
-floors or a root-workspace dedupe check do not guarantee every retained consumer
-lock. The separate packed diagnostic `pnpm verify:retained-lezer-lock` in the
-engine repository preserves a clean control and treats the pre-recovery failure
-as expected evidence. Track the remaining compatibility requirement in
-[zudo-sg#963](https://github.com/Takazudo/zudo-sg/issues/963).
+Three cases need a change from you:
+
+- **The Code panel has no TSX or CSS colors, on engine 0.16.6 or older.** The browser
+  console shows a CodeMirror plugin error that ends in `is not iterable`. Run
+  `pnpm dedupe` in the host and rebuild, or upgrade the engine.
+- **A warning says that no copy satisfies every version range.** The host, or a package
+  in it, asks for a version that the others cannot use. The engine then changes nothing,
+  and the Code panel can lose highlighting or stop working. The warning lists who asks
+  for which version. Align those versions, or run `pnpm dedupe`.
+- **zfb stops with an alias conflict that names `@takazudo/zudo-sg/plugins/routes`.**
+  Another plugin in the host aliases the same CodeMirror or Lezer package. Remove that
+  alias.
+
+This works in zfb hosts whose `node_modules` folder is installed by pnpm 12 or npm. It
+does not cover Yarn Plug'n'Play.
 
 ## Composing it into a host
 

@@ -98,14 +98,11 @@ The directories you will touch most often are:
 
 Read [Monorepo Layout](../architecture/monorepo-layout.mdx) for the ownership model behind those directories.
 
-## Existing consumer highlighting failures
+## Missing colors in the Code panel
 
-A retained pnpm lock can preserve duplicate Lezer module identities, causing
-missing TSX/CSS syntax tokens and `tags is not iterable` plugin errors.
-Use the engine README's
-[consumer lock recovery](https://github.com/Takazudo/zudo-sg/tree/main/packages/styleguide#recover-highlighting-in-an-existing-consumer-lock)
-from the affected host: diagnose with `pnpm dedupe --check`, recover with
-`pnpm dedupe --ignore-scripts`, verify a frozen install, then rebuild and inspect
-actual highlighting and Live CSS behavior. This pnpm 12.29.0 recovery is separate
-from the still-open package-side compatibility requirement in
-[#963](https://github.com/Takazudo/zudo-sg/issues/963).
+A Code panel without TSX or CSS colors usually means that the host's lockfile holds two
+copies of a CodeMirror or Lezer package. Engine versions after 0.16.6 build with one copy
+on their own. With 0.16.6 or older, run `pnpm dedupe` in the host and rebuild.
+
+See [duplicate CodeMirror or Lezer copies](https://github.com/Takazudo/zudo-sg/tree/main/packages/styleguide#duplicate-codemirror-or-lezer-copies)
+in the engine README for version conflicts and the supported package managers.
