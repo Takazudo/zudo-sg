@@ -110,6 +110,11 @@ independent packed consumer proofs:
 - **react-descriptor-host-install** — `pnpm verify:react-descriptor-host-install`:
   packed React 19 descriptor consumer, root/non-root bases, real editor workers
   and browser lifecycle checks (20-minute job budget)
+- **retained-lezer-lock** — `pnpm verify:retained-lezer-lock`: reproduces a consumer
+  lock that keeps two `@lezer/common` copies and proves the `pnpm dedupe` recovery
+  (#963). A green run means the diagnosis still works, not that #963 is fixed.
+- **astro-react-install** — `pnpm verify:astro-react-install`: packed
+  `create-zudo-sg --template astro-react` with the packed React and Vite adapters
 - **create-zudo-sg** — `pnpm verify:create-zudo-sg`: packed initializer, generated
   consumer installation, build and dev proof
 - **build** — `pnpm build` (produces and caches `dist/`)
