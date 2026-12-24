@@ -122,6 +122,14 @@ export function runStreamed(command, commandArgs, cwd) {
   });
 }
 
+/** Builds a packed host and fails on log lines that mean the engine emitted a broken module. */
+async function buildHost(hostDir, label) {
+  console.log(`zfb build (${label})`);
+  const log = await runStreamed("pnpm", ["exec", "zfb", "build"], hostDir);
+  assert(!/has no matching registry entry/u.test(log), `${label} build logged an unregistered island marker`);
+  assert(!/IMPORT_IS_UNDEFINED/u.test(log), `${label} build imports a name its target module does not export`);
+}
+
 /** Captures command output for pack filenames and tarball inspection. */
 export function runCapture(command, commandArgs, cwd, includeStderr = false) {
   return new Promise((resolvePromise, reject) => {
@@ -808,8 +816,7 @@ async function main() {
       "export default withoutTokens;",
       "",
     ].join("\n"));
-    console.log("zfb build (/tokens empty-state mode)");
-    await run("pnpm", ["exec", "zfb", "build"], hostDir);
+    await buildHost(hostDir, "/tokens empty-state mode");
     await assertTokensRoute(hostDir, true);
     await assertHeadAssets(hostDir);
     await writeFile(path.join(hostDir, "zudo-sg.config.mjs"), configSource);
@@ -818,9 +825,7 @@ async function main() {
       await rm(path.join(hostDir, output), { recursive: true, force: true });
     }
 
-    console.log("zfb build (/tokens dashboard mode)");
-    const buildLog = await runStreamed("pnpm", ["exec", "zfb", "build"], hostDir);
-    assert(!/has no matching registry entry/u.test(buildLog), "zfb build logged an unregistered island marker");
+    await buildHost(hostDir, "/tokens dashboard mode");
 
     const catalogIndex = await read(hostDir, "dist/components/index.html");
     assert(!catalogIndex.includes("data-sg-coll-card") && !existsSync(path.join(hostDir, "dist/collections")),
@@ -910,9 +915,7 @@ async function main() {
     for (const output of ["dist", ".zfb-build"]) {
       await rm(path.join(hostDir, output), { recursive: true, force: true });
     }
-    console.log("zfb build (packed host + engine preview bootstrap)");
-    const readyHostBuildLog = await runStreamed("pnpm", ["exec", "zfb", "build"], hostDir);
-    assert(!/has no matching registry entry/u.test(readyHostBuildLog), "ready-host build logged an unregistered island marker");
+    await buildHost(hostDir, "packed host + engine preview bootstrap");
     await verifyPackedHostBrowser(hostDir, "default", "ready-host-bootstrap");
     await writeFile(wrapperPath, wrapperSource);
     for (const output of ["dist", ".zfb-build"]) {
@@ -927,9 +930,7 @@ async function main() {
       for (const output of ["dist", ".zfb-build"]) {
         await rm(path.join(hostDir, output), { recursive: true, force: true });
       }
-      console.log(`zfb build (packed route scenario: ${scenarioName})`);
-      const scenarioBuildLog = await runStreamed("pnpm", ["exec", "zfb", "build"], hostDir);
-      assert(!/has no matching registry entry/u.test(scenarioBuildLog), `${scenarioName} build logged an unregistered island marker`);
+      await buildHost(hostDir, `packed route scenario: ${scenarioName}`);
       await assertPackedStoryRoutes(hostDir, scenarioName);
       await verifyPackedHostBrowser(hostDir, scenarioName);
     }
@@ -1039,7 +1040,7 @@ async function main() {
       await run("pnpm", ["exec", "zudo-sg", "gen-token-manifest", "--check"], hostDir);
       await run("pnpm", ["exec", "tsc", "--noEmit", "-p", "tsconfig.json"], hostDir);
       await run("node", ["probe.mjs"], hostDir);
-      await runStreamed("pnpm", ["exec", "zfb", "build"], hostDir);
+      await buildHost(hostDir, "foreign vocabulary");
       const { JSDOM } = await import("jsdom");
       const dom = new JSDOM(await read(hostDir, "dist/tokens/index.html"));
       const page = dom.window.document;
