@@ -3,9 +3,6 @@ trustPolicyExclude:
 overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
-  # design-token-lint 2.2.0 still declares glob ^13 (GHSA-qxr8-q827-836c,
-  # GHSA-c6wh-w8c3-cv3g). Drop this once its release depends on glob >=14.0.6.
-  '@takazudo/zudo-design-token-lint>glob': ^14.0.9
 packages:
   - "."
   - "packages/*"
