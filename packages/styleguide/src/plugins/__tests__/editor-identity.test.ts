@@ -12,6 +12,8 @@ type Edges = Record<string, [range: string | undefined, installed?: string]>;
 interface Package {
   dependencies?: Edges;
   peerDependencies?: Edges;
+  /** Published manifests keep these, but nothing installs them. */
+  devDependencies?: Edges;
   /** Replaces the entry fields that all five packages publish. */
   entry?: Record<string, unknown>;
   /** Replaces the whole manifest file. */
@@ -83,13 +85,15 @@ function writeJson(path: string, value: unknown): void {
   writeFileSync(path, JSON.stringify(value));
 }
 
-function writePackage(folder: string, id: string, { dependencies, peerDependencies, entry = PUBLISHED_ENTRY, text }: Package): void {
+function writePackage(folder: string, id: string, pkg: Package): void {
+  const { dependencies, peerDependencies, devDependencies, entry = PUBLISHED_ENTRY, text } = pkg;
   writeJson(join(folder, "package.json"), {
     name: nameOf(id),
     version: id.slice(id.lastIndexOf("@") + 1).split("_")[0],
     ...entry,
     dependencies: ranges(dependencies),
     peerDependencies: ranges(peerDependencies),
+    devDependencies: ranges(devDependencies),
   });
   if (text !== undefined) writeFileSync(join(folder, "package.json"), text);
 }
@@ -232,7 +236,7 @@ describe.each([
     expect(info).toHaveLength(3);
   });
 
-  it.each(["dependencies", "devDependencies", "peerDependencies"])("warns about a conflicting pin in %s and leaves every import alone", (hostField) => {
+  it.each(["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"])("warns about a conflicting pin in %s and leaves every import alone", (hostField) => {
     const tree = splitTree();
     tree.host["@codemirror/state"] = ["6.5.0", "6.5.0"];
     tree.packages["@codemirror/state@6.5.0"] = {};
@@ -316,12 +320,21 @@ describe.each([
       expect(warnings).toEqual([]);
     });
 
-    it("shares only what the Code panel has twice", () => {
-      const tree = withWidget(splitTree(), "^1.0.0", "1.5.0");
-      tree.packages["widget@3.0.0"]!.dependencies!["@codemirror/view"] = ["^0.20.0", "0.20.7"];
-      tree.packages["@codemirror/view@0.20.7"] = {};
-      const { aliases, warnings } = setup(tree);
+    it("ignores a range that its installed copy already breaks", () => {
+      const { aliases, warnings } = setup(withWidget(splitTree(), "^0.16.0", "1.5.7"));
       expect(versions(aliases)).toEqual({ "@lezer/common": "1.5.7" });
+      expect(warnings).toEqual([]);
+    });
+
+    // Moving only its `view` would mix it with a `state` that the new `view` does not use.
+    it("shares every package that it has a separate copy of", () => {
+      const tree = withWidget(splitTree(), "^1.0.0", "1.5.0");
+      const own = { "@codemirror/state": ["^6.0.0", "6.6.0"], "@codemirror/view": ["^6.0.0", "6.42.0"] } satisfies Edges;
+      Object.assign(tree.packages["widget@3.0.0"]!.dependencies!, own);
+      tree.packages["@codemirror/view@6.42.0"] = { dependencies: { "@codemirror/state": ["^6.0.0", "6.6.0"] } };
+      tree.packages["@codemirror/state@6.6.0"] = {};
+      const { aliases, warnings } = setup(tree);
+      expect(versions(aliases)).toEqual({ "@lezer/common": "1.5.7", "@codemirror/state": "6.7.6", "@codemirror/view": "6.44.3" });
       expect(warnings).toEqual([]);
     });
   });
@@ -341,6 +354,13 @@ describe.each([
     const { aliases, warnings } = setup(tree);
     expect(versions(aliases)).toEqual({ "@lezer/common": "1.5.7" });
     expect(warnings).toEqual([]);
+  });
+
+  it("ignores what an installed package needs only for its own development", () => {
+    const tree = splitTree();
+    tree.packages["@lezer/highlight@1.2.5"]!.dependencies!["@lezer/common"] = ["1.5.2", "1.5.2"];
+    tree.packages["@codemirror/language@6.13.1"]!.devDependencies = { "@lezer/common": ["1.5.7"] };
+    expect(versions(setup(tree).aliases)).toEqual({ "@lezer/common": "1.5.2" });
   });
 
   it("follows a dependency cycle once", () => {

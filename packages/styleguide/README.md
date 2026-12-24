@@ -305,8 +305,9 @@ The Code panel needs one installed copy of each CodeMirror and Lezer package. An
 lockfile can keep two, such as `@lezer/common` 1.5.2 and 1.5.7, even after you upgrade
 the engine.
 
-Engine versions after 0.16.6 handle this for you. `zfb build` and `zfb dev` use one copy
-for every import, and print a line about each package that is installed more than once:
+Engine versions after 0.16.6 handle this for you. When the Code panel would load two
+copies, `zfb build` and `zfb dev` use one copy for every import in the host, and print a
+line about each package:
 
 ```text
 @lezer/common is installed 2 times (1.5.2, 1.5.7). This build uses 1.5.7 for every import. Run `pnpm dedupe` (or `npm dedupe`) to keep one copy.

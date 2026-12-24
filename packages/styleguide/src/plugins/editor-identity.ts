@@ -31,6 +31,7 @@ interface Manifest {
   exports?: unknown;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
+  optionalDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
 }
 
@@ -83,6 +84,7 @@ function readInstalled(
   const installed = new Map<string, Installed>(
     EDITOR_IDENTITY_PACKAGES.map((name) => [name, { copies: new Set<Copy>(), requirements: [] }]),
   );
+  const host = join(projectRoot, "package.json");
   const engine = join(packageRoot, "package.json");
   const editor = findManifest("@takazudo/zudo-editor", engine);
   if (editor === undefined) return installed;
@@ -94,29 +96,28 @@ function readInstalled(
     const manifest = readManifest(path);
     const copy: Copy = { folder: dirname(path), version: manifest.version ?? "unknown", manifest };
     read.set(path, copy);
+
     // Workspace packages often have no version.
-    const by = [manifest.name, manifest.version].filter(Boolean).join("@");
-    for (const declared of [manifest.dependencies, manifest.peerDependencies]) follow(path, by, declared);
-    return copy;
-  };
-  const follow = (from: string, by: string, declared: Record<string, string> | undefined): void => {
-    for (const [name, range] of Object.entries(declared ?? {})) {
-      const path = follows(name) ? findManifest(name, from) : undefined;
-      if (path === undefined) continue;
-      const copy = load(path);
+    const by = path === host ? "your package.json" : [manifest.name, manifest.version].filter(Boolean).join("@");
+    const groups = [manifest.dependencies, manifest.optionalDependencies, manifest.peerDependencies];
+    // A static site can bundle its devDependencies too.
+    if (path === host) groups.push(manifest.devDependencies);
+    for (const [name, range] of groups.flatMap((declared) => Object.entries(declared ?? {}))) {
+      const found = follows(name) ? findManifest(name, path) : undefined;
+      if (found === undefined) continue;
+      const requirement = { by, range, copy: load(found) };
       const entry = installed.get(name);
-      entry?.copies.add(copy);
-      entry?.requirements.push({ by, range, copy });
+      entry?.copies.add(requirement.copy);
+      // A range that its installed copy already breaks was overruled at install time.
+      if (accepts(requirement, requirement.copy)) entry?.requirements.push(requirement);
     }
+    return copy;
   };
   load(editor);
   load(engine);
+  load(host);
 
-  const host = join(projectRoot, "package.json");
-  const { dependencies, devDependencies, peerDependencies } = readManifest(host);
-  for (const declared of [dependencies, devDependencies, peerDependencies]) {
-    follow(host, "your package.json", declared);
-  }
+  // The host can also import a copy that it does not declare.
   for (const [name, entry] of installed) {
     const path = findManifest(name, host);
     if (path === undefined) continue;
@@ -150,18 +151,16 @@ export function shareEditorPackages(ctx: ZfbSetupContext, packageRoot: string): 
   if (ctx.command === "preview") return;
 
   const isEditorPackage = (name: string): boolean => /^@(?:codemirror|lezer)\//u.test(name);
-  const duplicated = [...readInstalled(ctx.projectRoot, packageRoot, isEditorPackage)]
-    .filter(([, { copies }]) => copies.size > 1)
-    .map(([name]) => name);
-  if (duplicated.length === 0) return;
+  const codePanel = readInstalled(ctx.projectRoot, packageRoot, isEditorPackage);
+  if ([...codePanel.values()].every(({ copies }) => copies.size < 2)) return;
 
-  // An alias also reaches the imports of the host's other packages, so the
-  // ranges that they declare count too.
-  const everything = readInstalled(ctx.projectRoot, packageRoot, () => true);
+  // An alias reaches every import in the build, so from here on the host's
+  // other packages count as well.
+  const wholeHost = readInstalled(ctx.projectRoot, packageRoot, () => true);
   const aliases: Array<{ name: string; entry: string; message: string }> = [];
   const conflicts: string[] = [];
-  for (const [name, { copies: found, hostCopy, requirements }] of everything) {
-    if (!duplicated.includes(name)) continue;
+  for (const [name, { copies: found, hostCopy, requirements }] of wholeHost) {
+    if (found.size < 2) continue;
     const copies = [...found].sort((a, b) => a.version.localeCompare(b.version, "en", { numeric: true }));
     const versions = new Set(copies.map(({ version }) => version));
     const summary = `${name} is installed ${copies.length} times (${[...versions].join(", ")})`;
@@ -187,8 +186,8 @@ export function shareEditorPackages(ctx: ZfbSetupContext, packageRoot: string): 
     );
   }
 
-  // Sharing one package while another stays split could separate copies that
-  // belong together, so one conflict leaves every import as it is.
+  // These packages build on each other. Sharing one while another stays split
+  // would mix copies that belong together, so one conflict stops all of it.
   if (conflicts.length > 0) {
     for (const message of conflicts) ctx.logger.warn(message);
     return;
