@@ -6,14 +6,16 @@ import { afterEach, describe, expect, it } from "vitest";
 import { toForwardSlash } from "../../host-paths.js";
 import { shareEditorPackages } from "../editor-identity.js";
 
-/** Package name → declared range and installed version. No version: declared, but not installed. */
-type Edges = Record<string, [range: string, installed?: string]>;
+/** Package name → declared range and installed version. Either can be missing. */
+type Edges = Record<string, [range: string | undefined, installed?: string]>;
 
 interface Package {
   dependencies?: Edges;
   peerDependencies?: Edges;
   /** Replaces the entry fields that all five packages publish. */
   entry?: Record<string, unknown>;
+  /** Replaces the whole manifest file. */
+  text?: string;
 }
 
 interface Tree {
@@ -71,7 +73,7 @@ function splitTree(): Tree {
 }
 
 const nameOf = (id: string): string => id.slice(0, id.lastIndexOf("@"));
-const ranges = (edges: Edges = {}): Record<string, string> =>
+const ranges = (edges: Edges = {}): Record<string, string | undefined> =>
   Object.fromEntries(Object.entries(edges).map(([name, [range]]) => [name, range]));
 const installedIds = (...groups: Array<Edges | undefined>): string[] =>
   groups.flatMap((edges) => Object.entries(edges ?? {})).flatMap(([name, [, version]]) => (version ? [`${name}@${version}`] : []));
@@ -81,7 +83,7 @@ function writeJson(path: string, value: unknown): void {
   writeFileSync(path, JSON.stringify(value));
 }
 
-function writePackage(folder: string, id: string, { dependencies, peerDependencies, entry = PUBLISHED_ENTRY }: Package): void {
+function writePackage(folder: string, id: string, { dependencies, peerDependencies, entry = PUBLISHED_ENTRY, text }: Package): void {
   writeJson(join(folder, "package.json"), {
     name: nameOf(id),
     version: id.slice(id.lastIndexOf("@") + 1).split("_")[0],
@@ -89,6 +91,7 @@ function writePackage(folder: string, id: string, { dependencies, peerDependenci
     dependencies: ranges(dependencies),
     peerDependencies: ranges(peerDependencies),
   });
+  if (text !== undefined) writeFileSync(join(folder, "package.json"), text);
 }
 
 /** Every package in its own `.pnpm` folder, with symlinks to its dependencies beside it. */
@@ -183,9 +186,9 @@ describe.each([
     expect(warnings).toEqual([]);
   });
 
-  it("treats two folders with the same version as two copies", () => {
+  it.each(["@takazudo/zudo-editor@2.0.0", "@takazudo/zudo-sg@1.0.0"])("treats another folder with the same version below %s as a second copy", (id) => {
     const tree = cleanTree();
-    tree.packages["@takazudo/zudo-editor@2.0.0"]!.peerDependencies!["@codemirror/state"] = ["^6.7.1", "6.7.6_other"];
+    tree.packages[id]!.peerDependencies!["@codemirror/state"] = ["^6.7.1", "6.7.6_other"];
     tree.packages["@codemirror/state@6.7.6_other"] = {};
     const { root, aliases, info } = setup(tree);
     expect(aliases).toEqual({
@@ -201,6 +204,13 @@ describe.each([
     const { aliases, warnings } = setup(tree);
     expect(versions(aliases)).toEqual({ "@codemirror/view": "6.43.9" });
     expect(warnings).toEqual([]);
+  });
+
+  it("counts a copy that the host can import without declaring it", () => {
+    const tree = cleanTree();
+    tree.host["@lezer/common"] = [undefined, "1.5.2"];
+    tree.packages["@lezer/common@1.5.2"] = {};
+    expect(versions(setup(tree).aliases)).toEqual({ "@lezer/common": "1.5.2" });
   });
 
   it("passes over a host copy that another package's range excludes", () => {
@@ -222,7 +232,7 @@ describe.each([
     expect(info).toHaveLength(3);
   });
 
-  it.each(["dependencies", "devDependencies"])("warns about a conflicting pin in %s and leaves every import alone", (hostField) => {
+  it.each(["dependencies", "devDependencies", "peerDependencies"])("warns about a conflicting pin in %s and leaves every import alone", (hostField) => {
     const tree = splitTree();
     tree.host["@codemirror/state"] = ["6.5.0", "6.5.0"];
     tree.packages["@codemirror/state@6.5.0"] = {};
@@ -250,18 +260,71 @@ describe.each([
     expect(warnings[0]).toContain("@lezer/highlight@1.2.5 asks for ^2.0.0");
   });
 
-  it("takes the installed copy as the only match for a range it cannot read", () => {
+  it("reads a pnpm catalog range as compatible with the installed version", () => {
+    const tree = cleanTree();
+    tree.host["@codemirror/state"] = ["catalog:", "6.5.0"];
+    tree.packages["@codemirror/state@6.5.0"] = {};
+    const { aliases, warnings } = setup(tree);
+    expect(versions(aliases)).toEqual({ "@codemirror/state": "6.7.6" });
+    expect(warnings).toEqual([]);
+  });
+
+  it("takes only the installed copy for a range it cannot read", () => {
     const tree = splitTree();
-    tree.host["@lezer/common"] = ["catalog:", "1.5.2"];
+    tree.host["@lezer/common"] = ["file:vendor/common", "1.5.2"];
     const shared = setup(tree);
     expect(versions(shared.aliases)).toEqual({ "@lezer/common": "1.5.2" });
     expect(shared.warnings).toEqual([]);
 
-    tree.packages["@codemirror/language@6.13.1"]!.dependencies!["@lezer/common"] = [">=1.5 <2", "1.5.7"];
+    tree.packages["@codemirror/language@6.13.1"]!.dependencies!["@lezer/common"] = ["^1.5.4", "1.5.7"];
     const conflict = setup(tree);
     expect(conflict.aliases).toEqual({});
     expect(conflict.warnings).toHaveLength(1);
-    expect(conflict.warnings[0]).toContain("@codemirror/language@6.13.1 asks for >=1.5 <2; your package.json asks for catalog:.");
+    expect(conflict.warnings[0]).toContain("@codemirror/language@6.13.1 asks for ^1.5.4; your package.json asks for file:vendor/common.");
+  });
+
+  describe("with another editor in the host", () => {
+    function withWidget(tree: Tree, range: string, version: string): Tree {
+      tree.host["ui-kit"] = ["^1.0.0", "1.0.0"];
+      tree.packages["ui-kit@1.0.0"] = { dependencies: { widget: ["^3.0.0", "3.0.0"] } };
+      tree.packages["widget@3.0.0"] = { dependencies: { "@lezer/common": [range, version] } };
+      tree.packages[`@lezer/common@${version}`] = {};
+      return tree;
+    }
+
+    it("leaves its separate copy alone while the Code panel has one", () => {
+      expectNoAction(setup(withWidget(cleanTree(), "^0.16.0", "0.16.1")));
+    });
+
+    it("warns instead of giving it a version that it does not accept", () => {
+      const { aliases, warnings } = setup(withWidget(splitTree(), "^0.16.0", "0.16.1"));
+      expect(aliases).toEqual({});
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]).toContain("(0.16.1, 1.5.2, 1.5.7)");
+      expect(warnings[0]).toContain("widget@3.0.0 asks for ^0.16.0");
+    });
+
+    it("shares a version that it accepts", () => {
+      const { aliases, warnings } = setup(withWidget(splitTree(), ">=1.0.0 <1.5.7", "1.5.0"));
+      expect(versions(aliases)).toEqual({ "@lezer/common": "1.5.2" });
+      expect(warnings).toEqual([]);
+    });
+
+    it("shares only what the Code panel has twice", () => {
+      const tree = withWidget(splitTree(), "^1.0.0", "1.5.0");
+      tree.packages["widget@3.0.0"]!.dependencies!["@codemirror/view"] = ["^0.20.0", "0.20.7"];
+      tree.packages["@codemirror/view@0.20.7"] = {};
+      const { aliases, warnings } = setup(tree);
+      expect(versions(aliases)).toEqual({ "@lezer/common": "1.5.7" });
+      expect(warnings).toEqual([]);
+    });
+  });
+
+  it("reads past a package whose manifest is not valid JSON", () => {
+    const tree = splitTree();
+    tree.host.old = ["^1.0.0", "1.0.0"];
+    tree.packages["old@1.0.0"] = { text: '\uFEFF{ "name": "old" }' };
+    expect(versions(setup(tree).aliases)).toEqual({ "@lezer/common": "1.5.7" });
   });
 
   it("skips an optional peer that is not installed", () => {

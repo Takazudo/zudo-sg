@@ -4,9 +4,9 @@
 // These packages recognize each other's objects by module identity, so a second
 // installed copy breaks highlighting and extensions in the Code panel. A
 // retained lockfile can keep such a split through any number of upgrades. When
-// the installed packages contain one, every import is aliased to a single copy.
+// the Code panel would load one, every import is aliased to a single copy.
 
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { findPackageJSON } from "node:module";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -34,23 +34,34 @@ interface Manifest {
   peerDependencies?: Record<string, string>;
 }
 
-/** A version range declared on a package, and the copy that is installed for it. */
+/** One installed folder. Two folders with the same version are still two copies. */
+interface Copy {
+  folder: string;
+  version: string;
+  manifest: Manifest;
+}
+
+/** A version range that a package declares, and the copy that is installed for it. */
 interface Requirement {
   by: string;
   range: string;
-  copy: string;
+  copy: Copy;
 }
 
 interface Installed {
-  /** Real manifest paths. Two folders with the same version are still two copies. */
-  copies: Set<string>;
-  /** The member of `copies` that the host project itself resolves. */
-  hostCopy?: string;
+  copies: Set<Copy>;
+  /** The copy that the host project itself resolves. */
+  hostCopy?: Copy;
   requirements: Requirement[];
 }
 
+/** A manifest that is missing or malformed declares nothing. */
 function readManifest(path: string): Manifest {
-  return JSON.parse(readFileSync(path, "utf8")) as Manifest;
+  try {
+    return JSON.parse(readFileSync(path, "utf8")) as Manifest;
+  } catch {
+    return {};
+  }
 }
 
 /** Real path of the manifest that `name` resolves to from the package at `from`. */
@@ -63,65 +74,74 @@ function findManifest(name: string, from: string): string | undefined {
   }
 }
 
-/** Finds the copies that the Code panel's editor, the engine and the host import. */
-function readInstalled(projectRoot: string, packageRoot: string): Map<string, Installed> {
+/** Walks from the Code panel's editor, the engine and the host through every dependency that `follows` accepts. */
+function readInstalled(
+  projectRoot: string,
+  packageRoot: string,
+  follows: (name: string) => boolean,
+): Map<string, Installed> {
   const installed = new Map<string, Installed>(
-    EDITOR_IDENTITY_PACKAGES.map((name) => [name, { copies: new Set<string>(), requirements: [] }]),
+    EDITOR_IDENTITY_PACKAGES.map((name) => [name, { copies: new Set<Copy>(), requirements: [] }]),
   );
   const engine = join(packageRoot, "package.json");
   const editor = findManifest("@takazudo/zudo-editor", engine);
   if (editor === undefined) return installed;
 
-  const visited = new Set<string>();
-  const visit = (path: string): void => {
-    if (visited.has(path)) return;
-    visited.add(path);
+  const read = new Map<string, Copy>();
+  const load = (path: string): Copy => {
+    const known = read.get(path);
+    if (known) return known;
     const manifest = readManifest(path);
-    for (const ranges of [manifest.dependencies, manifest.peerDependencies]) {
-      for (const [name, range] of Object.entries(ranges ?? {})) {
-        if (/^@(?:codemirror|lezer)\//u.test(name)) follow(name, path, `${manifest.name}@${manifest.version}`, range);
-      }
+    const copy: Copy = { folder: dirname(path), version: manifest.version ?? "unknown", manifest };
+    read.set(path, copy);
+    for (const declared of [manifest.dependencies, manifest.peerDependencies]) {
+      follow(path, `${manifest.name}@${copy.version}`, declared);
     }
-  };
-  const follow = (name: string, from: string, by: string, range?: string): string | undefined => {
-    const copy = findManifest(name, from);
-    if (copy === undefined) return undefined;
-    const entry = installed.get(name);
-    entry?.copies.add(copy);
-    if (range !== undefined) entry?.requirements.push({ by, range, copy });
-    visit(copy);
     return copy;
   };
-  visit(editor);
-  visit(engine);
+  const follow = (from: string, by: string, declared: Record<string, string> = {}): void => {
+    for (const [name, range] of Object.entries(declared)) {
+      const path = follows(name) ? findManifest(name, from) : undefined;
+      if (path === undefined) continue;
+      const copy = load(path);
+      const entry = installed.get(name);
+      entry?.copies.add(copy);
+      entry?.requirements.push({ by, range, copy });
+    }
+  };
+  load(editor);
+  load(engine);
 
   const host = join(projectRoot, "package.json");
-  const { dependencies, devDependencies }: Manifest = existsSync(host) ? readManifest(host) : {};
+  const { dependencies, devDependencies, peerDependencies } = readManifest(host);
+  for (const declared of [dependencies, devDependencies, peerDependencies]) {
+    follow(host, "your package.json", declared);
+  }
   for (const [name, entry] of installed) {
-    entry.hostCopy = follow(name, host, "your package.json", dependencies?.[name] ?? devDependencies?.[name]);
+    const path = findManifest(name, host);
+    if (path === undefined) continue;
+    entry.hostCopy = load(path);
+    entry.copies.add(entry.hostCopy);
   }
   return installed;
 }
 
 /** ES module entry of the package. `require.resolve` would name its CommonJS file, one more module instance. */
-function moduleEntry(manifestPath: string): string {
-  const { exports, module, main = "index.js" } = readManifest(manifestPath);
+function moduleEntry({ folder, manifest }: Copy): string {
+  const { exports, module, main = "index.js" } = manifest;
   let target = exports;
   while (typeof target === "object" && target !== null) {
     const conditions = target as Record<string, unknown>;
     target = conditions["."] ?? conditions.import ?? conditions.default;
   }
-  return toForwardSlash(join(dirname(manifestPath), typeof target === "string" ? target : (module ?? main)));
+  return toForwardSlash(join(folder, typeof target === "string" ? target : (module ?? main)));
 }
 
-interface Copy {
-  path: string;
-  version: string;
-}
-
-/** An unreadable range, such as `catalog:`, accepts only the copy that is installed for it. */
-function accepts({ range, copy }: Requirement, { path, version }: Copy): boolean {
-  return parseRange(range)?.(version) ?? path === copy;
+function accepts({ range, copy }: Requirement, candidate: Copy): boolean {
+  // The range behind `catalog:` is in pnpm-workspace.yaml, which is not read
+  // here. It counts as a caret range on the version that is installed for it.
+  const test = parseRange(range.startsWith("catalog:") ? `^${copy.version}` : range);
+  return test?.(candidate.version) ?? candidate === copy;
 }
 
 /** Points every import of a duplicated editor package at one installed copy. */
@@ -129,24 +149,31 @@ export function shareEditorPackages(ctx: ZfbSetupContext, packageRoot: string): 
   // `zfb preview` serves finished files, so aliases have no effect there.
   if (ctx.command === "preview") return;
 
+  const isEditorPackage = (name: string): boolean => /^@(?:codemirror|lezer)\//u.test(name);
+  const duplicated = [...readInstalled(ctx.projectRoot, packageRoot, isEditorPackage)]
+    .filter(([, { copies }]) => copies.size > 1)
+    .map(([name]) => name);
+  if (duplicated.length === 0) return;
+
+  // An alias also reaches the imports of the host's other packages, so the
+  // ranges that they declare count too.
+  const everything = readInstalled(ctx.projectRoot, packageRoot, () => true);
   const aliases: Array<{ name: string; entry: string; message: string }> = [];
   const conflicts: string[] = [];
-  for (const [name, { copies: paths, hostCopy, requirements }] of readInstalled(ctx.projectRoot, packageRoot)) {
-    if (paths.size < 2) continue;
-    const copies = [...paths]
-      .map((path): Copy => ({ path, version: readManifest(path).version ?? "unknown" }))
-      .sort((a, b) => a.version.localeCompare(b.version, "en", { numeric: true }));
+  for (const [name, { copies: found, hostCopy, requirements }] of everything) {
+    if (!duplicated.includes(name)) continue;
+    const copies = [...found].sort((a, b) => a.version.localeCompare(b.version, "en", { numeric: true }));
     const versions = new Set(copies.map(({ version }) => version));
     const summary = `${name} is installed ${copies.length} times (${[...versions].join(", ")})`;
 
     // The host's own copy comes first, then the newest.
     const usable = copies.filter((copy) => requirements.every((requirement) => accepts(requirement, copy)));
-    const copy = usable.find(({ path }) => path === hostCopy) ?? usable.at(-1);
-    if (copy) {
+    const chosen = usable.find((copy) => copy === hostCopy) ?? usable.at(-1);
+    if (chosen) {
       aliases.push({
         name,
-        entry: moduleEntry(copy.path),
-        message: `${summary}. This build uses ${copy.version} for every import. Run \`pnpm dedupe\` (or \`npm dedupe\`) to keep one copy.`,
+        entry: moduleEntry(chosen),
+        message: `${summary}. This build uses ${chosen.version} for every import. Run \`pnpm dedupe\` (or \`npm dedupe\`) to keep one copy.`,
       });
       continue;
     }
