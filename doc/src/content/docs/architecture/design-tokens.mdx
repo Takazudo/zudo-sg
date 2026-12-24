@@ -107,7 +107,7 @@ Keep the host module importable by plain Node during a build. Its runtime depend
 
 ## Read-only token dashboard
 
-The `/tokens` route is injected by the `@takazudo/zudo-sg` engine (`packages/styleguide/src/routes/tokens.tsx`) and creates three zudo-react islands through `@takazudo/zudo-sg/token-dashboard`. Each island dynamically mounts the opaque Preact zdtp adapter, with a loading fallback and deterministic cleanup. Their values remain read-only declared defaults: the light and dark views use `include="mode-dependent"` and show only rows whose declared values differ by mode, while the shared view uses `include="mode-independent"` and shows every other row once. The route uses the engine's own `uiDashboardTabs` data (built from the manifest virtual module) and `dashboardPreviewOverrides`, then gives the instances these stable IDs and titles:
+The `/tokens` route is injected by the `@takazudo/zudo-sg` engine (`packages/styleguide/src/routes/tokens.tsx`) and creates three zudo-react islands through `@takazudo/zudo-sg/token-dashboard`. Each island loads zdtp's dashboard in the browser and mounts it on the host's zudo-react runtime, with a loading fallback and deterministic cleanup. Their values remain read-only declared defaults: the light and dark views use `include="mode-dependent"` and show only rows whose declared values differ by mode, while the shared view uses `include="mode-independent"` and shows every other row once. The route uses the engine's own `uiDashboardTabs` data (built from the manifest virtual module) and `dashboardPreviewOverrides`, then gives the instances these stable IDs and titles:
 
 | ID | `TokenDashboard` props | Title |
 | --- | --- | --- |

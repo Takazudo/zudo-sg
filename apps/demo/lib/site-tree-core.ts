@@ -1,13 +1,9 @@
 /**
  * Site tree derivation — the zfb-free half.
  *
- * Split out from site-tree.ts so it has no `@takazudo/zfb` import and can be
- * unit-tested directly (see `__tests__/site-tree.test.ts`) — importing
- * `@takazudo/zfb/content` pulls in a `react/jsx-runtime` import that Vitest's
- * SSR module loader doesn't alias to `preact/jsx-runtime` (unlike Vite's app
- * build, which does), so a test file that merely imports `getSiteTree`
- * (never calling it) already fails to load. `site-tree.ts` re-exports
- * everything here, plus `getSiteTree` itself (the `getCollection` caller).
+ * Works on plain entries, so tests can feed in fixtures without a zfb content
+ * view (see `__tests__/site-tree.test.ts`). `site-tree.ts` re-exports
+ * everything here, plus `loadSiteTree` (the content-view caller).
  *
  * See site-tree.ts's module doc for the "why" behind the design (frontmatter-
  * driven grouping, business-line scoping, etc.) — this file is the "how".
@@ -78,8 +74,8 @@ export type TreeEntry = { slug: string; data?: NavFrontmatter; sectionSlug?: str
 
 /**
  * Pure tree-building function — derives sections from raw entries. Exposed
- * separately from {@link getSiteTree} so tests can feed in fixtures without
- * going through `getCollection`.
+ * separately from `loadSiteTree` (site-tree.ts) so tests can feed in fixtures
+ * without a content view.
  */
 export function buildTreeFromEntries(entries: TreeEntry[]): NavSection[] {
   const sectionMap = new Map<string, NavSection>();

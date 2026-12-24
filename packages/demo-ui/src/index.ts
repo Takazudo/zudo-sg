@@ -1,4 +1,4 @@
-// @zudo-sg/demo-ui — shared Preact component library.
+// @zudo-sg/demo-ui — shared zudo-react component library.
 //
 // Public barrel. Components are consumed FROM SOURCE (this package's "main" /
 // "exports" point at src/*.ts directly) — there is no build step; the consuming

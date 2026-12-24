@@ -1,16 +1,13 @@
 /**
  * Search index derivation — the zfb-free half.
  *
- * Split out from search-index.ts so it has no `@takazudo/zfb` import and can
- * be unit-tested directly (see `__tests__/search-index-core.test.ts`) —
- * mirrors the site-tree.ts / site-tree-core.ts split (importing
- * `@takazudo/zfb/content` pulls a `react/jsx-runtime` import Vitest's SSR
- * module loader doesn't alias to `preact/jsx-runtime`; see that file's
- * module doc for the full rationale).
+ * Works on plain entries, so tests can feed in fixtures without a zfb content
+ * view (see `__tests__/search-index-core.test.ts`) — mirrors the
+ * site-tree.ts / site-tree-core.ts split.
  *
  * Builds the shared `@zudo-sg/demo-ui` `SearchDoc` record (title/href/section/
  * description/excerpt) for every content entry — the cross-site search
- * index embedded as JSON by `pages/search.tsx`. Unlike `getSiteTree`
+ * index embedded as JSON by `pages/search.tsx`. Unlike `loadSiteTree`
  * (lib/site-tree.ts), `navHidden` entries are NOT excluded: a standalone
  * article hidden from nav/footer is exactly the kind of easy-to-lose-track-of
  * content cross-site search exists to surface.
@@ -53,8 +50,8 @@ export type SearchIndexEntry = { slug: string; data: ContentData; body: string }
 
 /**
  * Pure index-building function — derives `SearchDoc` records from raw
- * entries. Exposed separately from `getSearchIndex` (search-index.ts) so
- * tests can feed in fixtures without going through `getCollection`.
+ * entries. Exposed separately from `loadSearchIndex` (search-index.ts) so
+ * tests can feed in fixtures without a content view.
  *
  * Sorted by title so the query-less initial render (the static build's
  * no-JS baseline) and the SSR snapshot are both deterministic.
