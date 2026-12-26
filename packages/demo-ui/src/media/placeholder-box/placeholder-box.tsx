@@ -17,7 +17,7 @@ export type PlaceholderBoxProps = {
   class?: string;
 } & Omit<
   JSX.IntrinsicElements["span"],
-  "aria-label" | "children" | "class" | "role" | "style"
+  "aria-label" | "children" | "class" | "role" | "size" | "style"
 >;
 
 const SIZE_MIN_HEIGHT: Record<PlaceholderBoxSize, string> = {
