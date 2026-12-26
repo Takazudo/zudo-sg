@@ -1,0 +1,40 @@
+---
+title: 0.16.7
+description: Shares one CodeMirror copy on hosts with duplicate editor packages, and raises the tested peer floors to ZFB 10.2.0, zudo-doc 19.3.1 and zdtp 0.12.0.
+sidebar_position: 54
+pagination_next: null
+---
+
+Released: 2026-12-26
+
+This release keeps Code panel highlighting working when a host lockfile
+installs more than one copy of CodeMirror or Lezer. It also raises the
+engine's tested peer floors to ZFB 10.2.0, zudo-doc 19.3.1 and zdtp 0.12.0.
+Update the `@takazudo/zfb*` packages, `@takazudo/zudo-doc` and
+`@takazudo/zdtp` together with this release.
+
+### Bug Fixes
+
+- The routes plugin aliases every CodeMirror and Lezer import to one
+  installed copy, so an old lockfile with duplicate copies no longer breaks
+  highlighting in the Code panel. The build warns when no copy satisfies
+  every version range.
+- When the Code panel has a duplicate, every one of the five packages that
+  is installed more than once is shared. Sharing only some of them could
+  split another editor's own set.
+- The shared copy is chosen with the ranges that other installed packages
+  declare. A range that the installed copy already breaks no longer blocks
+  the fix, and optionalDependencies count.
+- The duplicate-copy warning names packages even when a copy has no version.
+- Optional token groups no longer emit a missing-export warning when the
+  host's generated manifest has no custom groups.
+
+### Other Changes
+
+- The peer ranges are now `^10.2.0` for the ZFB family, `^19.3.1` for
+  `@takazudo/zudo-doc` and `^0.12.0` for `@takazudo/zdtp`.
+- ZFB 10.2.0 fails the build on previously warned page, frontmatter, island
+  and MDX cases.
+- The generated starter picks up this engine release
+  (`@takazudo/zudo-sg ^0.16.7`). New projects get it with the matching
+  create-zudo-sg release.
