@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -30,14 +31,30 @@ const routes = new Set([
   "/tokens",
 ]);
 
-/** Bound the foreign zfb build independently of the CI job and workspace build. */
-export function runStarterBuild(
+async function checkDevRoutes(port, signal) {
+  for (const route of ["/components", "/components/preview"]) {
+    while (!signal.aborted) {
+      try {
+        const response = await fetch(`http://127.0.0.1:${port}${route}`, { signal });
+        await response.body?.cancel();
+        if (response.ok) break;
+      } catch {
+        // The dev server may still be starting.
+      }
+      await delay(500, undefined, { signal });
+    }
+  }
+}
+
+/** Bound each foreign CLI separately from the CI job and workspace build. */
+export function runStarterProbe(
   cwd,
   {
-    timeoutMs = 240_000,
+    devPort,
+    timeoutMs = devPort ? 300_000 : 240_000,
     graceMs = 2_000,
     command = join(cwd, "node_modules/.bin/zfb"),
-    args = ["build", "--timing"],
+    args = devPort ? ["dev", "--port", String(devPort)] : ["build", "--timing"],
     report = console.log,
     signals = process,
   } = {},
@@ -54,7 +71,7 @@ export function runStarterBuild(
   let unregistered = false;
   const summary = () =>
     [
-      "[starter build]",
+      devPort ? "[starter dev]" : "[starter build]",
       "elapsed_ms=" + elapsed(),
       "phase=" + phase,
       "last_route=" + route,
@@ -86,6 +103,8 @@ export function runStarterBuild(
       });
     }
 
+    const controller = new AbortController();
+    let served = false;
     let failure;
     let escalation;
     let finished = false;
@@ -112,6 +131,7 @@ export function runStarterBuild(
     function finish() {
       if (finished) return;
       finished = true;
+      controller.abort();
       clearTimeout(deadline);
       clearInterval(heartbeat);
       clearTimeout(escalation);
@@ -124,8 +144,10 @@ export function runStarterBuild(
     }
 
     function stop(reason, signal) {
-      if (failure) return;
-      failure = new Error(summary() + " " + reason);
+      if (finished) return;
+      if (reason) failure ??= new Error(summary() + " " + reason);
+      if (escalation) return;
+      controller.abort();
       // Keep the failure even if a signal handler exits zero. A grandchild
       // can hold a pipe open, or survive after both pipes have closed.
       group(signal);
@@ -137,9 +159,22 @@ export function runStarterBuild(
       }, graceMs);
     }
 
+    if (devPort) {
+      checkDevRoutes(devPort, controller.signal).then(
+        () => {
+          if (controller.signal.aborted) return;
+          served = true;
+          stop(null, "SIGINT");
+        },
+        () => stop("dev check failed", "SIGTERM"),
+      );
+    }
+
     child.once("error", () => stop("could not start", "SIGTERM"));
     child.once("exit", (code, signal) => {
-      if (code !== 0) stop(signal ? "signal " + signal : "exit " + code, "SIGTERM");
+      if (served) return;
+      if (devPort) stop("exited before serving both routes", "SIGTERM");
+      else if (code !== 0) stop(signal ? "signal " + signal : "exit " + code, "SIGTERM");
       else if (group(0)) stop("left running descendants", "SIGTERM");
     });
     child.once("close", () => {

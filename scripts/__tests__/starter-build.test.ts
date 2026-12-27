@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
-import { runStarterBuild } from "../lib/starter-build.mjs";
+import { runStarterProbe } from "../lib/starter-build.mjs";
 
 function run(source: string, options = {}) {
-  return runStarterBuild(process.cwd(), {
+  return runStarterProbe(process.cwd(), {
     command: process.execPath,
     args: ["-e", source],
     timeoutMs: 3_000,
@@ -39,6 +39,10 @@ describe.skipIf(process.platform === "win32")("packed starter build", () => {
     await expect(run("", { command: "./nonexistent-starter-test" })).rejects.toThrow(
       "could not start",
     );
+  });
+
+  it("rejects a dev server that exits zero before answering", async () => {
+    await expect(run("process.exit(0)", { devPort: 1 })).rejects.toThrow("exited before serving");
   });
 
   it("does not turn an interrupt into success when the child traps it", async () => {
@@ -76,7 +80,7 @@ describe.skipIf(process.platform === "win32")("packed starter build", () => {
         setInterval(() => {}, 1000);
       `;
       await expect(
-        runStarterBuild(cwd, {
+        runStarterProbe(cwd, {
           command: process.execPath,
           args: ["-e", source],
           timeoutMs: 1_000,

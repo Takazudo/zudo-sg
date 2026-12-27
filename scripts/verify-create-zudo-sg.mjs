@@ -11,7 +11,7 @@
 // --published-engine leaves that dependency exactly as shipped for the release
 // gate.
 
-import { runStarterBuild } from "./lib/starter-build.mjs";
+import { runStarterProbe } from "./lib/starter-build.mjs";
 import { spawn } from "node:child_process";
 import { JSDOM } from "jsdom";
 import { createServer } from "node:net";
@@ -121,31 +121,6 @@ function freePort() {
       server.close(() => resolvePort(typeof address === "object" && address ? address.port : 0));
     });
   });
-}
-
-async function waitForOk(url, timeoutMs, child, log) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    if (child.spawnError) fail(`zfb dev could not start: ${child.spawnError.message}`);
-    if (child.exitCode !== null) fail(`zfb dev exited (${child.exitCode}) before answering ${url}:\n${log()}`);
-    try {
-      const response = await fetch(url);
-      if (response.ok) return response;
-    } catch {
-      // zfb is still starting.
-    }
-    await new Promise((resolveDelay) => setTimeout(resolveDelay, 500));
-  }
-  fail(`zfb dev did not answer ${url} within ${timeoutMs}ms:\n${log()}`);
-}
-
-function stopDevServer(child) {
-  if (!child || child.exitCode !== null || child.pid === undefined) return;
-  try {
-    process.kill(-child.pid, "SIGTERM");
-  } catch {
-    child.kill("SIGTERM");
-  }
 }
 
 async function listFiles(directory) {
@@ -462,7 +437,7 @@ async function assertGeneratedTokenManifest(hostDir) {
 
 async function verifyStarterBuild(hostDir, base) {
   console.log(`Building packed starter at ${base}`);
-  await runStarterBuild(hostDir);
+  await runStarterProbe(hostDir);
   const dist = path.join(hostDir, "dist");
   for (const file of [
     "index.html", "docs/getting-started/index.html", "components/index.html",
@@ -552,44 +527,6 @@ async function assertInternalLinks(hostDir) {
   console.log("OK — built dist has no broken internal links.");
 }
 
-async function bootDev(hostDir) {
-  const port = await freePort();
-  let log = "";
-  let spawnError;
-  const devServer = spawn(
-    packageManager[0],
-    [...packageManager.slice(1), "exec", "zfb", "dev", "--port", String(port)],
-    {
-      cwd: hostDir,
-      env: { ...process.env, CI: process.env.CI ?? "true", NO_COLOR: "1" },
-      detached: true,
-      stdio: ["ignore", "pipe", "pipe"],
-    },
-  );
-  devServer.once("error", (error) => {
-    spawnError = error;
-    devServer.spawnError = error;
-    log += `\n${error.message}`;
-  });
-  devServer.stdout?.on("data", (chunk) => {
-    log += String(chunk);
-  });
-  devServer.stderr?.on("data", (chunk) => {
-    log += String(chunk);
-  });
-
-  try {
-    const origin = `http://127.0.0.1:${port}`;
-    if (spawnError) fail(`zfb dev could not start: ${spawnError.message}`);
-    await waitForOk(`${origin}/components`, 300_000, devServer, () => log);
-    await waitForOk(`${origin}/components/preview`, 300_000, devServer, () => log);
-    assert(devServer.exitCode === null, `zfb dev exited unexpectedly after serving routes (${devServer.exitCode}):\n${log}`);
-    console.log("OK — zfb dev booted once and served the injected routes under base \"/\".");
-  } finally {
-    stopDevServer(devServer);
-  }
-}
-
 async function main() {
   const artifacts = await mkdtemp(path.join(os.tmpdir(), "create-zudo-sg-pack-"));
   const extraction = await mkdtemp(path.join(os.tmpdir(), "create-zudo-sg-extract-"));
@@ -669,7 +606,8 @@ async function main() {
     await run("pnpm", ["gen-registry"], frozenHostDir);
     await run("pnpm", ["gen-token-manifest"], frozenHostDir);
     await verifyStarterBuild(frozenHostDir, "/reference/");
-    await bootDev(hostDir);
+    await runStarterProbe(hostDir, { devPort: await freePort() });
+    console.log("OK — zfb dev served both injected routes and stopped.");
 
     console.log(`OK — packed create-zudo-sg generated and booted a foreign host${publishedEngine ? " with the published engine range" : " with the local engine tarball"}.`);
   } finally {
