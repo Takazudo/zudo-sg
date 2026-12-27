@@ -11,6 +11,7 @@
 // --published-engine leaves that dependency exactly as shipped for the release
 // gate.
 
+import { runStarterBuild } from "./lib/starter-build.mjs";
 import { spawn } from "node:child_process";
 import { JSDOM } from "jsdom";
 import { createServer } from "node:net";
@@ -22,6 +23,7 @@ import {
   readdir,
   realpath,
   rm,
+  stat,
   writeFile,
 } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -80,40 +82,6 @@ function run(command, commandArgs, cwd, options = {}) {
       reject(
         new Error(
           `${command} ${commandArgs.join(" ")} failed (${signal ? `signal ${signal}` : `exit code ${code}`})`,
-        ),
-      );
-    });
-  });
-}
-
-/** Run a command while streaming and returning stdout/stderr for assertions. */
-function runStreamed(command, commandArgs, cwd, options = {}) {
-  const env = options.env ?? { ...process.env, CI: process.env.CI ?? "true" };
-  return new Promise((resolvePromise, reject) => {
-    let output = "";
-    const child = spawn(command, commandArgs, {
-      cwd,
-      env,
-      detached: options.detached ?? false,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    child.stdout?.on("data", (chunk) => {
-      output += String(chunk);
-      process.stdout.write(chunk);
-    });
-    child.stderr?.on("data", (chunk) => {
-      output += String(chunk);
-      process.stderr.write(chunk);
-    });
-    child.on("error", (error) => reject(new Error(`${command} could not start: ${error.message}`)));
-    child.on("close", (code, signal) => {
-      if (code === 0) {
-        resolvePromise(output);
-        return;
-      }
-      reject(
-        new Error(
-          `${command} ${commandArgs.join(" ")} failed (${signal ? `signal ${signal}` : `exit code ${code}`}):\n${output}`,
         ),
       );
     });
@@ -492,19 +460,46 @@ async function assertGeneratedTokenManifest(hostDir) {
   console.log("OK — generated token manifest is populated with spacing and palette tokens.");
 }
 
+async function verifyStarterBuild(hostDir, base) {
+  console.log(`Building packed starter at ${base}`);
+  await runStarterBuild(hostDir);
+  const dist = path.join(hostDir, "dist");
+  for (const file of [
+    "index.html", "docs/getting-started/index.html", "components/index.html",
+    "components/button/index.html", "components/preview/index.html", "tokens/index.html", "404.html",
+  ]) {
+    const dom = new JSDOM(await readFile(path.join(dist, file), "utf8"));
+    const doc = dom.window.document;
+    try {
+      assert(doc.doctype && doc.body.childElementCount, `missing HTML at ${base}${file}`);
+      if (file === "components/button/index.html") {
+        const src = doc.querySelector("iframe")?.getAttribute("src");
+        assert(src?.startsWith(`${base}components/preview?`), `wrong preview base at ${base}${file}`);
+        assert(new URL(src, "https://fixture.invalid").searchParams.get("slug") === "button",
+          "preview iframe does not select the Button story");
+      }
+      if (file === "components/preview/index.html") {
+        assert(doc.documentElement.hasAttribute("data-sg-preview-doc"), "missing preview document");
+        assert(doc.querySelector(`link[rel="stylesheet"][href="${base}_zudo-sg/preview.css"]`),
+          `missing standalone preview stylesheet at ${base}`);
+      }
+      const assets = doc.querySelectorAll('link[rel="stylesheet"][href], script[src]');
+      assert(assets.length > 0, `missing assets at ${base}${file}`);
+      for (const asset of assets) {
+        const url = asset.getAttribute("href") ?? asset.getAttribute("src");
+        assert(url.startsWith(base) && !url.startsWith("//"), `unexpected asset base at ${base}${file}`);
+        const relative = new URL(url, "https://fixture.invalid").pathname.slice(base.length);
+        assert((await stat(path.join(dist, relative))).size > 0, `empty asset at ${base}${file}`);
+      }
+    } finally {
+      dom.window.close();
+    }
+  }
+  console.log(`OK — HTML, preview iframe and assets at ${base}`);
+}
+
 async function assertBuildRoutes(hostDir) {
   const distDir = path.join(hostDir, "dist");
-  const routeFiles = [
-    "index.html",
-    "components/index.html",
-    "components/preview/index.html",
-    "tokens/index.html",
-    "_zudo-sg/preview.css",
-  ];
-  for (const relative of routeFiles) {
-    assert(existsSync(path.join(distDir, relative)), `missing built route or asset under base "/": dist/${relative}`);
-  }
-
   const homepage = new JSDOM(await readFile(path.join(distDir, "index.html"), "utf8")).window.document;
   const shell = homepage.querySelector("main");
   assert(shell?.classList.contains("px-hsp-lg") && shell.classList.contains("gap-vsp-lg"),
@@ -541,10 +536,6 @@ async function assertBuildRoutes(hostDir) {
   }
 
   const preview = await readFile(path.join(distDir, "components/preview/index.html"), "utf8");
-  assert(
-    /href=(?:"|')?\/_zudo-sg\/preview\.css(?:"|')?/u.test(preview),
-    "preview route does not link the base-/ standalone /_zudo-sg/preview.css",
-  );
   assert(!preview.includes("/styleguide/"), 'preview route contains a stale /styleguide/ link under base "/"');
   console.log(`OK — built /components, 8 component details including both scaffolds, /components/preview, /tokens, and /_zudo-sg/preview.css.`);
 }
@@ -665,16 +656,19 @@ async function main() {
 
     await assertNewComponentScaffolds(hostDir);
 
-    console.log("zfb build");
-    const buildLog = await runStreamed(
-      packageManager[0],
-      [...packageManager.slice(1), "exec", "zfb", "build"],
-      hostDir,
-    );
-    assert(!/has no matching registry entry/u.test(buildLog), "zfb build logged an unregistered island marker");
-
+    await verifyStarterBuild(hostDir, "/");
     await assertBuildRoutes(hostDir);
     await assertInternalLinks(hostDir);
+    // Exercise a non-root mount in the independent frozen consumer. Never
+    // edit the generated workspace template or share a build lock.
+    const configPath = path.join(frozenHostDir, "zfb.config.ts");
+    const config = await readFile(configPath, "utf8");
+    const mounted = config.replace('base: "/"', 'base: "/reference/"');
+    assert(mounted !== config, "starter config no longer declares its root base");
+    await writeFile(configPath, mounted);
+    await run("pnpm", ["gen-registry"], frozenHostDir);
+    await run("pnpm", ["gen-token-manifest"], frozenHostDir);
+    await verifyStarterBuild(frozenHostDir, "/reference/");
     await bootDev(hostDir);
 
     console.log(`OK — packed create-zudo-sg generated and booted a foreign host${publishedEngine ? " with the published engine range" : " with the local engine tarball"}.`);

@@ -175,6 +175,36 @@ proofs before `check-pack` and package publication. Running any verifier locally
 does not publish a package or deploy a site. Full local packed/browser runs use
 the machine-wide heavy guard, like other browser suites.
 
+### Troubleshooting a stalled starter build
+
+`pnpm verify:create-zudo-sg` runs the installed starter CLI twice, once at
+`/` and once at `/reference/` in the separate frozen install. Each build
+has a four-minute budget on the POSIX runner. Three cold starter builds
+took 14–23 seconds on Linux with four CPUs and 16 GiB of RAM (Node 26.15.0,
+pnpm 12.29.0). This leaves over ten times the slowest clean sample per build
+and room for setup and the dev proof in the existing 20-minute job.
+
+The verifier reports phase starts and a heartbeat every 30 seconds. The last
+package route is a declaration, not a rendering stack trace. A lock file can
+remain after a successful build. Check the actual owner before concluding
+that another build is waiting. Never delete an active lock. Timeout or
+interruption fails the proof even if the child exits zero. The verifier
+signals only its own CLI process group and escalates after two seconds.
+
+For full local diagnostics, use a fresh generated host. Finish generation
+before starting the build and keep each concurrent trial in its own directory.
+
+```bash
+pnpm gen-registry
+pnpm gen-token-manifest
+ZFB_BUILD_TIMING=1 pnpm exec zfb build --timing
+```
+
+Compare with `pnpm build` in the starter, which runs `zfb build` directly.
+The workspace root instead runs `scripts/run-root-build.mjs`, which checks
+the engine build and image diagnostics. Keep raw logs private. Share only
+the phase, elapsed time, diagnostic code and output status.
+
 ### Duplicate CodeMirror and Lezer copies
 
 `pnpm verify:retained-lezer-lock` builds three packed hosts side by side and checks
