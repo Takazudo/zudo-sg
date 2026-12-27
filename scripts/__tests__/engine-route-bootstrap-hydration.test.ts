@@ -7,7 +7,7 @@ import EngineRoutePreviewTokenPanelBootstrap from "../../fixtures/engine-host/pa
 
 const bootstrap = vi.hoisted(() => ({ native: vi.fn(), toggle: vi.fn() }));
 vi.mock("@takazudo/zudo-doc/design-token-panel-bootstrap", () => ({ bootstrapDesignTokenPanel: bootstrap.native }));
-vi.mock("virtual:zudo-sg-preview-token-panel", () => ({ tabs: [], applyEndpoint: undefined, applyRouting: undefined }));
+vi.mock("virtual:zudo-sg-preview-token-panel", () => ({ tabs: [], variants: undefined, applyEndpoint: undefined, applyRouting: undefined }));
 
 type CaptureWindow = Window & { __sgPreviewTokenPanelCapture?: { ready: boolean; listener: EventListener } };
 afterEach(() => {
