@@ -13,7 +13,7 @@
 
 import type { TabConfig, TierConfig, TierItem, TokenDef } from "@takazudo/zdtp";
 import type { DashboardPreviewKind } from "@takazudo/zdtp/dashboard";
-import type { GeneratedTokenGroups, GeneratedTokenGroup, TokenCategory } from "../token-spec.js";
+import type { GeneratedTokenGroups, GeneratedTokenGroup, TokenCategory, TokenVariant } from "../token-spec.js";
 
 /**
  * Tier-1 raw palette color — a plain name/value descriptor (NOT `TokenDef`)
@@ -48,6 +48,7 @@ export interface UiDesignTokensManifest {
   fontTokens: readonly HostToken[];
   sizeTokens: readonly HostToken[];
   groups?: GeneratedTokenGroups;
+  variants?: readonly TokenVariant[];
 }
 
 // ---------------------------------------------------------------------------

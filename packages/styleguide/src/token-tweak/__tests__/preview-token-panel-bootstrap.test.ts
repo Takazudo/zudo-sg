@@ -29,6 +29,7 @@ vi.mock("virtual:zudo-sg-preview-token-panel", () => ({
   get tabs() {
     return mocks.tabs;
   },
+  variants: undefined,
   applyEndpoint: "/__zdtp/apply",
   applyRouting: { palette: "colors.css" },
 }));

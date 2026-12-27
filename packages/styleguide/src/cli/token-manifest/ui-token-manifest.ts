@@ -8,8 +8,9 @@
 // The tables below were ported from the host's former
 // `scripts/lib/ui-token-manifest.mjs`; they describe the bundled demo only.
 
-import { parseCssCustomProperties } from "./css-var-parser.js";
-import type { GeneratedTokenGroups, HostTokenSpec, HostTokensSpec, TokenCategory, TokenControl, TokenPreview } from "../../token-spec.js";
+import { scopedWrites } from "../../token-tweak/scoped-writes.js";
+import { parseCssCustomProperties, parseScopedProperties } from "./css-var-parser.js";
+import type { GeneratedTokenGroups, HostTokenSpec, HostTokensSpec, TokenVariant, TokenManifestMode, TokenCategory, TokenControl, TokenPreview } from "../../token-spec.js";
 
 // ---------------------------------------------------------------------------
 // id / label derivation — same rule for every token, see comments inline.
@@ -56,7 +57,7 @@ export interface TokenSpec {
   group: string;
   step?: number;
   unit?: string;
-  control?: string;
+  control?: TokenControl;
   options?: string[];
   pill?: { value: string; customDefault: string };
   note?: string;
@@ -70,7 +71,7 @@ export interface BuiltToken {
   default: string;
   step?: number;
   unit?: string;
-  control?: string;
+  control?: TokenControl;
   options?: string[];
   pill?: { value: string; customDefault: string };
   note?: string;
@@ -275,6 +276,7 @@ export interface UiTokenManifest {
   sizeTokens: BuiltToken[];
   /** Present only for a supplied host spec. */
   groups?: GeneratedTokenGroups;
+  variants?: TokenVariant[];
 }
 
 const CATEGORIES: TokenCategory[] = ["palette", "color", "spacing", "font", "size"];
@@ -338,11 +340,16 @@ function validateToken(token: unknown, path: string, category: TokenCategory): a
   }
 }
 
-function buildHostManifest(spec: HostTokensSpec, tokenVars: Map<string, string>, colorVars: Map<string, string>): UiTokenManifest {
+function buildHostManifest(
+  spec: HostTokensSpec,
+  tokenVars: ReadonlyMap<string, string> | ReturnType<typeof parseScopedProperties>,
+  colorVars: ReadonlyMap<string, string> | ReturnType<typeof parseScopedProperties>,
+): UiTokenManifest {
   if (!record(spec)) specError("", "expected an object of category group arrays");
   for (const key of Object.keys(spec)) if (!CATEGORIES.includes(key as TokenCategory)) specError(key, "unknown category");
   const groups: GeneratedTokenGroups = { palette: [], color: [], spacing: [], font: [], size: [] };
   const result: UiTokenManifest = { paletteColors: [], colorTokens: [], spacingTokens: [], fontTokens: [], sizeTokens: [], groups };
+  if ("select" in tokenVars) result.variants = [];
   const usedIds = new Map<string, string>();
   const usedVars = new Map<string, string>();
   for (const category of CATEGORIES) {
@@ -388,21 +395,33 @@ function buildHostManifest(spec: HostTokensSpec, tokenVars: Map<string, string>,
         usedVars.set(cssVar, tokenPath);
         const sourceVars = category === "palette" || category === "color" ? colorVars : tokenVars;
         if (!sourceVars.has(cssVar)) specError(`${tokenPath}.cssVar`, `${cssVar} was not found in the configured ${category === "palette" || category === "color" ? "colors" : "tokens"} CSS file`);
-        const value = sourceVars.get(cssVar)!;
+        let value: string;
+        let readonly = Boolean(rawToken.readonly);
+        if ("select" in sourceVars) {
+          const { rows, root } = sourceVars.select(cssVar);
+          readonly ||= rows.length !== 1 || !root || root.important;
+          for (const row of rows) result.variants!.push({ ...row, category, group: groupId, readonly });
+          // No unqualified root means there is no value for the legacy arrays.
+          if (!root) return;
+          value = root.value;
+        } else {
+          value = sourceVars.get(cssVar)!;
+        }
         if (category === "palette") {
-          result.paletteColors.push({ name: cssVar.slice(2), cssVar, id, label: rawToken.label ?? labelOf(cssVar), group: groupId, value, ...(rawToken.readonly ? { readonly: true } : {}), ...(rawToken.note ? { note: rawToken.note } : {}) });
+          result.paletteColors.push({ name: cssVar.slice(2), cssVar, id, label: rawToken.label ?? labelOf(cssVar), group: groupId, value, ...(readonly ? { readonly: true } : {}), ...(rawToken.note ? { note: rawToken.note } : {}) });
         } else {
           const built: BuiltToken = { id, cssVar, label: rawToken.label ?? labelOf(cssVar), group: groupId, default: value,
             step: rawToken.step ?? 1, unit: rawToken.unit ?? "", ...(rawToken.control || category === "color" ? { control } : {}),
             ...(rawToken.units ? { units: rawToken.units } : {}), ...(rawToken.options ? { options: rawToken.options } : {}),
             ...(rawToken.pill ? { pill: rawToken.pill } : {}), ...(rawToken.note ? { note: rawToken.note } : {}),
             ...(kind === "number" ? { valueKind: "number" as const } : {}),
-            ...(rawToken.readonly ? { readonly: true } : {}) };
+            ...(readonly ? { readonly: true } : {}) };
           result[`${category}Tokens` as "colorTokens" | "spacingTokens" | "fontTokens" | "sizeTokens"].push(built);
         }
       });
     });
   }
+  result.variants?.sort((a, b) => a.order - b.order);
   return result;
 }
 
@@ -413,13 +432,58 @@ export interface TokenManifestProvenance {
   colorsCssPath: string;
 }
 
+/** Use the same bundled vocabulary when only the parser mode changes. */
+function bundledSpec(): HostTokensSpec {
+  const groupById = (specs: TokenSpec[]) => {
+    const groups = new Map<string, HostTokenSpec[]>();
+    for (const { group, control, ...token } of specs) {
+      const tokens = groups.get(group) ?? [];
+      tokens.push({ ...token, control });
+      groups.set(group, tokens);
+    }
+    return Array.from(groups, ([id, tokens]) => ({ id, label: id, tokens }));
+  };
+  return {
+    palette: [{ id: "palette", label: "Palette", tokens: PALETTE_NAMES.map(name => ({ cssVar: "--palette-" + name })) }],
+    color: groupById(COLOR_SPECS),
+    spacing: groupById(SPACING_SPECS),
+    font: groupById(FONT_SPECS),
+    size: groupById(SIZE_SPECS),
+  };
+}
+
+export function scopedSourcePath(path: string): string {
+  const file = normalizeProvenancePath(path);
+  if (!file || /^(?:\/|[a-z]:)/i.test(file) || file.split("/").includes("..") || /[\r\n]|\*\//.test(file)) {
+    throw new Error("tokens.cssFiles must use project-relative paths in scoped mode");
+  }
+  return file;
+}
+
 /**
  * Parse `tokensCss` (the components root's main tokens file) and
  * `colorsCss` (its colors file) and build the full manifest data — the same
  * shape as the arrays exported by the generated manifest, minus the TS
  * syntax.
  */
-export function buildUiTokenManifest({ tokensCss, colorsCss, spec }: { tokensCss: string; colorsCss: string; spec?: HostTokensSpec }): UiTokenManifest {
+export function buildUiTokenManifest({
+  tokensCss, colorsCss, spec, mode = "strict", provenance,
+}: {
+  tokensCss: string;
+  colorsCss: string;
+  spec?: HostTokensSpec;
+  mode?: TokenManifestMode;
+  provenance?: TokenManifestProvenance;
+}): UiTokenManifest {
+  if (mode === "scoped") {
+    const tokens = scopedSourcePath(provenance?.tokensCssPath ?? "tokens.css");
+    const colors = scopedSourcePath(provenance?.colorsCssPath ?? "colors.css");
+    const files = [{ file: tokens, css: tokensCss }];
+    if (tokens !== colors) files.push({ file: colors, css: colorsCss });
+    const scoped = parseScopedProperties(files);
+    return buildHostManifest(spec ?? bundledSpec(), scoped, scoped);
+  }
+  if (mode !== "strict") throw new Error('tokens.mode must be "strict" or "scoped"');
   const tokenVars = parseCssCustomProperties(tokensCss);
   const colorVars = parseCssCustomProperties(colorsCss);
   if (spec !== undefined) return buildHostManifest(spec, tokenVars, colorVars);
@@ -483,12 +547,33 @@ export function renderUiTokenManifestFile(
   manifest: UiTokenManifest,
   provenance: TokenManifestProvenance,
 ): string {
-  const tokensCssPath = normalizeProvenancePath(provenance.tokensCssPath);
-  const colorsCssPath = normalizeProvenancePath(provenance.colorsCssPath);
+  // Direct callers may supply their own rows. Validate the serialized metadata
+  // and enforce the same write policy even if a caller dropped a readonly flag.
+  if (manifest.variants) {
+    const writable = scopedWrites(manifest.variants)!;
+    for (const row of manifest.variants) scopedSourcePath(row.source.file);
+    const guard = <T extends BuiltToken | PaletteEntry>(row: T) =>
+      row.cssVar && writable(row.cssVar) ? row : { ...row, readonly: true };
+    manifest = {
+      ...manifest,
+      variants: manifest.variants.map(row => ({ ...row, readonly: !writable(row.cssVar) })),
+      paletteColors: manifest.paletteColors.map(guard),
+      colorTokens: manifest.colorTokens.map(guard),
+      spacingTokens: manifest.spacingTokens.map(guard),
+      fontTokens: manifest.fontTokens.map(guard),
+      sizeTokens: manifest.sizeTokens.map(guard),
+    };
+  }
+  const sourcePath = manifest.variants ? scopedSourcePath : normalizeProvenancePath;
+  const tokensCssPath = sourcePath(provenance.tokensCssPath);
+  const colorsCssPath = sourcePath(provenance.colorsCssPath);
   const sourceOfTruth =
     tokensCssPath === colorsCssPath
       ? `\`${tokensCssPath}\``
       : `\`${tokensCssPath}\` and \`${colorsCssPath}\``;
+  const variants = manifest.variants
+    ? `\nexport const UI_TOKEN_VARIANTS: readonly import("@takazudo/zudo-sg/config").TokenVariant[] = ${JSON.stringify(manifest.variants, null, 2)};\n`
+    : "";
   const custom = manifest.groups !== undefined;
   const paletteLines = manifest.paletteColors.map((entry) => renderPaletteEntry(entry, custom)).join("\n");
   const colorLines = manifest.colorTokens.map((t) => renderTokenDefObject(t, 2, custom)).join("\n");
@@ -637,5 +722,5 @@ ${sizeLines}
 
 /** Ordered groups for all five categories; omitted categories are empty. */
 export const UI_TOKEN_GROUPS: GeneratedTokenGroups = ${JSON.stringify(manifest.groups, null, 2)};
-`;
+${variants}`;
 }

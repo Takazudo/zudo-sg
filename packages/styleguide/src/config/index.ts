@@ -15,9 +15,9 @@ import {
 } from "../registry/component-docs.js";
 import { DEFAULT_PREVIEW_CSS_URL } from "../sg-context.js";
 import { isPreviewTokenPanelWired, isTokensRouteEnabled, resolveSgRoutes, type SgRoutes, type SgRoutesOption } from "../sg-routes.js";
-import type { HostTokensSpec } from "../token-spec.js";
+import type { HostTokensSpec, TokenManifestMode } from "../token-spec.js";
 import { PREVIEW_TOKEN_PANEL_CAPTURE_SCRIPT } from "../token-tweak/preview-token-panel-capture.js";
-export type { HostTokensSpec, HostTokenGroupSpec, HostTokenSpec, TokenPreview, TokenControl, GeneratedTokenGroups, GeneratedTokenGroup } from "../token-spec.js";
+export type { TokenManifestMode, TokenVariant, TokenCategory, HostTokensSpec, HostTokenGroupSpec, HostTokenSpec, TokenPreview, TokenControl, GeneratedTokenGroups, GeneratedTokenGroup } from "../token-spec.js";
 
 export const ROUTES_PLUGIN_NAME = "@takazudo/zudo-sg/plugins/routes";
 export const PREVIEW_CSS_PLUGIN_NAME = "@takazudo/zudo-sg/plugins/preview-css";
@@ -107,7 +107,7 @@ export interface ZudoSgComposeBaseOptions {
    */
   chromeDefaults?: boolean;
   /** `tokens.manifestOut` feeds the `/tokens` route's dashboards (routes plugin `tokensManifestModule`). */
-  tokens?: { manifestOut?: string; cssFiles?: readonly string[]; spec?: HostTokensSpec };
+  tokens?: { manifestOut?: string; cssFiles?: readonly string[]; mode?: TokenManifestMode; spec?: HostTokensSpec };
   /**
    * `@takazudo/zudo-sg/plugins/zdtp-apply-proxy` options
    * (`{ routingFile, writeRoot, tabsModule? }`). Omitted → the plugin is still
@@ -406,7 +406,10 @@ export function zudoSg(options: ZudoSgComposeOptions): ZudoSgFragment {
     },
     {
       name: ZDTP_APPLY_PROXY_PLUGIN_NAME,
-      options: options.zdtpApplyProxy ? definedOnly({ ...options.zdtpApplyProxy }) : {},
+      // The file writer addresses a name only. Never register it for scoped CSS.
+      options: options.tokens?.mode === "scoped"
+        ? definedOnly({ tabsModule: options.zdtpApplyProxy?.tabsModule, scopedManifest: options.tokens.manifestOut })
+        : options.zdtpApplyProxy ? definedOnly({ ...options.zdtpApplyProxy }) : {},
     },
   ];
 

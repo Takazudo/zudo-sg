@@ -622,3 +622,11 @@ describe("zudoSg() compact collections (#1162)", () => {
     expect(() => zudoSg({ ...OPTIONS, collections } as unknown as ZudoSgComposeOptions)).toThrow(message);
   });
 });
+
+it("does not wire a name-only file writer for a scoped manifest", () => {
+  const { plugins } = zudoSg({ ...OPTIONS, tokens: { ...OPTIONS.tokens, mode: "scoped" } });
+  expect(plugins.find(plugin => plugin.name === ZDTP_APPLY_PROXY_PLUGIN_NAME)?.options).toEqual({
+    tabsModule: OPTIONS.zdtpApplyProxy?.tabsModule,
+    scopedManifest: OPTIONS.tokens?.manifestOut,
+  });
+});

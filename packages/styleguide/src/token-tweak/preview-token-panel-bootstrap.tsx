@@ -13,14 +13,14 @@
 
 import { getScope } from "@takazudo/zfb/zudo-react";
 import type { PanelConfig } from "@takazudo/zdtp";
-import { applyEndpoint, applyRouting, tabs } from "virtual:zudo-sg-preview-token-panel";
+import { applyEndpoint, applyRouting, tabs, variants } from "virtual:zudo-sg-preview-token-panel";
 import { bootstrapPreviewTokenPanel } from "./bootstrap-preview-token-panel.js";
 import { createPreviewTokenPanelConfig } from "./preview-token-panel-config.js";
 
 let config: PanelConfig | undefined;
 
 function getConfig(): PanelConfig {
-  config ??= createPreviewTokenPanelConfig({ tabs: tabs ?? [] }, { applyEndpoint, applyRouting });
+  config ??= createPreviewTokenPanelConfig({ tabs: tabs ?? [], variants }, { applyEndpoint, applyRouting });
   return config;
 }
 

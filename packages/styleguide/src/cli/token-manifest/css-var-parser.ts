@@ -12,7 +12,7 @@
 // parses the ROOT host's own `src/styles/global.css`, not a components-root
 // token file).
 //
-// Deliberately dumb: it does not care which rule/at-rule a declaration lives
+// Strict (default) mode: it does not care which rule/at-rule a declaration lives
 // under (`@theme`, plain `:root`, `:root[data-theme="..."]`, ...). Callers
 // that need to distinguish sources parse each file separately (see
 // ui-token-manifest.ts, which calls this once per CSS file).
@@ -50,4 +50,73 @@ export function parseCssCustomProperties(cssText: string): Map<string, string> {
     vars.set(decl.prop, value);
   });
   return vars;
+}
+
+type Declaration = Omit<import("../../token-spec.js").TokenVariant, "category" | "group" | "readonly">;
+
+/** Parse once per physical input. Delay conflict checks until a name is selected. */
+export function parseScopedProperties(files: readonly { file: string; css: string }[]) {
+  const declarations = new Map<string, Declaration[]>();
+  const places = new Map<Declaration, string>();
+  let order = 0;
+  for (const { file, css } of files) {
+    parse(css).walkDecls((decl) => {
+      if (!decl.prop.startsWith("--")) return;
+      const selectors: string[] = [];
+      const atRules: string[] = [];
+      const layers: string[] = [];
+      const path: string[] = [];
+      for (let node = decl.parent; node && node.type !== "root"; node = node.parent) {
+        if (node.type === "rule") {
+          selectors.unshift(node.selector);
+          path.unshift(node.selector);
+        } else if (node.type === "atrule") {
+          const rule = ("@" + node.name + " " + node.params).trim();
+          atRules.unshift(rule);
+          const layer = node.name.toLowerCase() === "layer";
+          if (layer) layers.unshift(node.params);
+          // Anonymous layers are distinct even when they have identical text.
+          path.unshift(layer && !node.params ? JSON.stringify([file, node.source?.start?.offset]) : rule);
+        }
+      }
+      const start = decl.source!.start!;
+      const entry: Declaration = {
+        cssVar: decl.prop,
+        value: (decl.raws.value?.raw ?? decl.value).trim(),
+        selector: selectors.pop() ?? null,
+        parentSelectors: selectors,
+        atRules,
+        layer: layers.length ? layers.join(".") : null,
+        important: Boolean(decl.important),
+        source: { file, line: start.line, column: start.column },
+        order: order++,
+      };
+      places.set(entry, JSON.stringify(path));
+      const rows = declarations.get(decl.prop) ?? [];
+      rows.push(entry);
+      declarations.set(decl.prop, rows);
+    });
+  }
+  return {
+    has: (name: string) => declarations.has(name),
+    select(name: string) {
+      const unique = new Map<string, Declaration>();
+      for (const entry of declarations.get(name) ?? []) {
+        const key = places.get(entry)!;
+        const existing = unique.get(key);
+        if (existing) {
+          if (existing.value !== entry.value || existing.important !== entry.important) {
+            const location = (d: Declaration) => d.source.file + ":" + d.source.line + ":" + d.source.column;
+            throw new Error(name + " has conflicting declarations in the same scope at " +
+              location(existing) + " and " + location(entry));
+          }
+          continue;
+        }
+        unique.set(key, entry);
+      }
+      const rows = [...unique.values()];
+      const root = rows.find((row) => row.selector === ":root" && !row.parentSelectors.length && !row.atRules.length);
+      return { rows, root };
+    },
+  };
 }

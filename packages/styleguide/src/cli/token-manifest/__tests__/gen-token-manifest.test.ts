@@ -150,3 +150,24 @@ describe("gen-token-manifest with a host spec", () => {
     expect(readFileSync(resolve(sandbox, "manifest.ts"), "utf8")).toBe("prior content");
   });
 });
+
+it("counts scoped-only entries once and rejects conflicts without writing", () => {
+  const path = resolve(sandbox, "layout.css");
+  const output = resolve(sandbox, "manifest.ts");
+  const config: ZudoSgConfig = {
+    ...CONFIG_WITHOUT_TOKENS,
+    tokens: {
+      cssFiles: ["./layout.css", "layout.css"], mode: "scoped", manifestOut: "manifest.ts",
+      spec: { spacing: [{ id: "one", label: "One", tokens: [{ cssVar: "--gap" }] }] },
+    },
+  };
+  writeFileSync(path, ".small { --gap: .25rem; }");
+  expect(runGenTokenManifest(sandbox, config)).toMatchObject({ changed: true, tokenCount: 1 });
+  const text = readFileSync(output, "utf8");
+  expect(text.split("--gap")).toHaveLength(2);
+  expect(text).not.toContain(sandbox);
+  expect(runGenTokenManifest(sandbox, config, { check: true }).changed).toBe(false);
+  writeFileSync(path, ".small { --gap: .25rem; --gap: .5rem; }");
+  expect(() => runGenTokenManifest(sandbox, config)).toThrow(/same scope/);
+  expect(readFileSync(output, "utf8")).toBe(text);
+});

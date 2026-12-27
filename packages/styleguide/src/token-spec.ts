@@ -40,3 +40,23 @@ export interface GeneratedTokenGroup {
   previewBase?: string;
 }
 export type GeneratedTokenGroups = Record<TokenCategory, GeneratedTokenGroup[]>;
+
+export type TokenManifestMode = "strict" | "scoped";
+
+/** One authored declaration. Selectors and conditions are display data only. */
+export interface TokenVariant {
+  cssVar: string;
+  value: string;
+  selector: string | null;
+  /** Outer rules of a nested selector, outermost first. */
+  parentSelectors: string[];
+  atRules: string[];
+  layer: string | null;
+  important: boolean;
+  source: { file: string; line: number; column: number };
+  /** Zero-based custom-property order across the configured CSS files. */
+  order: number;
+  category: TokenCategory;
+  group: string;
+  readonly: boolean;
+}

@@ -15,6 +15,8 @@
 //   parent → iframe : apply-css-vars / clear-css-vars (see preview-iframe-registry.ts)
 //   iframe → parent : ready                            (`onIframeReady` below)
 
+import { scopedWrites } from "./scoped-writes.js";
+import type { TokenVariant } from "../token-spec.js";
 import { isExternalRuntimeIdentity, isNewExternalRuntimeSequence, isSerializableProps, matchesExternalRuntimeIdentity, type ExternalRuntimeIdentity } from "../preview/external-runtime.js";
 
 interface StrictBridgeFields {
@@ -110,7 +112,8 @@ export function sendClearCssVars(
  * any incoming CSS-var batches onto `documentElement.style`. Returns a
  * teardown function. Intended to be called once at iframe boot.
  */
-export function installIframeReceiver(target: Window = window, options: { identity?: () => ExternalRuntimeIdentity | null } = {}): () => void {
+export function installIframeReceiver(target: Window = window, options: { identity?: () => ExternalRuntimeIdentity | null; variants?: readonly TokenVariant[] } = {}): () => void {
+  const writable = scopedWrites(options.variants);
   let lastSequence = -1;
   let acceptedIdentity = "";
   const applied = new Set<string>();
@@ -130,12 +133,20 @@ export function installIframeReceiver(target: Window = window, options: { identi
     }
     if (data.type === "apply-css-vars") {
       const root = target.document.documentElement;
-      for (const [name, value] of data.vars) { root.style.setProperty(name, value); applied.add(name); }
+      for (const [name, value] of data.vars) {
+        if (writable && !writable(name)) continue;
+        root.style.setProperty(name, value);
+        applied.add(name);
+      }
       return;
     }
     if (data.type === "clear-css-vars") {
       const root = target.document.documentElement;
-      for (const name of data.names) { root.style.removeProperty(name); applied.delete(name); }
+      for (const name of data.names) {
+        if (writable && !writable(name)) continue;
+        root.style.removeProperty(name);
+        applied.delete(name);
+      }
       return;
     }
   }

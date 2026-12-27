@@ -1,6 +1,7 @@
 import type { TabConfig } from "@takazudo/zdtp";
 import { Island } from "@takazudo/zfb";
 import type { CSSProperties } from "@takazudo/zfb/zudo-react";
+import ScopedTokenValues from "./scoped-token-values.js";
 import { TokenDashboardMount } from "./token-dashboard-mount.js";
 import { UI_DASHBOARD_PREVIEW_TEXT } from "./ui-token-tabs.js";
 import type { UiDesignTokensManifest } from "./ui-token-tabs.js";
@@ -34,6 +35,25 @@ export function createTokenDashboards(
     : UI_DASHBOARD_PREVIEW_TEXT;
   return (
     <section class="mb-vsp-xl flex flex-col gap-vsp-lg" style={options.chromeStyle}>
+      {manifest.variants && (
+        <section class="mb-vsp-xl" style={{ "overflow-wrap": "anywhere" }} data-sg-scopes>
+          <h2 class="text-xl font-semibold mb-vsp-sm">CSS declarations</h2>
+          <p class="text-sg-muted">Values follow source order. Computed values below reflect this page.</p>
+          <ol>
+            {manifest.variants.map(row => (
+              <li class="my-vsp-sm">
+                <strong>{row.group}</strong> · <code>{row.cssVar}: {row.value}{row.important ? " !important" : ""}</code>
+                {row.readonly && " (read-only)"}
+                <div><code>{[...row.atRules, ...row.parentSelectors, row.selector].filter(Boolean).join(" → ")}</code></div>
+                <div class="text-sg-muted">{row.source.file}:{row.source.line}:{row.source.column}</div>
+              </li>
+            ))}
+          </ol>
+          <Island when="load">
+            <ScopedTokenValues names={[...new Set(manifest.variants.map(row => row.cssVar))]} />
+          </Island>
+        </section>
+      )}
       <div class="max-w-[56rem]">
         <h2 class="mb-vsp-2xs text-xl font-semibold text-sg-fg">Declared defaults</h2>
         <p class="text-sg-muted">

@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ZudoSgConfig } from "../config.js";
-import { buildUiTokenManifest, renderUiTokenManifestFile } from "./ui-token-manifest.js";
+import { buildUiTokenManifest, renderUiTokenManifestFile, scopedSourcePath } from "./ui-token-manifest.js";
 
 export interface GenTokenManifestResult {
   tokenCount: number;
@@ -47,12 +47,18 @@ export function runGenTokenManifest(
   const { tokens } = config;
   if (!tokens) throw new TokensConfigMissingError();
   const [tokensCssPath, colorsCssPath] = tokens.cssFiles;
+  if (tokens.mode === "scoped") {
+    scopedSourcePath(tokensCssPath);
+    scopedSourcePath(colorsCssPath);
+  }
   const tokensCss = readFileSync(resolve(projectRoot, tokensCssPath), "utf8");
   const colorsCss = readFileSync(resolve(projectRoot, colorsCssPath), "utf8");
-  const manifest = buildUiTokenManifest({ tokensCss, colorsCss, spec: tokens.spec });
+  const manifest = buildUiTokenManifest({
+    tokensCss, colorsCss, spec: tokens.spec, mode: tokens.mode, provenance: { tokensCssPath, colorsCssPath },
+  });
   const next = renderUiTokenManifestFile(manifest, { tokensCssPath, colorsCssPath });
 
-  const tokenCount =
+  const tokenCount = manifest.variants ? new Set(manifest.variants.map(row => row.cssVar)).size :
     manifest.paletteColors.length +
     manifest.colorTokens.length +
     manifest.spacingTokens.length +

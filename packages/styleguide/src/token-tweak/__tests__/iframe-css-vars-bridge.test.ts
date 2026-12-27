@@ -159,3 +159,32 @@ describe("senders", () => {
     expect(() => sendClearCssVars({ contentWindow: null } as HTMLIFrameElement, ["--a"])).not.toThrow();
   });
 });
+
+it("guards mixed serialized writes and clears in a scoped preview", () => {
+  const root = document.documentElement;
+  const row = {
+    cssVar: "--sample", value: "1px", selector: ":root", parentSelectors: [], atRules: [],
+    layer: null, important: false, source: { file: "ui.css", line: 1, column: 1 },
+    category: "spacing" as const, order: 0, group: "layout", readonly: false,
+  };
+  const stop = installIframeReceiver(window, { variants: [
+    row, { ...row, selector: ".small" }, { ...row, cssVar: "--safe" }, { ...row, cssVar: "--locked", readonly: true },
+  ] });
+  try {
+    root.style.setProperty("--sample", "1px");
+    dispatchMessage({
+      source: BRIDGE_SOURCE, type: "apply-css-vars",
+      vars: [["--sample", "3px"], ["--safe", "4px"], ["--locked", "5px"], ["--missing", "6px"]],
+    });
+    expect(root.style.getPropertyValue("--sample")).toBe("1px");
+    expect(root.style.getPropertyValue("--locked")).toBe("");
+    expect(root.style.getPropertyValue("--missing")).toBe("");
+    expect(root.style.getPropertyValue("--safe")).toBe("4px");
+    dispatchMessage({ source: BRIDGE_SOURCE, type: "clear-css-vars", names: ["--sample", "--safe"] });
+    expect(root.style.getPropertyValue("--sample")).toBe("1px");
+    expect(root.style.getPropertyValue("--safe")).toBe("");
+  } finally {
+    stop();
+    root.style.removeProperty("--sample");
+  }
+});
