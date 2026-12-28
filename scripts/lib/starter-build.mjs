@@ -107,6 +107,7 @@ export function runStarterProbe(
     let served = false;
     let failure;
     let escalation;
+    let closed = false;
     let finished = false;
     const heartbeat = setInterval(() => report(summary()), 30_000);
     const deadline = setTimeout(() => stop("timeout", "SIGTERM"), timeoutMs);
@@ -150,12 +151,23 @@ export function runStarterProbe(
       controller.abort();
       // Keep the failure even if a signal handler exits zero. A grandchild
       // can hold a pipe open, or survive after both pipes have closed.
-      group(signal);
+      // The CLI forwards SIGINT to its native server. Let it reap that
+      // child on a normal shutdown. Failures still signal the entire group.
+      if (reason) group(signal);
+      else child.kill(signal);
       escalation = setTimeout(() => {
-        group("SIGKILL");
+        // The leader may have closed before its descendants. Recheck the
+        // group before escalating, and never count a forced shutdown as OK.
+        if (group("SIGKILL")) failure ??= new Error(summary() + " forced shutdown");
+        if (closed) return finish();
         child.stdout.destroy();
         child.stderr.destroy();
-        finish();
+        // Normally close follows SIGKILL. Keep a finite failure path if
+        // the OS never confirms that the child was reaped.
+        escalation = setTimeout(() => {
+          failure ??= new Error(summary() + " child did not close");
+          finish();
+        }, graceMs);
       }, graceMs);
     }
 
@@ -172,12 +184,13 @@ export function runStarterProbe(
 
     child.once("error", () => stop("could not start", "SIGTERM"));
     child.once("exit", (code, signal) => {
-      if (served) return;
-      if (devPort) stop("exited before serving both routes", "SIGTERM");
-      else if (code !== 0) stop(signal ? "signal " + signal : "exit " + code, "SIGTERM");
-      else if (group(0)) stop("left running descendants", "SIGTERM");
+      if (devPort && !served) stop("exited before serving both routes", "SIGTERM");
+      else if (code !== 0 && !(served && signal === "SIGINT")) {
+        stop(signal ? "signal " + signal : "exit " + code, "SIGTERM");
+      } else if (!served && group(0)) stop("left running descendants", "SIGTERM");
     });
     child.once("close", () => {
+      closed = true;
       if (escalation && group(0)) return;
       if (unregistered && !failure) failure = new Error(summary() + " unregistered island marker");
       finish();

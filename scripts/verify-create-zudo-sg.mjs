@@ -17,13 +17,14 @@ import { JSDOM } from "jsdom";
 import { createServer } from "node:net";
 import {
   cp,
+  lstat,
   mkdir,
   mkdtemp,
   readFile,
   readdir,
   realpath,
+  rename,
   rm,
-  stat,
   writeFile,
 } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -44,12 +45,6 @@ const RELEASE_AGE_DEPENDENCY_NAMES = [
   "@takazudo/zdtp",
 ];
 const EXACT_SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u;
-
-for (const argument of process.argv.slice(2)) {
-  if (!knownArgs.has(argument)) {
-    throw new Error(`Unknown argument: ${argument}`);
-  }
-}
 
 function fail(message) {
   throw new Error(`[verify create-zudo-sg] ${message}`);
@@ -112,7 +107,7 @@ function runCapture(command, commandArgs, cwd, options = {}) {
   });
 }
 
-function freePort() {
+export function freePort() {
   return new Promise((resolvePort, reject) => {
     const server = createServer();
     server.once("error", reject);
@@ -435,15 +430,25 @@ async function assertGeneratedTokenManifest(hostDir) {
   console.log("OK — generated token manifest is populated with spacing and palette tokens.");
 }
 
-async function verifyStarterBuild(hostDir, base) {
+export async function verifyStarterBuild(hostDir, base) {
   console.log(`Building packed starter at ${base}`);
-  await runStarterProbe(hostDir);
   const dist = path.join(hostDir, "dist");
+  // Both consumers are disposable fresh installs. Claim an empty directory
+  // exclusively, so a no-op CLI cannot pass on a previous build's output.
+  try {
+    await mkdir(dist);
+  } catch (error) {
+    if (error.code === "EEXIST") fail(`existing dist before starter build at ${base}`);
+    throw error;
+  }
+  await runStarterProbe(hostDir);
   for (const file of [
     "index.html", "docs/getting-started/index.html", "components/index.html",
     "components/button/index.html", "components/preview/index.html", "tokens/index.html", "404.html",
   ]) {
-    const dom = new JSDOM(await readFile(path.join(dist, file), "utf8"));
+    const route = path.join(dist, file);
+    assert((await lstat(route)).isFile(), `invalid HTML file at ${base}${file}`);
+    const dom = new JSDOM(await readFile(route, "utf8"));
     const doc = dom.window.document;
     try {
       assert(doc.doctype && doc.body.childElementCount, `missing HTML at ${base}${file}`);
@@ -464,7 +469,8 @@ async function verifyStarterBuild(hostDir, base) {
         const url = asset.getAttribute("href") ?? asset.getAttribute("src");
         assert(url.startsWith(base) && !url.startsWith("//"), `unexpected asset base at ${base}${file}`);
         const relative = new URL(url, "https://fixture.invalid").pathname.slice(base.length);
-        assert((await stat(path.join(dist, relative))).size > 0, `empty asset at ${base}${file}`);
+        const assetInfo = await lstat(path.join(dist, relative));
+        assert(assetInfo.isFile() && assetInfo.size > 0, `invalid or empty asset at ${base}${file}`);
       }
     } finally {
       dom.window.close();
@@ -528,6 +534,10 @@ async function assertInternalLinks(hostDir) {
 }
 
 async function main() {
+  for (const argument of process.argv.slice(2)) {
+    if (!knownArgs.has(argument)) throw new Error(`Unknown argument: ${argument}`);
+  }
+
   const artifacts = await mkdtemp(path.join(os.tmpdir(), "create-zudo-sg-pack-"));
   const extraction = await mkdtemp(path.join(os.tmpdir(), "create-zudo-sg-extract-"));
   const scratch = await mkdtemp(path.join(os.tmpdir(), "create-zudo-sg-host-"));
@@ -606,6 +616,9 @@ async function main() {
     await run("pnpm", ["gen-registry"], frozenHostDir);
     await run("pnpm", ["gen-token-manifest"], frozenHostDir);
     await verifyStarterBuild(frozenHostDir, "/reference/");
+    // zfb dev can serve the static dist before its renderer starts. Keep
+    // those verified bytes outside the host so both responses come from dev.
+    await rename(path.join(hostDir, "dist"), path.join(scratch, "verified-dist"));
     await runStarterProbe(hostDir, { devPort: await freePort() });
     console.log("OK — zfb dev served both injected routes and stopped.");
 
@@ -613,7 +626,7 @@ async function main() {
   } finally {
     if (keep) {
       console.log(
-        `--keep: left artifacts at ${artifacts}, extraction at ${extraction}, host at ${hostDir ?? scratch}, and frozen host at ${frozenHostDir ?? "(not created)"}.`,
+        `--keep: left artifacts at ${artifacts}, extraction at ${extraction}, host at ${hostDir ?? scratch}, frozen host at ${frozenHostDir ?? "(not created)"}, and verified root output under ${scratch}/verified-dist when available.`,
       );
     } else {
       await rm(artifacts, { recursive: true, force: true });
