@@ -1,8 +1,7 @@
 import type { TokenVariant } from "../token-spec.js";
 
 /** Recheck the declaration set even when callers assemble their own tab data. */
-export function scopedWrites(rows?: readonly TokenVariant[], locked = new Set<string>()) {
-  if (!rows) return locked.size ? (name: string) => !locked.has(name) : undefined;
+function writableNames(rows: readonly TokenVariant[], locked: Set<string>) {
   const allowed = new Set<string>();
   const seen = new Set<string>();
   for (const row of rows) {
@@ -14,7 +13,16 @@ export function scopedWrites(rows?: readonly TokenVariant[], locked = new Set<st
     }
     seen.add(row.cssVar);
   }
-  return (name: string) => name === "color-scheme" || allowed.has(name);
+  return allowed;
+}
+
+function writeFilter(allowed: Set<string> | undefined, locked: Set<string>) {
+  if (allowed) return (name: string) => name === "color-scheme" || allowed.has(name);
+  return locked.size ? (name: string) => !locked.has(name) : undefined;
+}
+
+export function scopedWrites(rows?: readonly TokenVariant[], locked = new Set<string>()) {
+  return writeFilter(rows && writableNames(rows, locked), locked);
 }
 
 /** A host can further restrict a token on any tab, even in strict mode. */
@@ -25,14 +33,27 @@ export interface PreviewTokenPolicy {
   }[];
 }
 
-export function previewWrites({ tabs, variants }: PreviewTokenPolicy) {
+function lockedNames(tabs: PreviewTokenPolicy["tabs"]) {
   const locked = new Set<string>();
   for (const tab of tabs ?? []) {
     for (const tier of tab.tiers) {
       for (const item of tier.items) if (item.readonly) locked.add(item.cssVar);
     }
   }
-  return scopedWrites(variants, locked);
+  return locked;
+}
+
+export function previewWrites({ tabs, variants }: PreviewTokenPolicy) {
+  return scopedWrites(variants, lockedNames(tabs));
+}
+
+/** JSON-safe permissions for the workbench island. Keep tab data and CSS out of its props. */
+export type FrameTokenPolicy = { allow: readonly string[] } | { deny: readonly string[] };
+
+export function buildFrameTokenPolicy({ tabs, variants }: PreviewTokenPolicy): FrameTokenPolicy | undefined {
+  const locked = lockedNames(tabs);
+  if (!variants) return locked.size ? { deny: [...locked] } : undefined;
+  return { allow: [...writableNames(variants, locked)] };
 }
 
 // Independently bundled same-origin previews share the iframe element. Read
@@ -41,8 +62,11 @@ export function previewWrites({ tabs, variants }: PreviewTokenPolicy) {
 const policyKey = Symbol.for("@takazudo/zudo-sg/preview-token-policy");
 type PolicyFrame = Element & { [policyKey]?: (name: string) => boolean };
 
-export function bindFramePolicy(frame: PolicyFrame, policy: PreviewTokenPolicy) {
-  const writable = previewWrites(policy);
+export function bindFramePolicy(frame: PolicyFrame, policy?: FrameTokenPolicy) {
+  const writable = policy && writeFilter(
+    "allow" in policy ? new Set(policy.allow) : undefined,
+    new Set("deny" in policy ? policy.deny : []),
+  );
   if (writable) frame[policyKey] = writable;
   return () => { if (frame[policyKey] === writable) delete frame[policyKey]; };
 }

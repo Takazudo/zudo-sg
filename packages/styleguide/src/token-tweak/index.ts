@@ -4,6 +4,7 @@
 // so this barrel never pulls in the plugin's virtual module, a "use client"
 // module, or zudo-doc's panel bootstrap (preview iframes import this barrel).
 
+export { buildFrameTokenPolicy, type FrameTokenPolicy } from "./scoped-writes.js";
 export {
   BRIDGE_SOURCE,
   installIframeReceiver,

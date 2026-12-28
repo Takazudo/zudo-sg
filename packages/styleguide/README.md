@@ -284,6 +284,13 @@ outside the catalog should pass `{ variants: UI_TOKEN_VARIANTS, tabs }` with
 their other `createExternalPreviewRuntime` options. Local restrictions and
 catalog restrictions both apply across fixture resets.
 
+The public `@takazudo/zudo-sg/preview` entry works without a zfb plugin.
+The configured detail route passes a compact `tokenPolicy` to the workbench.
+Custom hosts rendering `DetailWorkbench` or `VariantFrame` directly can use
+`buildFrameTokenPolicy({ tabs, variants })` from `@takazudo/zudo-sg/token-tweak`
+for that prop. Scoped frames allow only writable token names. Strict frames
+exclude names marked read-only on a tab.
+
 Use `readEffectiveToken(element, "--space-gap")` from
 `@takazudo/zudo-sg/token-dashboard` to read the computed custom property
 on a real element. Pass `"row-gap"` as a third argument to inspect its

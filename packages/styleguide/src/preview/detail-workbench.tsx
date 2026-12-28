@@ -43,7 +43,7 @@ import {
   type Description,
 } from "@takazudo/zfb/zudo-react";
 import type { StoryControl } from "../stories/index.js";
-import VariantFrame from "./variant-frame.js";
+import VariantFrame, { type VariantFrameProps } from "./variant-frame.js";
 import {
   DEFAULT_THEME_MODE,
   DEFAULT_VIEWPORT_ID,
@@ -161,6 +161,8 @@ export interface DetailWorkbenchProps {
   /** Base-prefixed preview route URL, forwarded to every stage (see VariantFrame). */
   previewUrl?: string;
   runtime?: "legacy" | "external-v1";
+  /** Pass the same preview token restrictions to every stage. */
+  tokenPolicy?: VariantFrameProps["tokenPolicy"];
   /** Iframe `sandbox` tokens, forwarded to every stage (see VariantFrame). */
   frameSandbox?: readonly string[];
   /** Iframe `allow` directives, forwarded to every stage (see VariantFrame). */
@@ -200,6 +202,7 @@ export default function DetailWorkbench({
   variants,
   previewUrl,
   runtime = "legacy",
+  tokenPolicy,
   frameSandbox,
   frameAllow,
   selection = { mode: "all" },
@@ -297,6 +300,7 @@ export default function DetailWorkbench({
         viewportId={viewportId}
         previewUrl={previewUrl}
         runtime={runtime}
+        tokenPolicy={tokenPolicy}
         frameSandbox={frameSandbox}
         frameAllow={frameAllow}
         previewParams={previewParams}
@@ -490,6 +494,7 @@ export default function DetailWorkbench({
                 viewportId={viewportId}
                 previewUrl={previewUrl}
                 runtime={runtime}
+                tokenPolicy={tokenPolicy}
                 frameSandbox={frameSandbox}
                 frameAllow={frameAllow}
                 previewParams={previewParams}

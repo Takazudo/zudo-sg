@@ -2,7 +2,7 @@
 import "../../__tests__/dom-test-setup.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createExternalPreviewRuntime, ExternalPreviewError, type ExternalPreviewRuntime, type ExternalPreviewRuntimeOptions } from "../runtime-controller.js";
-import { bindFramePolicy } from "../../token-tweak/scoped-writes.js";
+import { bindFramePolicy, buildFrameTokenPolicy } from "../../token-tweak/scoped-writes.js";
 import type { ExternalFixtureInstance, ExternalFixtureMount, ExternalFixtureMountContext } from "../external-runtime.js";
 
 const runtimes: ExternalPreviewRuntime[] = [];
@@ -303,7 +303,7 @@ it("inherits policy from the registered frame even without local token options",
   vi.stubGlobal("frameElement", frame);
   const runtime = make();
   const style = document.documentElement.style;
-  const unbind = bindFramePolicy(frame, { variants: [] });
+  const unbind = bindFramePolicy(frame, buildFrameTokenPolicy({ variants: [] }));
   try {
     const identity = await runtime.whenStable();
     const fields = { source: "zudo-sg-token-tweak-bridge", identity, vars: [["--other", "5px"]] };
