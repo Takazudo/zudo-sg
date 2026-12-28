@@ -156,12 +156,13 @@ function splitPaletteName(name: string): { family: string; step: string | null }
  */
 function buildPaletteTiers(paletteColors: readonly PaletteColor[]): TierConfig[] {
   const families = new Map<string, TierItem[]>();
-  for (const { name, value } of paletteColors) {
+  for (const { name, value, cssVar, readonly } of paletteColors) {
     const { family } = splitPaletteName(name);
     const items = families.get(family) ?? [];
     items.push({
       id: `palette-${name}`,
-      cssVar: `--palette-${name}`,
+      cssVar: cssVar ?? `--palette-${name}`,
+      ...(readonly ? { readonly: true as const } : {}),
       label: `palette-${name}`,
       default: value,
       type: { kind: "color" as const, format: "oklch" as const },

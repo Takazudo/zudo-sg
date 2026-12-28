@@ -98,3 +98,38 @@ it("enforces readonly on directly serialized multi-scope palette and token rows"
   expect(text).toMatch(/cssVar: "--spacing-gap",[^}]*readonly: true/);
   expect(text).not.toContain('"readonly":false');
 });
+
+it("matches nested and dotted layers across files while retaining the first rule path", () => {
+  const options = {
+    ...input, spec: { color: spec.color },
+    tokensCss: "@layer ui { @layer ink { @media screen { :root { --color-fg: red } } } }",
+    colorsCss: "@media screen { @layer ui.ink { :root { --color-fg: red } } }",
+  };
+  const rows = buildUiTokenManifest(options).variants;
+  expect(rows).toHaveLength(1);
+  expect(rows?.[0]).toMatchObject({
+    layer: "ui.ink", atRules: ["@layer ui", "@layer ink", "@media screen"],
+    source: { file: "styles/layout.css" },
+  });
+  const different = options.colorsCss.replace("red", "blue");
+  expect(() => buildUiTokenManifest({ ...options, colorsCss: different }))
+    .toThrow(/--color-fg.*layout.css:.*theme.css:/);
+  for (const css of [different.replace("ui.ink", "other.ink"), different.replace("screen", "print")]) {
+    expect(buildUiTokenManifest({ ...options, colorsCss: css }).variants).toHaveLength(2);
+  }
+});
+
+it("serializes scoped metadata without groups and keeps the stricter host and variant flags", () => {
+  const result = buildUiTokenManifest(input);
+  const text = renderUiTokenManifestFile({
+    ...result, groups: undefined,
+    spacingTokens: result.spacingTokens.map(row => ({ ...row, readonly: row.cssVar === "--spacing-body" })),
+    variants: result.variants!.map(row => ({ ...row, readonly: false })),
+  }, provenance);
+  expect(text).not.toContain("UI_TOKEN_GROUPS");
+  expect(text).toContain("UI_TOKEN_VARIANTS");
+  expect(text).toMatch(/cssVar: "--spacing-gap",[^}]*readonly: true/);
+  expect(text).toMatch(/cssVar: "--spacing-body",[^}]*readonly: true/);
+  const rows = JSON.parse(text.split("TokenVariant[] = ")[1]!.split(";\n")[0]!);
+  expect(rows).toEqual(result.variants);
+});

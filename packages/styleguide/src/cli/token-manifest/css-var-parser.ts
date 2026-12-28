@@ -73,10 +73,14 @@ export function parseScopedProperties(files: readonly { file: string; css: strin
         } else if (node.type === "atrule") {
           const rule = ("@" + node.name + " " + node.params).trim();
           atRules.unshift(rule);
-          const layer = node.name.toLowerCase() === "layer";
-          if (layer) layers.unshift(node.params);
-          // Anonymous layers are distinct even when they have identical text.
-          path.unshift(layer && !node.params ? JSON.stringify([file, node.source?.start?.offset]) : rule);
+          // A nested layer and its dotted spelling share a cascade layer.
+          // Keep the original at-rules for display and key conditions separately.
+          if (node.name.toLowerCase() === "layer") {
+            layers.unshift(node.params);
+            if (!node.params) path.unshift(JSON.stringify([file, node.source?.start?.offset]));
+          } else {
+            path.unshift(rule);
+          }
         }
       }
       const start = decl.source!.start!;
@@ -91,7 +95,7 @@ export function parseScopedProperties(files: readonly { file: string; css: strin
         source: { file, line: start.line, column: start.column },
         order: order++,
       };
-      places.set(entry, JSON.stringify(path));
+      places.set(entry, JSON.stringify([entry.layer, path]));
       const rows = declarations.get(decl.prop) ?? [];
       rows.push(entry);
       declarations.set(decl.prop, rows);

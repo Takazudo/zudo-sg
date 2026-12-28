@@ -188,3 +188,28 @@ it("guards mixed serialized writes and clears in a scoped preview", () => {
     root.style.removeProperty("--sample");
   }
 });
+
+it.each([false, true])("applies host tab restrictions to direct writes and clears (scoped=%s)", scoped => {
+  const root = document.documentElement;
+  const row = {
+    cssVar: "--tab", value: "1px", selector: ":root", parentSelectors: [], atRules: [],
+    layer: null, important: false, source: { file: "ui.css", line: 1, column: 1 },
+    category: "spacing" as const, order: 0, group: "layout", readonly: false,
+  };
+  const stop = installIframeReceiver(window, {
+    tabs: [{ tiers: [{ items: [{ cssVar: "--tab", readonly: true }] }] }],
+    variants: scoped ? [row, { ...row, cssVar: "--ok" }] : undefined,
+  });
+  try {
+    root.style.setProperty("--tab", "1px");
+    dispatchMessage({ source: BRIDGE_SOURCE, type: "apply-css-vars", vars: [["--tab", "2px"], ["--ok", "3px"]] });
+    expect(root.style.getPropertyValue("--tab")).toBe("1px");
+    expect(root.style.getPropertyValue("--ok")).toBe("3px");
+    dispatchMessage({ source: BRIDGE_SOURCE, type: "clear-css-vars", names: ["--tab", "--ok"] });
+    expect(root.style.getPropertyValue("--tab")).toBe("1px");
+    expect(root.style.getPropertyValue("--ok")).toBe("");
+  } finally {
+    stop();
+    root.style.removeProperty("--tab");
+  }
+});

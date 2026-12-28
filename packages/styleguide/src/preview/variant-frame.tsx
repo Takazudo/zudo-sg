@@ -43,6 +43,8 @@ import {
   unregisterPreviewIframe,
   replayPreviewVars,
 } from "../token-tweak/preview-iframe-registry.js";
+import { tabs, variants } from "virtual:zudo-sg-preview-token-panel";
+import { bindFramePolicy } from "../token-tweak/scoped-writes.js";
 import { registerCssPreview, replayCssToPreview } from "../code-panel/css-injection.js";
 import {
   EXTERNAL_RUNTIME_VERSION, MSG_RESET_FIXTURE, MSG_RUNTIME_ERROR,
@@ -370,10 +372,11 @@ function VariantFrame(props: VariantFrameProps): Description {
   scope.onActivate(() => {
     const iframe = iframeRef.current;
     if (!iframe) return;
+    const removePolicy = bindFramePolicy(iframe, { tabs, variants });
     registerPreviewIframe(iframe, runtime === "external-v1" ? { identity: () => identity } : {});
     const removeCss = registerCssPreview(iframe);
     if (ready) { replayPreviewVars(iframe); replayCssToPreview(iframe); }
-    return () => { unregisterPreviewIframe(iframe); removeCss(); };
+    return () => { unregisterPreviewIframe(iframe); removePolicy(); removeCss(); };
   });
 
   // Push live control values to the iframe.

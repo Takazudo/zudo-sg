@@ -79,7 +79,7 @@ it("omits protected rows from the scoped panel serializer and guards direct sink
     source: { file: "ui.css", line: 1, column: 1 }, group: "inset", category: "spacing" as const,
     important: false, order: 0, layer: null, readonly: false,
   };
-  const variants = [row, { ...row, selector: ".dense" }, { ...row, cssVar: "--corner-card" }];
+  const variants = [row, { ...row, selector: ".dense" }, { ...row, cssVar: "--corner-card" }, { ...row, cssVar: "--brand-500" }];
   const config = createPreviewTokenPanelConfig(
     { tabs: buildUiTokenTabs(host), variants }, { applyEndpoint: "/write" },
   );
@@ -89,10 +89,11 @@ it("omits protected rows from the scoped panel serializer and guards direct sink
   expect(() => assertValidPanelConfig(config)).not.toThrow();
   registerPreviewIframe(frame);
   try {
-    config.applySink!.apply([["--space-inline", "10px"], ["--corner-card", "4px"]]);
+    config.applySink!.apply([["--space-inline", "10px"], ["--corner-card", "4px"], ["--brand-500", "red"]]);
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ vars: [["--corner-card", "4px"]] }), window.location.origin);
+    config.applySink!.clear(["--brand-500", "--corner-card"]);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ names: ["--corner-card"] }), window.location.origin);
   } finally {
-    config.applySink!.clear(["--corner-card"]);
     unregisterPreviewIframe(frame);
     send.mockRestore();
     frame.remove();

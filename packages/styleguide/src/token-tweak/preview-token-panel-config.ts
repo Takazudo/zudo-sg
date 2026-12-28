@@ -30,7 +30,7 @@
 
 import type { PanelConfig, TabConfig } from "@takazudo/zdtp";
 import type { TokenVariant } from "../token-spec.js";
-import { scopedWrites } from "./scoped-writes.js";
+import { previewWrites } from "./scoped-writes.js";
 import { applyPreviewVars, clearPreviewVars } from "./preview-iframe-registry.js";
 
 /** The host's manifest-derived tab set for the preview panel. */
@@ -52,9 +52,9 @@ export function createPreviewTokenPanelConfig(
   manifest: PreviewTokenPanelManifest,
   options: PreviewTokenPanelConfigOptions = {},
 ): PanelConfig {
-  const writable = scopedWrites(manifest.variants);
+  const writable = previewWrites(manifest);
   // Remove ambiguous rows from the serializer's vocabulary, not just the editor.
-  const tabs = writable ? manifest.tabs.map(tab => ({
+  const tabs = manifest.variants && writable ? manifest.tabs.map(tab => ({
     ...tab,
     tiers: tab.tiers.map(tier => ({
       ...tier, items: tier.items.filter(item => !item.readonly && writable(item.cssVar)),
@@ -86,7 +86,7 @@ export function createPreviewTokenPanelConfig(
     // Apply pipeline (zdtp README §3). The pinned zdtp (>=0.4.7) coalesces a
     // mixed Apply by resolved target file; downgrading below 0.4.7 reintroduces
     // the same-file clobber hazard.
-    applyEndpoint: writable ? undefined : options.applyEndpoint,
-    applyRouting: writable ? undefined : options.applyRouting,
+    applyEndpoint: manifest.variants ? undefined : options.applyEndpoint,
+    applyRouting: manifest.variants ? undefined : options.applyRouting,
   };
 }

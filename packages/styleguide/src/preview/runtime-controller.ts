@@ -9,8 +9,9 @@ import {
 } from "./external-runtime.js";
 import { MSG_HEIGHT, MSG_READY, MSG_REQUEST_READY, MSG_SET_THEME, MSG_UPDATE_PROPS, PROTOCOL_VERSION, type PreviewTheme } from "./messages.js";
 import { installIframeReceiver } from "../token-tweak/iframe-css-vars-bridge.js";
+import type { PreviewTokenPolicy } from "../token-tweak/scoped-writes.js";
 
-export interface ExternalPreviewRuntimeOptions {
+export interface ExternalPreviewRuntimeOptions extends PreviewTokenPolicy {
   target?: Window;
   /** Defaults to the document's slug/variant query parameters. */
   identity?: ExternalFixtureIdentity;
@@ -256,7 +257,9 @@ export function createExternalPreviewRuntime(options: ExternalPreviewRuntimeOpti
     } else reset(message.nextGeneration);
   }
   target.addEventListener("message", receive);
-  const removeTokens = installIframeReceiver(target, { identity: () => identity });
+  const removeTokens = installIframeReceiver(target, {
+    identity: () => identity, tabs: options.tabs, variants: options.variants,
+  });
   const observer = new (target as Window & typeof globalThis).ResizeObserver(reportHeight);
   observer.observe(target.document.body);
   // Disposal reports its diagnostic; consume the rejection for this event path.

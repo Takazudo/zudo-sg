@@ -263,7 +263,10 @@ inputs are searched for each name. Repeating a file reads its declarations
 once. Each row preserves `cssVar`, `value`, `important`, `selector`,
 `parentSelectors`, outermost-first `atRules`, `layer`, `category`, `group`
 and `readonly`. Identical repeats in the same scope retain the first location.
-Different values or priorities there fail generation. Unselected names are
+Nested named layers and their dotted spelling share a scope. A repeat in
+`@layer base.ink` matches one in `@layer base { @layer ink { … } }` under the
+same conditions. Anonymous layers stay distinct. Different values or priorities
+in the same scope fail generation. Unselected names are
 omitted. The parser does not evaluate selectors or predict the cascade.
 
 The five arrays contain only unconditional, literal `:root` defaults. Names
@@ -272,6 +275,14 @@ important declarations and host read-only flags prevent preview edits.
 The name-based dev Apply endpoint stays off for scoped manifests. Custom
 consumers should pass `variants: UI_TOKEN_VARIANTS` alongside the five arrays
 and groups for dashboards, and alongside `tabs` to `createPreviewTokenPanelConfig`.
+Direct manifest serialization preserves scoped variants even if groups are omitted.
+
+The built-in and external preview receivers honor the catalog frame's policy
+on both apply and clear. A read-only tab item also locks that CSS name, even
+when its declaration alone would permit edits. Standalone external hosts
+outside the catalog should pass `{ variants: UI_TOKEN_VARIANTS, tabs }` with
+their other `createExternalPreviewRuntime` options. Local restrictions and
+catalog restrictions both apply across fixture resets.
 
 Use `readEffectiveToken(element, "--space-gap")` from
 `@takazudo/zudo-sg/token-dashboard` to read the computed custom property
