@@ -79,16 +79,18 @@ Steps in `scripts/run-b4push.sh`:
 11. Documentation typecheck, build, and link check — `pnpm --filter @zudo-sg/doc check`, `pnpm build:doc`, and `pnpm check:links:doc` (`B4PUSH_SKIP_DOC=1` skips this step)
 12. Manual interactive smoke (operator-driven)
 
-The five expensive steps — unit tests, root build, demo build, documentation
-build, and the Playwright smoke — are wrapped in the script's `heavy` helper,
-which routes them through the machine-wide heavy queue (`~/.claude/scripts/heavy-guard.sh` or
-the `~/.codex` twin; override with `HEAVY_GUARD`) so that overlapping agent
-sessions on one machine cannot starve each other of memory. The lookup is
-fail-open — on CI and on machines without the guard the step runs directly — and
-exit codes pass through, so pass/fail collection is unchanged. Each wrapped step
-prints one `heavy-guard: verdict=PASS|FAIL|ENV_SUSPECT` line on stderr; exit 75
-means the queue timed out and the step never ran. `ENV_SUSPECT` → rerun once;
-still red with no assertion / type / lint error → defer that step to CI and
+The unit tests, root build, demo build, documentation build and Playwright
+smoke run directly in CI and on isolated machines without a local queue.
+No queue installation is needed for these b4push steps. Keep the host's
+resource limits and supervision in place.
+
+Outside CI, the script uses `HEAVY_GUARD` when set to a nonempty path, or
+the first executable `scripts/heavy-guard.sh` under `~/.claude` or `~/.codex`.
+A configured guard that fails to start fails the step. Only the guard emits
+`heavy-guard: verdict=PASS|FAIL|ENV_SUSPECT`. A queue timeout (guard status
+75) means the step never ran. The script reports a failed check and exits 1.
+On `ENV_SUSPECT`, rerun once. If the step
+is still red with no assertion, type or lint error, defer it to CI and
 report it as deferred, never as passed. Do not tune a suite's timeouts or worker
 counts to fit one machine.
 
@@ -174,6 +176,36 @@ application and deployment-tool audits do not cover it.
 proofs before `check-pack` and package publication. Running any verifier locally
 does not publish a package or deploy a site. Full local packed/browser runs use
 the machine-wide heavy guard, like other browser suites.
+
+### Troubleshooting a stalled starter build
+
+`pnpm verify:create-zudo-sg` runs the installed starter CLI twice, once at
+`/` and once at `/reference/` in the separate frozen install. Each build
+has a four-minute budget on the POSIX runner. Three cold starter builds
+took 14–23 seconds on Linux with four CPUs and 16 GiB of RAM (Node 26.15.0,
+pnpm 12.29.0). This leaves over ten times the slowest clean sample per build
+and room for setup and the dev proof in the existing 20-minute job.
+
+The verifier reports phase starts and a heartbeat every 30 seconds. The last
+package route is a declaration, not a rendering stack trace. A lock file can
+remain after a successful build. Check the actual owner before concluding
+that another build is waiting. Never delete an active lock. Timeout or
+interruption fails the proof even if the child exits zero. The verifier
+signals only its own CLI process group and escalates after two seconds.
+
+For full local diagnostics, use a fresh generated host. Finish generation
+before starting the build and keep each concurrent trial in its own directory.
+
+```bash
+pnpm gen-registry
+pnpm gen-token-manifest
+ZFB_BUILD_TIMING=1 pnpm exec zfb build --timing
+```
+
+Compare with `pnpm build` in the starter, which runs `zfb build` directly.
+The workspace root instead runs `scripts/run-root-build.mjs`, which checks
+the engine build and image diagnostics. Keep raw logs private. Share only
+the phase, elapsed time, diagnostic code and output status.
 
 ### Duplicate CodeMirror and Lezer copies
 

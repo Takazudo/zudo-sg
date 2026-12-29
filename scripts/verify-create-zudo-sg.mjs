@@ -11,16 +11,19 @@
 // --published-engine leaves that dependency exactly as shipped for the release
 // gate.
 
+import { runStarterProbe } from "./lib/starter-build.mjs";
 import { spawn } from "node:child_process";
 import { JSDOM } from "jsdom";
 import { createServer } from "node:net";
 import {
   cp,
+  lstat,
   mkdir,
   mkdtemp,
   readFile,
   readdir,
   realpath,
+  rename,
   rm,
   writeFile,
 } from "node:fs/promises";
@@ -42,12 +45,6 @@ const RELEASE_AGE_DEPENDENCY_NAMES = [
   "@takazudo/zdtp",
 ];
 const EXACT_SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u;
-
-for (const argument of process.argv.slice(2)) {
-  if (!knownArgs.has(argument)) {
-    throw new Error(`Unknown argument: ${argument}`);
-  }
-}
 
 function fail(message) {
   throw new Error(`[verify create-zudo-sg] ${message}`);
@@ -86,40 +83,6 @@ function run(command, commandArgs, cwd, options = {}) {
   });
 }
 
-/** Run a command while streaming and returning stdout/stderr for assertions. */
-function runStreamed(command, commandArgs, cwd, options = {}) {
-  const env = options.env ?? { ...process.env, CI: process.env.CI ?? "true" };
-  return new Promise((resolvePromise, reject) => {
-    let output = "";
-    const child = spawn(command, commandArgs, {
-      cwd,
-      env,
-      detached: options.detached ?? false,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    child.stdout?.on("data", (chunk) => {
-      output += String(chunk);
-      process.stdout.write(chunk);
-    });
-    child.stderr?.on("data", (chunk) => {
-      output += String(chunk);
-      process.stderr.write(chunk);
-    });
-    child.on("error", (error) => reject(new Error(`${command} could not start: ${error.message}`)));
-    child.on("close", (code, signal) => {
-      if (code === 0) {
-        resolvePromise(output);
-        return;
-      }
-      reject(
-        new Error(
-          `${command} ${commandArgs.join(" ")} failed (${signal ? `signal ${signal}` : `exit code ${code}`}):\n${output}`,
-        ),
-      );
-    });
-  });
-}
-
 /** Capture command output for pack filenames without flooding the verifier log. */
 function runCapture(command, commandArgs, cwd, options = {}) {
   const env = options.env ?? { ...process.env, CI: process.env.CI ?? "true" };
@@ -144,7 +107,7 @@ function runCapture(command, commandArgs, cwd, options = {}) {
   });
 }
 
-function freePort() {
+export function freePort() {
   return new Promise((resolvePort, reject) => {
     const server = createServer();
     server.once("error", reject);
@@ -153,31 +116,6 @@ function freePort() {
       server.close(() => resolvePort(typeof address === "object" && address ? address.port : 0));
     });
   });
-}
-
-async function waitForOk(url, timeoutMs, child, log) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    if (child.spawnError) fail(`zfb dev could not start: ${child.spawnError.message}`);
-    if (child.exitCode !== null) fail(`zfb dev exited (${child.exitCode}) before answering ${url}:\n${log()}`);
-    try {
-      const response = await fetch(url);
-      if (response.ok) return response;
-    } catch {
-      // zfb is still starting.
-    }
-    await new Promise((resolveDelay) => setTimeout(resolveDelay, 500));
-  }
-  fail(`zfb dev did not answer ${url} within ${timeoutMs}ms:\n${log()}`);
-}
-
-function stopDevServer(child) {
-  if (!child || child.exitCode !== null || child.pid === undefined) return;
-  try {
-    process.kill(-child.pid, "SIGTERM");
-  } catch {
-    child.kill("SIGTERM");
-  }
 }
 
 async function listFiles(directory) {
@@ -492,19 +430,57 @@ async function assertGeneratedTokenManifest(hostDir) {
   console.log("OK — generated token manifest is populated with spacing and palette tokens.");
 }
 
+export async function verifyStarterBuild(hostDir, base) {
+  console.log(`Building packed starter at ${base}`);
+  const dist = path.join(hostDir, "dist");
+  // Both consumers are disposable fresh installs. Claim an empty directory
+  // exclusively, so a no-op CLI cannot pass on a previous build's output.
+  try {
+    await mkdir(dist);
+  } catch (error) {
+    if (error.code === "EEXIST") fail(`existing dist before starter build at ${base}`);
+    throw error;
+  }
+  await runStarterProbe(hostDir);
+  for (const file of [
+    "index.html", "docs/getting-started/index.html", "components/index.html",
+    "components/button/index.html", "components/preview/index.html", "tokens/index.html", "404.html",
+  ]) {
+    const route = path.join(dist, file);
+    assert((await lstat(route)).isFile(), `invalid HTML file at ${base}${file}`);
+    const dom = new JSDOM(await readFile(route, "utf8"));
+    const doc = dom.window.document;
+    try {
+      assert(doc.doctype && doc.body.childElementCount, `missing HTML at ${base}${file}`);
+      if (file === "components/button/index.html") {
+        const src = doc.querySelector("iframe")?.getAttribute("src");
+        assert(src?.startsWith(`${base}components/preview?`), `wrong preview base at ${base}${file}`);
+        assert(new URL(src, "https://fixture.invalid").searchParams.get("slug") === "button",
+          "preview iframe does not select the Button story");
+      }
+      if (file === "components/preview/index.html") {
+        assert(doc.documentElement.hasAttribute("data-sg-preview-doc"), "missing preview document");
+        assert(doc.querySelector(`link[rel="stylesheet"][href="${base}_zudo-sg/preview.css"]`),
+          `missing standalone preview stylesheet at ${base}`);
+      }
+      const assets = doc.querySelectorAll('link[rel="stylesheet"][href], script[src]');
+      assert(assets.length > 0, `missing assets at ${base}${file}`);
+      for (const asset of assets) {
+        const url = asset.getAttribute("href") ?? asset.getAttribute("src");
+        assert(url.startsWith(base) && !url.startsWith("//"), `unexpected asset base at ${base}${file}`);
+        const relative = new URL(url, "https://fixture.invalid").pathname.slice(base.length);
+        const assetInfo = await lstat(path.join(dist, relative));
+        assert(assetInfo.isFile() && assetInfo.size > 0, `invalid or empty asset at ${base}${file}`);
+      }
+    } finally {
+      dom.window.close();
+    }
+  }
+  console.log(`OK — HTML, preview iframe and assets at ${base}`);
+}
+
 async function assertBuildRoutes(hostDir) {
   const distDir = path.join(hostDir, "dist");
-  const routeFiles = [
-    "index.html",
-    "components/index.html",
-    "components/preview/index.html",
-    "tokens/index.html",
-    "_zudo-sg/preview.css",
-  ];
-  for (const relative of routeFiles) {
-    assert(existsSync(path.join(distDir, relative)), `missing built route or asset under base "/": dist/${relative}`);
-  }
-
   const homepage = new JSDOM(await readFile(path.join(distDir, "index.html"), "utf8")).window.document;
   const shell = homepage.querySelector("main");
   assert(shell?.classList.contains("px-hsp-lg") && shell.classList.contains("gap-vsp-lg"),
@@ -541,10 +517,6 @@ async function assertBuildRoutes(hostDir) {
   }
 
   const preview = await readFile(path.join(distDir, "components/preview/index.html"), "utf8");
-  assert(
-    /href=(?:"|')?\/_zudo-sg\/preview\.css(?:"|')?/u.test(preview),
-    "preview route does not link the base-/ standalone /_zudo-sg/preview.css",
-  );
   assert(!preview.includes("/styleguide/"), 'preview route contains a stale /styleguide/ link under base "/"');
   console.log(`OK — built /components, 8 component details including both scaffolds, /components/preview, /tokens, and /_zudo-sg/preview.css.`);
 }
@@ -561,45 +533,11 @@ async function assertInternalLinks(hostDir) {
   console.log("OK — built dist has no broken internal links.");
 }
 
-async function bootDev(hostDir) {
-  const port = await freePort();
-  let log = "";
-  let spawnError;
-  const devServer = spawn(
-    packageManager[0],
-    [...packageManager.slice(1), "exec", "zfb", "dev", "--port", String(port)],
-    {
-      cwd: hostDir,
-      env: { ...process.env, CI: process.env.CI ?? "true", NO_COLOR: "1" },
-      detached: true,
-      stdio: ["ignore", "pipe", "pipe"],
-    },
-  );
-  devServer.once("error", (error) => {
-    spawnError = error;
-    devServer.spawnError = error;
-    log += `\n${error.message}`;
-  });
-  devServer.stdout?.on("data", (chunk) => {
-    log += String(chunk);
-  });
-  devServer.stderr?.on("data", (chunk) => {
-    log += String(chunk);
-  });
-
-  try {
-    const origin = `http://127.0.0.1:${port}`;
-    if (spawnError) fail(`zfb dev could not start: ${spawnError.message}`);
-    await waitForOk(`${origin}/components`, 300_000, devServer, () => log);
-    await waitForOk(`${origin}/components/preview`, 300_000, devServer, () => log);
-    assert(devServer.exitCode === null, `zfb dev exited unexpectedly after serving routes (${devServer.exitCode}):\n${log}`);
-    console.log("OK — zfb dev booted once and served the injected routes under base \"/\".");
-  } finally {
-    stopDevServer(devServer);
-  }
-}
-
 async function main() {
+  for (const argument of process.argv.slice(2)) {
+    if (!knownArgs.has(argument)) throw new Error(`Unknown argument: ${argument}`);
+  }
+
   const artifacts = await mkdtemp(path.join(os.tmpdir(), "create-zudo-sg-pack-"));
   const extraction = await mkdtemp(path.join(os.tmpdir(), "create-zudo-sg-extract-"));
   const scratch = await mkdtemp(path.join(os.tmpdir(), "create-zudo-sg-host-"));
@@ -665,23 +603,30 @@ async function main() {
 
     await assertNewComponentScaffolds(hostDir);
 
-    console.log("zfb build");
-    const buildLog = await runStreamed(
-      packageManager[0],
-      [...packageManager.slice(1), "exec", "zfb", "build"],
-      hostDir,
-    );
-    assert(!/has no matching registry entry/u.test(buildLog), "zfb build logged an unregistered island marker");
-
+    await verifyStarterBuild(hostDir, "/");
     await assertBuildRoutes(hostDir);
     await assertInternalLinks(hostDir);
-    await bootDev(hostDir);
+    // Exercise a non-root mount in the independent frozen consumer. Never
+    // edit the generated workspace template or share a build lock.
+    const configPath = path.join(frozenHostDir, "zfb.config.ts");
+    const config = await readFile(configPath, "utf8");
+    const mounted = config.replace('base: "/"', 'base: "/reference/"');
+    assert(mounted !== config, "starter config no longer declares its root base");
+    await writeFile(configPath, mounted);
+    await run("pnpm", ["gen-registry"], frozenHostDir);
+    await run("pnpm", ["gen-token-manifest"], frozenHostDir);
+    await verifyStarterBuild(frozenHostDir, "/reference/");
+    // zfb dev can serve the static dist before its renderer starts. Keep
+    // those verified bytes outside the host so both responses come from dev.
+    await rename(path.join(hostDir, "dist"), path.join(scratch, "verified-dist"));
+    await runStarterProbe(hostDir, { devPort: await freePort() });
+    console.log("OK — zfb dev served both injected routes and stopped.");
 
     console.log(`OK — packed create-zudo-sg generated and booted a foreign host${publishedEngine ? " with the published engine range" : " with the local engine tarball"}.`);
   } finally {
     if (keep) {
       console.log(
-        `--keep: left artifacts at ${artifacts}, extraction at ${extraction}, host at ${hostDir ?? scratch}, and frozen host at ${frozenHostDir ?? "(not created)"}.`,
+        `--keep: left artifacts at ${artifacts}, extraction at ${extraction}, host at ${hostDir ?? scratch}, frozen host at ${frozenHostDir ?? "(not created)"}, and verified root output under ${scratch}/verified-dist when available.`,
       );
     } else {
       await rm(artifacts, { recursive: true, force: true });
