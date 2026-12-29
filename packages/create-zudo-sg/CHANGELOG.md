@@ -4,6 +4,18 @@ All notable changes to `create-zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.5.10] - 2026-12-29
+
+### Changed
+
+- New default projects request `@takazudo/zudo-sg ^0.16.8` and exempt
+  version `0.16.8` from the minimum release age. This engine adds opt-in
+  support for scoped CSS token declarations.
+- The release check now limits how long starter builds can run and reports
+  their progress. It verifies fresh HTML, preview frames and assets at both
+  `/` and `/reference/`, then checks that the dev server serves both injected
+  routes and shuts down cleanly.
+
 ## [0.5.9] - 2026-12-26
 
 ### Changed
