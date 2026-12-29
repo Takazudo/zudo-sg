@@ -4,6 +4,29 @@ All notable changes to `@takazudo/zudo-sg` are documented in this file.
 
 The format is based on Keep a Changelog, and release notes are generated from the changelog MDX pages.
 
+## [0.16.8] - 2026-12-29
+
+Set `tokens.mode` to `"scoped"` and regenerate your manifest to see how a
+custom property varies across selectors, layers and conditions. Existing
+projects keep strict mode by default.
+
+### Features
+
+- The generated `UI_TOKEN_VARIANTS` list records each declaration's scope,
+  priority and source location. The five token arrays keep unconditional
+  `:root` defaults. The Tokens page also lists names without a root default.
+- Import `readEffectiveToken` from `@takazudo/zudo-sg/token-dashboard` to
+  inspect a custom property on a specific element. Pass a consuming property
+  such as `row-gap` to see the value the browser computes for that property.
+
+### Bug Fixes
+
+- Built-in and external previews respect read-only tokens on both apply and
+  clear, including after a fixture reset. Scoped manifests disable the
+  name-based dev Apply endpoint.
+- The standalone `@takazudo/zudo-sg/preview` entry can be imported without
+  loading the ZFB plugin.
+
 ## [0.16.7] - 2026-12-26
 
 This release keeps Code panel highlighting working when a host lockfile
