@@ -29,11 +29,14 @@
  */
 
 import type { PanelConfig, TabConfig } from "@takazudo/zdtp";
+import type { TokenVariant } from "../token-spec.js";
+import { previewWrites } from "./scoped-writes.js";
 import { applyPreviewVars, clearPreviewVars } from "./preview-iframe-registry.js";
 
 /** The host's manifest-derived tab set for the preview panel. */
 export interface PreviewTokenPanelManifest {
   readonly tabs: readonly TabConfig[];
+  readonly variants?: readonly TokenVariant[];
 }
 
 export interface PreviewTokenPanelConfigOptions {
@@ -49,6 +52,14 @@ export function createPreviewTokenPanelConfig(
   manifest: PreviewTokenPanelManifest,
   options: PreviewTokenPanelConfigOptions = {},
 ): PanelConfig {
+  const writable = previewWrites(manifest);
+  // Remove ambiguous rows from the serializer's vocabulary, not just the editor.
+  const tabs = manifest.variants && writable ? manifest.tabs.map(tab => ({
+    ...tab,
+    tiers: tab.tiers.map(tier => ({
+      ...tier, items: tier.items.filter(item => !item.readonly && writable(item.cssVar)),
+    })).filter(tier => tier.items.length),
+  })).filter(tab => tab.tiers.length) : manifest.tabs;
   return {
     // Distinct from the doc-chrome panel ("sg-doc-tweak") — prevents localStorage
     // key collisions when both panels are active on the same page.
@@ -63,19 +74,19 @@ export function createPreviewTokenPanelConfig(
     // Public site: the tokens page dispatches the toggle for every visitor, so
     // the default `true` would arm owner-mode autoload for anyone (zdtp README §10.1).
     autoRememberOnOpen: false,
-    tabs: manifest.tabs,
+    tabs,
     // `colorPresets` only feeds the reserved 'color' ColorTab's "Scheme…"
     // dropdown; this panel has no such tab (a generic color tab + the reserved
     // 'palette' tab), so an empty map is the honest value.
     colorPresets: {},
     applySink: {
-      apply: applyPreviewVars,
-      clear: clearPreviewVars,
+      apply: writable ? pairs => applyPreviewVars(pairs.filter(([name]) => writable(name))) : applyPreviewVars,
+      clear: writable ? names => clearPreviewVars(names.filter(writable)) : clearPreviewVars,
     },
     // Apply pipeline (zdtp README §3). The pinned zdtp (>=0.4.7) coalesces a
     // mixed Apply by resolved target file; downgrading below 0.4.7 reintroduces
     // the same-file clobber hazard.
-    applyEndpoint: options.applyEndpoint,
-    applyRouting: options.applyRouting,
+    applyEndpoint: manifest.variants ? undefined : options.applyEndpoint,
+    applyRouting: manifest.variants ? undefined : options.applyRouting,
   };
 }

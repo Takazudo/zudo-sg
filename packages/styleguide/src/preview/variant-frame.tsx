@@ -43,6 +43,7 @@ import {
   unregisterPreviewIframe,
   replayPreviewVars,
 } from "../token-tweak/preview-iframe-registry.js";
+import { bindFramePolicy, type FrameTokenPolicy } from "../token-tweak/scoped-writes.js";
 import { registerCssPreview, replayCssToPreview } from "../code-panel/css-injection.js";
 import {
   EXTERNAL_RUNTIME_VERSION, MSG_RESET_FIXTURE, MSG_RUNTIME_ERROR,
@@ -102,6 +103,8 @@ export interface VariantFrameProps {
   previewUrl?: string;
   /** Explicit strict mode; never negotiate down to legacy identity-less traffic. */
   runtime?: ExternalRuntimeMode;
+  /** Host-provided permissions for preview token overrides. */
+  tokenPolicy?: FrameTokenPolicy;
   /**
    * Iframe `sandbox` tokens. Defaults to DEFAULT_FRAME_SANDBOX. Dropping
    * `allow-same-origin` gives the frame an opaque origin, which the protocol's
@@ -370,10 +373,11 @@ function VariantFrame(props: VariantFrameProps): Description {
   scope.onActivate(() => {
     const iframe = iframeRef.current;
     if (!iframe) return;
+    const removePolicy = bindFramePolicy(iframe, props.tokenPolicy);
     registerPreviewIframe(iframe, runtime === "external-v1" ? { identity: () => identity } : {});
     const removeCss = registerCssPreview(iframe);
     if (ready) { replayPreviewVars(iframe); replayCssToPreview(iframe); }
-    return () => { unregisterPreviewIframe(iframe); removeCss(); };
+    return () => { unregisterPreviewIframe(iframe); removePolicy(); removeCss(); };
   });
 
   // Push live control values to the iframe.

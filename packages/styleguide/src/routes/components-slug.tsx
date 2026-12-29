@@ -19,6 +19,8 @@ import { makeAdmonition } from "@takazudo/zudo-doc/content-admonition";
 import { StyleguideLayout } from "../chrome/index.js";
 import { CodePanel, type CodePanelVariant } from "../code-panel/index.js";
 import { DetailWorkbench } from "../preview/index.js";
+import { buildFrameTokenPolicy } from "../token-tweak/index.js";
+import { tabs, variants } from "virtual:zudo-sg-preview-token-panel";
 import { resolveComponentDoc } from "../registry/index.js";
 import { componentHref } from "../sg-routes.js";
 import { chromeProps } from "./_chrome.js";
@@ -140,6 +142,7 @@ export default async function ComponentsSlugRoute(
         slug={slug}
         previewUrl={previewUrl}
         runtime={ctx.externalPreviewRuntime ?? "legacy"}
+        tokenPolicy={buildFrameTokenPolicy({ tabs, variants })}
         variants={entry.variants.map((v) => ({
           exportName: v.exportName,
           name: v.name,

@@ -77,7 +77,7 @@ export type ZdtpApplyProxyOptions =
 export type ResolvedZdtpApplyProxyOptions =
   | { enabled: true; routingFile: string; writeRoot: string; tabsModule: string | undefined }
   /** Neither `routingFile` nor `writeRoot` given (`zudoSg()` without `zdtpApplyProxy`): no Apply endpoint. */
-  | { enabled: false; tabsModule: string | undefined };
+  | { enabled: false; tabsModule: string | undefined; scopedManifest?: string };
 
 function isDirectory(absPath: string): boolean {
   try {
@@ -104,6 +104,12 @@ export function resolveZdtpApplyProxyOptions(
   const tabsModule = resolveHostModule(projectRoot, "tabsModule", str("tabsModule"), {
     example: "./src/config/preview-token-panel-tabs.ts",
   });
+  if (str("scopedManifest")) {
+    const scopedManifest = resolveHostModule(projectRoot, "scopedManifest", str("scopedManifest"), {
+      required: true, example: "./src/styleguide/token-manifest.ts",
+    });
+    return { enabled: false, tabsModule, scopedManifest };
+  }
   const writeRootValue = str("writeRoot");
   if (str("routingFile") === undefined && writeRootValue === undefined) {
     return { enabled: false, tabsModule };
@@ -242,6 +248,9 @@ export async function buildVirtualModuleSource(
       ? `export { tabs } from ${JSON.stringify(resolved.tabsModule)};`
       : "export const tabs = undefined;",
   ];
+  lines.push(!resolved.enabled && resolved.scopedManifest
+    ? `export { UI_TOKEN_VARIANTS as variants } from ${JSON.stringify(resolved.scopedManifest)};`
+    : "export const variants = undefined;");
   const server = command === "dev" && resolved.enabled ? await loadZdtpServer(logger, importer) : null;
   if (server && resolved.enabled) {
     const routing = server.loadRoutingFromFile(resolved.routingFile);

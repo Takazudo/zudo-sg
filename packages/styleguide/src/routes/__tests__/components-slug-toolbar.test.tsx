@@ -102,3 +102,27 @@ describe("components-slug route — DetailWorkbench toolbar wiring (module mode,
     expect(html).toContain('&quot;toolbar&quot;:{&quot;codePanel&quot;:true,&quot;tokenPanel&quot;:false}');
   });
 });
+
+it.each([false, true])("passes only effective token permissions to the island (scoped=%s)", async scoped => {
+  vi.resetModules();
+  const row = {
+    selector: ":root", parentSelectors: [], atRules: [], layer: null, value: "private-expression",
+  };
+  vi.doMock("virtual:zudo-sg-preview-token-panel", () => ({
+    tabs: [{ tiers: [{ items: [{ cssVar: "--locked", readonly: true }] }] }],
+    variants: scoped ? [
+      { ...row, cssVar: "--locked" }, { ...row, cssVar: "--free" },
+      { ...row, cssVar: "--gap" }, { ...row, cssVar: "--gap", selector: ".small" },
+    ] : undefined,
+  }));
+  try {
+    const { default: ComponentsSlugRoute } = await import("../components-slug.js");
+    const html = render(await ComponentsSlugRoute({ slug: "button", params: { slug: "button" } }, { content: {} } as never));
+    const expected = scoped ? { allow: ["--free"] } : { deny: ["--locked"] };
+    expect(html.replaceAll("&quot;", '"')).toContain('"tokenPolicy":' + JSON.stringify(expected));
+    expect(html).not.toContain("private-expression");
+  } finally {
+    vi.doUnmock("virtual:zudo-sg-preview-token-panel");
+    vi.resetModules();
+  }
+});

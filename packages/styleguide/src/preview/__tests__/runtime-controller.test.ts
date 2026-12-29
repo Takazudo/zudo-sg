@@ -2,6 +2,7 @@
 import "../../__tests__/dom-test-setup.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createExternalPreviewRuntime, ExternalPreviewError, type ExternalPreviewRuntime, type ExternalPreviewRuntimeOptions } from "../runtime-controller.js";
+import { bindFramePolicy, buildFrameTokenPolicy } from "../../token-tweak/scoped-writes.js";
 import type { ExternalFixtureInstance, ExternalFixtureMount, ExternalFixtureMountContext } from "../external-runtime.js";
 
 const runtimes: ExternalPreviewRuntime[] = [];
@@ -264,4 +265,55 @@ describe("external preview runtime controller", () => {
     await expectRejected(capture, /changed/);
     expect((await runtime.whenStable()).documentId).toBe(runtime.getSnapshot().identity.documentId);
   });
+});
+
+it("keeps host and declaration restrictions across external preview generations", async () => {
+  const row = {
+    cssVar: "--gap", value: "1px", selector: ":root", parentSelectors: [], atRules: [],
+    layer: null, important: false, source: { file: "ui.css", line: 1, column: 1 },
+    category: "spacing" as const, order: 0, group: "layout", readonly: false,
+  };
+  const runtime = make(undefined, {
+    variants: [row, { ...row, selector: ".dense" }, { ...row, cssVar: "--free" },
+      { ...row, cssVar: "--locked", readonly: true }, { ...row, cssVar: "--tab" }],
+    tabs: [{ tiers: [{ items: [{ cssVar: "--tab", readonly: true }] }] }],
+  });
+  const style = document.documentElement.style;
+  const protectedNames = ["--gap", "--locked", "--tab"];
+  for (const name of protectedNames) style.setProperty(name, "1px");
+  try {
+    for (const generation of [0, 1]) {
+      if (generation) send(runtime, "sg:resetFixture", { nextGeneration: generation });
+      const identity = await runtime.whenStable();
+      expect(identity.generation).toBe(generation);
+      const fields = { source: "zudo-sg-token-tweak-bridge", identity };
+      const names = [...protectedNames, "--free"];
+      send(runtime, "apply-css-vars", { ...fields, vars: names.map(name => [name, "4px"]) });
+      expect(names.map(name => style.getPropertyValue(name))).toEqual(["1px", "1px", "1px", "4px"]);
+      send(runtime, "clear-css-vars", { ...fields, names }, 1);
+      expect(names.map(name => style.getPropertyValue(name))).toEqual(["1px", "1px", "1px", ""]);
+    }
+  } finally {
+    for (const name of protectedNames) style.removeProperty(name);
+  }
+});
+
+it("inherits policy from the registered frame even without local token options", async () => {
+  const frame = document.createElement("iframe");
+  vi.stubGlobal("frameElement", frame);
+  const runtime = make();
+  const style = document.documentElement.style;
+  const unbind = bindFramePolicy(frame, buildFrameTokenPolicy({ variants: [] }));
+  try {
+    const identity = await runtime.whenStable();
+    const fields = { source: "zudo-sg-token-tweak-bridge", identity, vars: [["--other", "5px"]] };
+    send(runtime, "apply-css-vars", fields);
+    expect(style.getPropertyValue("--other")).toBe("");
+    unbind();
+    send(runtime, "apply-css-vars", fields, 1);
+    expect(style.getPropertyValue("--other")).toBe("5px");
+  } finally {
+    unbind();
+    vi.unstubAllGlobals();
+  }
 });

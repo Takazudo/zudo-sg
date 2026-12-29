@@ -229,6 +229,76 @@ default, custom-collision, and outside-namespace configurations, and runs
 browser checks for early preview-panel clicks plus the rendered identity
 inside detail-page iframes.
 
+### Scoped CSS declarations
+
+The default `tokens.mode` is `"strict"`. Set it to `"scoped"` in the shared
+CLI and `withZudoSg` configuration to keep conditional declarations. For
+example, use this synthetic `layout.css` with the following `tokens` entry.
+
+```css
+:root { --space-gap: .5rem; --space-paragraph: 1em; }
+.small { --space-gap: .25rem; }
+.sample { display: grid; gap: var(--space-gap); }
+```
+
+```js
+tokens: {
+  mode: /** @type {const} */ ("scoped"),
+  cssFiles: ["./layout.css", "./layout.css"],
+  manifestOut: "./src/styleguide/token-manifest.ts",
+  spec: {
+    spacing: [
+      { id: "ui", label: "UI", tokens: [{ cssVar: "--space-gap", unit: "rem" }] },
+      { id: "prose", label: "Prose", tokens: [{ cssVar: "--space-paragraph", unit: "em" }] },
+    ],
+  },
+},
+```
+
+Regenerate the manifest. Import `UI_TOKEN_VARIANTS` from the generated file
+and `TokenVariant` from `@takazudo/zudo-sg/config`. The array lists selected
+declarations in file order, with zero-based `order` and one-based
+`source.line` and `source.column` in project-relative `source.file`. Both
+inputs are searched for each name. Repeating a file reads its declarations
+once. Each row preserves `cssVar`, `value`, `important`, `selector`,
+`parentSelectors`, outermost-first `atRules`, `layer`, `category`, `group`
+and `readonly`. Identical repeats in the same scope retain the first location.
+Nested named layers and their dotted spelling share a scope. A repeat in
+`@layer base.ink` matches one in `@layer base { @layer ink { … } }` under the
+same conditions. Anonymous layers stay distinct. Different values or priorities
+in the same scope fail generation. Unselected names are
+omitted. The parser does not evaluate selectors or predict the cascade.
+
+The five arrays contain only unconditional, literal `:root` defaults. Names
+without one appear only in the variants list on `/tokens`. Multiple scopes,
+important declarations and host read-only flags prevent preview edits.
+The name-based dev Apply endpoint stays off for scoped manifests. Custom
+consumers should pass `variants: UI_TOKEN_VARIANTS` alongside the five arrays
+and groups for dashboards, and alongside `tabs` to `createPreviewTokenPanelConfig`.
+Direct manifest serialization preserves scoped variants even if groups are omitted.
+
+The built-in and external preview receivers honor the catalog frame's policy
+on both apply and clear. A read-only tab item also locks that CSS name, even
+when its declaration alone would permit edits. Standalone external hosts
+outside the catalog should pass `{ variants: UI_TOKEN_VARIANTS, tabs }` with
+their other `createExternalPreviewRuntime` options. Local restrictions and
+catalog restrictions both apply across fixture resets.
+
+The public `@takazudo/zudo-sg/preview` entry works without a zfb plugin.
+The configured detail route passes a compact `tokenPolicy` to the workbench.
+Custom hosts rendering `DetailWorkbench` or `VariantFrame` directly can use
+`buildFrameTokenPolicy({ tabs, variants })` from `@takazudo/zudo-sg/token-tweak`
+for that prop. Scoped frames allow only writable token names. Strict frames
+exclude names marked read-only on a tab.
+
+Use `readEffectiveToken(element, "--space-gap")` from
+`@takazudo/zudo-sg/token-dashboard` to read the computed custom property
+on a real element. Pass `"row-gap"` as a third argument to inspect its
+consuming property on a `.sample` grid. With a 16px root, a grid outside
+`.small` reports 8px and one inside reports 4px. The dashboard refresh button
+samples its own document. Use the target element from each preview for
+subtree measurements.
+
 ## Framework scope
 
 Module-mode stories use zfb's zudo-react runtime. Hosts using another

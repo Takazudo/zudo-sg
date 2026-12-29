@@ -68,3 +68,34 @@ describe("foreign host token consumers", () => {
     expect(html).not.toContain("102 entries");
   });
 });
+
+it("omits protected rows from the scoped panel serializer and guards direct sink calls", async () => {
+  const { registerPreviewIframe, unregisterPreviewIframe } = await import("../../token-tweak/preview-iframe-registry.js");
+  const frame = document.createElement("iframe");
+  document.body.append(frame);
+  const send = vi.spyOn(frame.contentWindow!, "postMessage").mockImplementation(() => {});
+  const row = {
+    cssVar: "--space-inline", selector: ":root", value: "1rem", atRules: [], parentSelectors: [],
+    source: { file: "ui.css", line: 1, column: 1 }, group: "inset", category: "spacing" as const,
+    important: false, order: 0, layer: null, readonly: false,
+  };
+  const variants = [row, { ...row, selector: ".dense" }, { ...row, cssVar: "--corner-card" }, { ...row, cssVar: "--brand-500" }];
+  const config = createPreviewTokenPanelConfig(
+    { tabs: buildUiTokenTabs(host), variants }, { applyEndpoint: "/write" },
+  );
+  expect(config.applyEndpoint).toBeUndefined();
+  expect(JSON.stringify(config.tabs)).not.toContain("--space-inline");
+  expect(JSON.stringify(config.tabs)).toContain("--corner-card");
+  expect(() => assertValidPanelConfig(config)).not.toThrow();
+  registerPreviewIframe(frame);
+  try {
+    config.applySink!.apply([["--space-inline", "10px"], ["--corner-card", "4px"], ["--brand-500", "red"]]);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ vars: [["--corner-card", "4px"]] }), window.location.origin);
+    config.applySink!.clear(["--brand-500", "--corner-card"]);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ names: ["--corner-card"] }), window.location.origin);
+  } finally {
+    unregisterPreviewIframe(frame);
+    send.mockRestore();
+    frame.remove();
+  }
+});

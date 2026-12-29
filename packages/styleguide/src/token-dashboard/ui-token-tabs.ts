@@ -13,7 +13,7 @@
 
 import type { TabConfig, TierConfig, TierItem, TokenDef } from "@takazudo/zdtp";
 import type { DashboardPreviewKind } from "@takazudo/zdtp/dashboard";
-import type { GeneratedTokenGroups, GeneratedTokenGroup, TokenCategory } from "../token-spec.js";
+import type { GeneratedTokenGroups, GeneratedTokenGroup, TokenCategory, TokenVariant } from "../token-spec.js";
 
 /**
  * Tier-1 raw palette color — a plain name/value descriptor (NOT `TokenDef`)
@@ -48,6 +48,7 @@ export interface UiDesignTokensManifest {
   fontTokens: readonly HostToken[];
   sizeTokens: readonly HostToken[];
   groups?: GeneratedTokenGroups;
+  variants?: readonly TokenVariant[];
 }
 
 // ---------------------------------------------------------------------------
@@ -155,12 +156,13 @@ function splitPaletteName(name: string): { family: string; step: string | null }
  */
 function buildPaletteTiers(paletteColors: readonly PaletteColor[]): TierConfig[] {
   const families = new Map<string, TierItem[]>();
-  for (const { name, value } of paletteColors) {
+  for (const { name, value, cssVar, readonly } of paletteColors) {
     const { family } = splitPaletteName(name);
     const items = families.get(family) ?? [];
     items.push({
       id: `palette-${name}`,
-      cssVar: `--palette-${name}`,
+      cssVar: cssVar ?? `--palette-${name}`,
+      ...(readonly ? { readonly: true as const } : {}),
       label: `palette-${name}`,
       default: value,
       type: { kind: "color" as const, format: "oklch" as const },

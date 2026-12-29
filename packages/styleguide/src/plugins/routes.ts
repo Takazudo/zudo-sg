@@ -506,7 +506,7 @@ export function buildTokensModuleSource(tokensManifestModule: string | null): st
   const fields = Object.entries(TOKENS_MANIFEST_EXPORTS).map(([field, name]) => `${field}: manifest.${name}`);
   return (
     `import * as manifest from ${JSON.stringify(toForwardSlash(tokensManifestModule))};\n` +
-    `export const tokensManifest = { ${fields.join(", ")}, groups: Reflect.get(manifest, "UI_TOKEN_GROUPS") };\n`
+    `export const tokensManifest = { ${fields.join(", ")}, groups: Reflect.get(manifest, "UI_TOKEN_GROUPS"), variants: Reflect.get(manifest, "UI_TOKEN_VARIANTS") };\n`
   );
 }
 

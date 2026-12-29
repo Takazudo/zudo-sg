@@ -11,3 +11,4 @@ export {
   UI_DASHBOARD_MODE_DEPENDENT_COUNT,
   UI_DASHBOARD_MODE_INDEPENDENT_COUNT,
 } from "./dashboard-inventory.js";
+export { readEffectiveToken } from "./effective-token.js";
