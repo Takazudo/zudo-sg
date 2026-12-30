@@ -227,7 +227,7 @@ importers:
         version: 10.2.0(@takazudo/zfb@10.2.0)
       '@takazudo/zudo-doc':
         specifier: 19.3.1
-        version: 19.3.1(@takazudo/zdtp@0.12.0(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0)(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.1)(@types/node@26.6.12)(diff@9.0.0)(katex@0.19.1)(zod@4.6.7)
+        version: 19.3.1(@takazudo/zdtp@0.12.0(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0)(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.1)(@types/node@26.6.12)(diff@10.0.1)(katex@0.19.1)(zod@4.6.7)
       '@takazudo/zudo-doc-history-server':
         specifier: 19.3.1
         version: 19.3.1
@@ -238,8 +238,8 @@ importers:
         specifier: workspace:*
         version: link:packages/demo-ui
       diff:
-        specifier: ^9.0.0
-        version: 9.0.0
+        specifier: ^10.0.1
+        version: 10.0.1
       katex:
         specifier: ^0.19.1
         version: 0.19.1
@@ -352,10 +352,10 @@ importers:
         version: 10.2.0(@takazudo/zfb@10.2.0)
       '@takazudo/zudo-doc':
         specifier: 19.3.1
-        version: 19.3.1(@takazudo/zdtp@0.12.0(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0)(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.1)(@types/node@26.6.12)(diff@9.0.0)(katex@0.19.1)(zod@4.6.7)
+        version: 19.3.1(@takazudo/zdtp@0.12.0(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0)(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.1)(@types/node@26.6.12)(diff@10.0.1)(katex@0.19.1)(zod@4.6.7)
       diff:
-        specifier: ^9.0.0
-        version: 9.0.0
+        specifier: ^10.0.1
+        version: 10.0.1
       katex:
         specifier: ^0.19.1
         version: 0.19.1
@@ -505,7 +505,7 @@ importers:
         version: 10.2.0
       '@takazudo/zudo-doc':
         specifier: 19.3.1
-        version: 19.3.1(@takazudo/zdtp@0.12.0(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0)(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.1)(@types/node@26.6.12)(diff@9.0.0)(katex@0.19.1)(zod@4.6.7)
+        version: 19.3.1(@takazudo/zdtp@0.12.0(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0)(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.1)(@types/node@26.6.12)(diff@10.0.1)(katex@0.19.1)(zod@4.6.7)
       '@testing-library/jest-dom':
         specifier: ^8.0.0
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2)
@@ -2045,9 +2045,8 @@ packages:
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
 
-  diff@9.0.0:
-    resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
-    engines: {node: '>=0.3.1'}
+  diff@10.0.1:
+    resolution: {integrity: sha512-fWUzbsVHDNoW/++dd0s3nrRiidk2uU12VJYV+km5D1KrDmYeBytG2aNcdHQqB/M2dHGBtrKAV2/sFVCvk1392w==}
 
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
@@ -3559,7 +3558,7 @@ snapshots:
 
   '@takazudo/zudo-doc-history-server@19.3.1': {}
 
-  '@takazudo/zudo-doc@19.3.1(@takazudo/zdtp@0.12.0(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0)(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.1)(@types/node@26.6.12)(diff@9.0.0)(katex@0.19.1)(zod@4.6.7)':
+  '@takazudo/zudo-doc@19.3.1(@takazudo/zdtp@0.12.0(@takazudo/zfb@10.2.0))(@takazudo/zfb-md-wasm@10.2.0)(@takazudo/zfb-runtime@10.2.0(@takazudo/zfb@10.2.0))(@takazudo/zfb@10.2.0)(@takazudo/zudo-doc-history-server@19.3.1)(@types/node@26.6.12)(diff@10.0.1)(katex@0.19.1)(zod@4.6.7)':
     dependencies:
       '@babel/parser': 8.1.9
       '@inquirer/prompts': 10.0.2(@types/node@26.6.12)
@@ -3580,7 +3579,7 @@ snapshots:
       '@takazudo/zdtp': 0.12.0(@takazudo/zfb@10.2.0)
       '@takazudo/zfb-md-wasm': 10.2.0
       '@takazudo/zudo-doc-history-server': 19.3.1
-      diff: 9.0.0
+      diff: 10.0.1
       katex: 0.19.1
     transitivePeerDependencies:
       - '@types/node'
@@ -4022,7 +4021,7 @@ snapshots:
     dependencies:
       dequal: 2.0.3
 
-  diff@9.0.0: {}
+  diff@10.0.1: {}
 
   dom-accessibility-api@0.5.16: {}
 
