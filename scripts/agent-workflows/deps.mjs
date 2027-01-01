@@ -62,7 +62,9 @@ function comparatorOk(version, op, target) {
 export function satisfies(version, range) {
   const v = parseVersion(version);
   if (!v) return false;
-  return range.split("||").some((part) => {
+  return range.split("||").some((raw) => {
+    const hyphen = /^\s*(\S+)\s+-\s+(\S+)\s*$/.exec(raw);
+    const part = hyphen ? `>=${hyphen[1]} <=${hyphen[2]}` : raw.replace(/(>=|<=|>|<|=|\^|~)\s+/g, "$1");
     const tokens = part.trim().split(/\s+/).filter(Boolean);
     if (!tokens.length || tokens[0] === "*" || tokens[0] === "x") return v.pre.length === 0;
     return tokens.every((tok) => {
@@ -360,6 +362,10 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
         continue;
       }
       if (compare(target, current) <= 0) target = null;
+      else if (inner.kind === "range" && !satisfies(target, `${inner.op}${current}`)) {
+        decisions.push({ file: item.file, name: item.name, from: item.spec, available: target, reason: `${channel} leaves the declared range` });
+        target = null;
+      }
     } else {
       const versions = eligible(doc, registryName, now, exclusionsFor(item.via ?? item.file));
       const major = newestMajor(versions, current);
@@ -382,7 +388,8 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
   // have: the planned version of that peer, or its current declared version.
   const declared = new Map();
   for (const item of unique.values()) {
-    if (item.inner?.kind === "pin" || item.inner?.kind === "range") declared.set(item.registryName, item.inner.version);
+    if (item.inner?.kind === "pin") declared.set(item.registryName, { pin: item.inner.version });
+    if (item.inner?.kind === "range") declared.set(item.registryName, { range: `${item.inner.op}${item.inner.version}` });
   }
   const bareTarget = (u) => u.to.replace(/^npm:.+@/, "").replace(/^[\^~]/, "");
   for (const u of updates) {
@@ -391,7 +398,15 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
     const peers = packuments.get(item?.registryName ?? u.name)?.versions?.[target]?.peerDependencies ?? {};
     for (const [peer, range] of Object.entries(peers)) {
       const plannedPeer = updates.find((x) => x.name === peer);
-      const have = plannedPeer ? bareTarget(plannedPeer) : declared.get(peer);
+      // A declared range counts as the newest published version inside it (what an
+      // install resolves); without its packument the peer is not judged.
+      const spec = declared.get(peer);
+      const inRange = (r) =>
+        Object.keys(packuments.get(peer)?.versions ?? {})
+          .filter((v) => parseVersion(v) && satisfies(v, r))
+          .sort(compare)
+          .at(-1);
+      const have = plannedPeer ? bareTarget(plannedPeer) : spec?.pin ?? (spec?.range ? inRange(spec.range) : undefined);
       if (have && !satisfies(have, range)) {
         errors.push({ name: u.name, file: u.file, error: `${u.name}@${target} needs ${peer} ${range}, the scope has ${have}` });
       }

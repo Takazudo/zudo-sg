@@ -301,6 +301,9 @@ describe("dependency plans", () => {
     assert.ok(!satisfies("2.0.0", "^1.0.0"));
     assert.ok(!satisfies("0.5.0", "^0.4.0"));
     assert.ok(satisfies("1.0.5", ">=1.0.0 <2"));
+    assert.ok(satisfies("19.2.0", ">= 18.0.0"));
+    assert.ok(satisfies("1.5.0", "1.2.0 - 2.0.0"));
+    assert.ok(!satisfies("2.0.1", "1.2.0 - 2.0.0"));
     assert.ok(ageExcluded("@takazudo/zfb", "1.0.0", ["@takazudo/*"]));
     assert.ok(ageExcluded("x", "1.0.0", ["x@1.0.0"]));
     assert.ok(!ageExcluded("x", "1.0.1", ["x@1.0.0"]));
@@ -404,6 +407,31 @@ describe("dependency plans", () => {
     const { root, reg } = workspace({ registry });
     const p = await buildPlan({ root, registry: fixtureRegistry(reg), now: Date.parse(NOW) });
     assert.ok(p.errors.some((e) => e.name === "left-pad" && /needs zero-lib \^0\.5\.0/.test(e.error)));
+  });
+
+  test("a declared range is judged by the newest version it resolves to", async () => {
+    const registry = {
+      ...REGISTRY,
+      "left-pad": {
+        ...REGISTRY["left-pad"],
+        versions: { ...REGISTRY["left-pad"].versions, "1.1.0": { peerDependencies: { "aliased-real": "^5.0.2" } } },
+      },
+    };
+    const { root, reg } = workspace({ registry });
+    const p = await buildPlan({ root, registry: fixtureRegistry(reg), now: Date.parse(NOW), only: ["left-pad"] });
+    assert.deepEqual(p.errors, [], "^5.0.0 resolves to 5.0.3, which meets ^5.0.2");
+  });
+
+  test("a first-party range is not moved out of itself", async () => {
+    const registry = { ...REGISTRY, "@takazudo/editor": packument({ "0.1.5": old, "0.2.0": old }, { latest: "0.2.0" }) };
+    const { root, reg } = workspace({ registry });
+    const pkgFile = path.join(root, "package.json");
+    const pkg = JSON.parse(readFileSync(pkgFile, "utf8"));
+    pkg.dependencies["@takazudo/editor"] = "^0.1.5";
+    writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
+    const p = await buildPlan({ root, group: "zudo", registry: fixtureRegistry(reg), now: Date.parse(NOW) });
+    assert.ok(!p.updates.some((u) => u.name === "@takazudo/editor"));
+    assert.ok(p.decisions.some((d) => d.name === "@takazudo/editor" && d.available === "0.2.0"));
   });
 
   test("a fixture workspace's own packages are planned", async () => {
