@@ -21,9 +21,10 @@ import { getScope, type Description } from "@takazudo/zfb/zudo-react";
 import { PreviewApp } from "../preview/index.js";
 import { installIframeReceiver } from "../token-tweak/index.js";
 import { tabs, variants } from "virtual:zudo-sg-preview-token-panel";
+import { ctx } from "./_context.js";
 import { storyRegistry } from "./_registry.js";
 
 export default function ConfiguredPreviewApp(): Description {
   getScope().onActivate(() => installIframeReceiver(window, { tabs, variants }));
-  return <PreviewApp registry={storyRegistry} />;
+  return <PreviewApp registry={storyRegistry} testingBuildId={ctx.testing?.buildId} />;
 }

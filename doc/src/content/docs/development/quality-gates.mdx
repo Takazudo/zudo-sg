@@ -86,3 +86,17 @@ Run this gate after any change under `packages/styleguide` that touches the rout
 Pull requests target `main` or `base/**` branches. CI mirrors the b4push shape with separate jobs for token lint, codegen drift, typecheck, unit tests, root build, demo build, smoke E2E, and dist checks.
 
 Scheduled rich CI is intentionally deferred until after public release. Visual and platform-specific checks are run ad hoc instead of as standing nightly infrastructure.
+
+## Component tests
+
+After building the catalog, run the component suite separately from the application smoke tests.
+
+```sh
+pnpm test:components --list
+pnpm test:components
+pnpm test:components --grep @sg:input-required:
+```
+
+Add public case metadata to `component-tests.json` and the Playwright callback to `component-tests/catalog.component.ts`. Use the final slug and export name. The discovery check requires exactly one test for every case. The packed Counter and React Laboratory examples live under `component-hosts/`.
+
+Expand **Tests** on the Input detail page and select `component-report/results.json`. The file stays in memory. Only results from the same static build and case list are current. A single-case report leaves the other cases at **Not run**.

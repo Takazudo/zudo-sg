@@ -96,6 +96,8 @@ function announceReady(identity: FrameIdentity): void {
 }
 
 export interface PreviewAppProps {
+  /** Baked into this island's bundle independently of the preview HTML. */
+  testingBuildId?: string;
   /** The host's story registry (`createRegistry(...)` result). In-bundle only — never island props. */
   registry: Pick<Registry, "getStoryBySlug">;
 }
@@ -111,7 +113,7 @@ function PreviewStory({
   return render(args);
 }
 
-function PreviewApp({ registry }: PreviewAppProps): Description {
+function PreviewApp({ registry, testingBuildId }: PreviewAppProps): Description {
   const scope = getScope();
   const initial = readParams();
   const slug = signal(initial.slug);
@@ -159,6 +161,7 @@ function PreviewApp({ registry }: PreviewAppProps): Description {
     }
     window.addEventListener("message", onMessage);
     window.addEventListener("popstate", onLocationChange);
+    if (testingBuildId) document.documentElement.dataset.sgRuntimeBuild = testingBuildId;
     document.documentElement.dataset.sgPreviewHydrated = "1";
     announceReady(identity());
     report();
@@ -173,6 +176,7 @@ function PreviewApp({ registry }: PreviewAppProps): Description {
       window.clearTimeout(t2);
       observer.disconnect();
       delete document.documentElement.dataset.sgPreviewHydrated;
+      if (testingBuildId) delete document.documentElement.dataset.sgRuntimeBuild;
     };
   });
 

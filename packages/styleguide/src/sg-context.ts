@@ -25,6 +25,7 @@ export interface SgCatalogText {
 export type SgRegistryMode = "module" | "descriptor";
 
 export interface SgContext {
+  testing?: import("./testing/index.js").TestCatalog;
   /** zfb `config.base` (`"/"` when unset). */
   base: string;
   routes: SgRoutes;

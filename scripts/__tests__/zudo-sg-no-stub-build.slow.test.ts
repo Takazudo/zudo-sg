@@ -28,6 +28,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { stopDevServerAndWait } from "../verify-styleguide-install.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -37,6 +38,7 @@ const COPY_ENTRIES = [
   "package.json",
   "tsconfig.json",
   "zfb.config.ts",
+  "component-tests.json",
   "zudo-sg.config.mjs",
   "zdtp-panel-routing.json",
   "pages",
@@ -45,7 +47,7 @@ const COPY_ENTRIES = [
   "packages/demo-ui",
 ];
 
-const ENGINE_ISLANDS = ["ConfiguredPreviewApp", "DetailWorkbench", "CodePanel", "CatalogFilter", "PreviewTokensButton"];
+const ENGINE_ISLANDS = ["TestsPanel", "ConfiguredPreviewApp", "DetailWorkbench", "CodePanel", "CatalogFilter", "PreviewTokensButton"];
 const NO_REGISTRY_ENTRY = /has no matching registry entry/;
 
 /** `zfb build` minifies HTML (unquoted attribute values); match both spellings. */
@@ -145,15 +147,6 @@ async function waitForOk(url: string, timeoutMs: number, child: ChildProcess, lo
   throw new Error(`zfb dev did not answer ${url} within ${timeoutMs}ms:\n${log()}`);
 }
 
-function stopDevServer(): void {
-  if (!devServer || devServer.exitCode !== null || devServer.pid === undefined) return;
-  try {
-    process.kill(-devServer.pid, "SIGTERM");
-  } catch {
-    devServer.kill("SIGTERM");
-  }
-}
-
 beforeAll(() => {
   for (const file of ["dist/islands.js", "routes-src/_preview-app.tsx", "dist/plugins/routes.js"]) {
     if (!existsSync(join(REPO_ROOT, "packages/styleguide", file))) {
@@ -174,8 +167,9 @@ beforeAll(() => {
   }
 }, 600_000);
 
-afterAll(() => {
-  stopDevServer();
+afterAll(async () => {
+  // Wait for the dev watcher to finish writing .zfb before removing its host.
+  await stopDevServerAndWait(devServer);
   if (hostDir && !process.env.ZUDO_SG_SLOW_TEST_KEEP) rmSync(hostDir, { recursive: true, force: true });
 });
 
@@ -280,7 +274,7 @@ describe("no-stub dev: zfb dev registers the engine islands from the injected ro
       expect(log).not.toMatch(/island marker name collision/);
       expect(log).not.toMatch(NO_REGISTRY_ENTRY);
     } finally {
-      stopDevServer();
+      await stopDevServerAndWait(devServer);
     }
   }, 360_000);
 });

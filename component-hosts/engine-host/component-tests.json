@@ -1,0 +1,4 @@
+[
+  { "caseId": "counter-click", "slug": "counter", "variant": "Basic", "title": "Increment the Counter" },
+  { "caseId": "counter-fresh", "slug": "counter", "variant": "Basic", "title": "Start with a fresh Counter" }
+]

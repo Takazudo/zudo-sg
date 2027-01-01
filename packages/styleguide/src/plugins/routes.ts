@@ -29,7 +29,9 @@
 // `.zudo-doc/routes-src` staging step for the same reason. Entrypoints must
 // be `.tsx` SOURCE: zfb extracts `paths()` by AST and rejects compiled `.js`.
 
-import { existsSync, realpathSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import { isBuildId, parseCases } from "../testing/index.js";
+import { existsSync, realpathSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import type { ZfbPlugin, ZfbSetupContext } from "@takazudo/zfb/plugins";
@@ -88,6 +90,7 @@ export const ROUTE_ENTRYPOINTS: Readonly<Record<keyof SgRoutes, string>> = Objec
 export const COLLECTION_VARIANT_ENTRYPOINT = "collection-variant.tsx";
 
 export interface RoutesPluginOptions {
+  testing?: import("../testing/index.js").TestingOption;
   /** Default `"module"`. `"descriptor"` reads plain-data story descriptors from `descriptorModule` instead. */
   registryMode?: SgRegistryMode;
   /** Module mode (required there): project-root-relative path to the generated host registry (`registryOut`). */
@@ -146,6 +149,7 @@ export type ResolvedRegistrySource =
   | { mode: "descriptor"; descriptorModule: string };
 
 export interface ResolvedRoutesPluginOptions {
+  testing?: SgContext["testing"];
   registry: ResolvedRegistrySource;
   routes: SgRoutes;
   /** Route keys with no `injectRoute()` call — explicit `false` or implied (see `SgContext.disabledRoutes`). */
@@ -179,6 +183,7 @@ const OPTION_KEYS = new Set([
   "descriptorModule",
   "routes",
   "externalPreview",
+  "testing",
   "categoryOrder",
   "uiPackageName",
   "previewCssUrl",
@@ -430,7 +435,27 @@ export function resolveRoutesPluginOptions(
   // Collections are opt-in: no module, no route (an explicit pattern alone does not enable it).
   if (!collectionsModule) disabledRoutes.add("collection");
 
+  let testing: SgContext["testing"];
+  const stamps = isPlainObject(options.testing) ? options.testing : undefined;
+  if (stamps || optionalBoolean("testing", options.testing)) {
+    if (externalPreview ? externalPreview.runtime !== "external-v1" : disabledRoutes.has("componentsPreview")) {
+      fail("testing requires the native preview or external-v1");
+    }
+    if (stamps && !externalPreview) fail("Use testing: true for native previews");
+    if (externalPreview && (!stamps || !isBuildId(stamps.externalBuildId) || Object.keys(stamps).length !== 1)) {
+      fail("external-v1 testing requires { externalBuildId: <fresh preview UUID v4> }");
+    }
+    const cases = parseCases(JSON.parse(readFileSync(join(projectRoot, "component-tests.json"), "utf8")));
+    // A fresh identity per build also distinguishes uncommitted changes at the same SHA.
+    testing = {
+      cases,
+      digest: createHash("sha256").update(JSON.stringify(cases)).digest("hex"),
+      buildId: randomUUID(),
+      ...(stamps && isBuildId(stamps.externalBuildId) && { externalBuildId: stamps.externalBuildId }),
+    };
+  }
   return {
+    ...(testing && { testing }),
     registry,
     routes,
     disabledRoutes: [...disabledRoutes],
@@ -463,6 +488,7 @@ export function assertZudoDocRoutesPlugin(config: ZfbSetupContext["config"]): vo
 export function buildSgContext(base: string | undefined, resolved: ResolvedRoutesPluginOptions): SgContext {
   return {
     base: base === undefined || base === "" ? "/" : base,
+    ...(resolved.testing && { testing: resolved.testing }),
     routes: resolved.routes,
     registryMode: resolved.registry.mode,
     categoryOrder: resolved.categoryOrder,

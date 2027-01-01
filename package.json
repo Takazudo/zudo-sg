@@ -43,6 +43,7 @@
     "check:tooling": "vp run --no-cache lint && vp run --no-cache fmt:check",
     "test:unit": "node scripts/ensure-styleguide-build.mjs && vp test run",
     "test:slow": "node scripts/ensure-styleguide-build.mjs && vp test run --config vitest.slow.config.ts",
+    "test:components": "node scripts/ensure-styleguide-build.mjs && node scripts/test-components.mjs",
     "test:e2e": "node scripts/ensure-styleguide-build.mjs && playwright test",
     "test:e2e:ci": "node scripts/ensure-styleguide-build.mjs && playwright test",
     "b4push": "bash scripts/run-b4push.sh",

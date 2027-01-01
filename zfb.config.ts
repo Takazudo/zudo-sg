@@ -197,6 +197,7 @@ export default defineConfig({
     },
     {
       ...zudoSgConfig,
+      testing: true,
       // Preview design-token panel: dev-only same-origin Apply endpoint that
       // persists tweaks into packages/demo-ui/styles/*.css, plus the panel island's
       // host tabs.

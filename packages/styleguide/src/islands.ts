@@ -17,6 +17,7 @@
 // `dist/islands.js` in the workspace and in the published tarball alike.
 
 import "./preview/detail-workbench.js";
+import "./testing/tests-panel.js";
 import "./code-panel/code-panel.js";
 import "./search/catalog-filter.js";
 import "./collections/collection-explorer.js";

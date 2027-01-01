@@ -788,3 +788,97 @@ Stable only. `v*.*.*` tags publish to the npm `latest` dist-tag — there is no
 ## License
 
 MIT
+
+## Component testing
+
+For native previews, set `testing: true` in the second argument of
+`withZudoSg`. Create `component-tests.json` in the host root for either renderer.
+Each entry is public. Keep credentials, paths, test code and private fixture data
+out of these four strings.
+
+```json
+[
+  {
+    "caseId": "input-required",
+    "slug": "input",
+    "variant": "Playground",
+    "title": "Require a value"
+  }
+]
+```
+
+Use the final catalog slug and the exact Story export name. For a descriptor
+use its variant's `exportName`. IDs use lowercase letters and digits with
+single hyphens between words. Restart the server or rebuild after editing
+the manifest. Duplicate IDs and unknown variants fail validation.
+
+Install `@playwright/test@^1.66.0` as a dev dependency in the **test host**
+and run `pnpm exec playwright install chromium`. Other hosts can omit it.
+Run from the host root with a dedicated `playwright.components.config.ts`.
+Set the base URL to your running static preview, including its site base.
+
+```ts
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "./component-tests",
+  testMatch: "*.component.ts",
+  outputDir: "component-results",
+  use: { baseURL: "http://localhost:4321/" },
+  reporter: [["list"], ["@takazudo/zudo-sg/testing/reporter"]],
+});
+```
+
+Create `component-tests/input.component.ts` and add the script
+`"test:components": "playwright test -c playwright.components.config.ts"`
+to your package. The callback receives the host's Playwright page and the
+selected Story. Keep these Node imports in test files.
+
+```ts
+import { expect } from "@playwright/test";
+import { sgTest } from "@takazudo/zudo-sg/testing/playwright";
+
+sgTest("input-required", async ({ story }) => {
+  await story.controls.set("Required", true);
+  await expect(story.frame.getByRole("textbox")).toHaveAttribute("required");
+  await story.reset();
+  await expect(story.frame.getByRole("textbox")).not.toHaveAttribute("required");
+});
+```
+
+Use `createSgTest({ componentsSlug: "/examples/[slug]" })` from the same
+entry for a custom detail route. The fixture reads the preview URL from the
+detail page. Native frames and same-origin `external-v1` previews must mount
+a visible interactive element. Legacy external previews are unsupported.
+`story.frame` is a Playwright FrameLocator. Control edits use exact labels.
+Assert the rendered effect after an edit. Reset restores the controls and
+reloads a native frame or uses the external renderer's full-reset capability.
+
+Native preview HTML and its running island identify their build automatically.
+For a separately bundled `external-v1` renderer, generate a fresh UUID v4 once
+per preview build, for example with Node's `randomUUID()` in your build script.
+Use the same literal in three places, as in the React descriptor fixture.
+
+1. Set `testing: { externalBuildId: previewId }` in the generated SG config.
+2. Emit `<html data-sg-preview-build="…">` in the preview document with this UUID.
+3. Compile the UUID into the renderer bundle. Before announcing readiness, set
+   `document.documentElement.dataset.sgRuntimeBuild = previewId` from that constant.
+
+Never copy a stamp from the URL, parent page or another artifact at runtime.
+The fixture checks both stamps on the mounted document before and after the
+callback and on reset. Missing or mismatched stamps invalidate the report.
+The SG still gets a fresh report identity on every site build.
+
+Run `pnpm test:components` or `pnpm test:components --grep @sg:input-required:`.
+The repository example in `scripts/test-components.mjs` also checks every
+registration against Playwright JSON discovery using `parseCases` and
+`checkDiscovery` from `@takazudo/zudo-sg/testing`. Use that preflight in CI to
+catch missing implementations even on a filtered run.
+
+On the component detail page, expand **Tests** to copy a command or open
+`component-report/results.json`. The selected file stays in memory on this
+page. A filtered report leaves other cases at **Not run**. Each build has
+its own identity, even if the commit is unchanged. Rebuilt sites or changed
+case lists show **Stale**. Malformed and incomplete runs show **Invalid**.
+Only load reports you trust. Identity checks detect mismatches but do not
+authenticate the file.

@@ -18,6 +18,7 @@ import type { PageContext, PreparedEntry, StaticPropsContext } from "@takazudo/z
 import { makeAdmonition } from "@takazudo/zudo-doc/content-admonition";
 import { StyleguideLayout } from "../chrome/index.js";
 import { CodePanel, type CodePanelVariant } from "../code-panel/index.js";
+import TestsPanel from "../testing/tests-panel.js";
 import { DetailWorkbench } from "../preview/index.js";
 import { buildFrameTokenPolicy } from "../token-tweak/index.js";
 import { tabs, variants } from "virtual:zudo-sg-preview-token-panel";
@@ -141,6 +142,7 @@ export default async function ComponentsSlugRoute(
       <DetailWorkbench
         slug={slug}
         previewUrl={previewUrl}
+        testing={Boolean(ctx.testing)}
         runtime={ctx.externalPreviewRuntime ?? "legacy"}
         tokenPolicy={buildFrameTokenPolicy({ tabs, variants })}
         variants={entry.variants.map((v) => ({
@@ -157,7 +159,13 @@ export default async function ComponentsSlugRoute(
 
   return (
     <StyleguideLayout {...chrome} activeSlug={slug} codePanel={codePanel} contentWide>
-      <div>
+      <div
+        data-sg-build={ctx.testing?.buildId}
+        data-sg-external-build={ctx.testing?.externalBuildId}
+        data-sg-digest={ctx.testing?.digest}
+        data-sg-preview={ctx.testing && previewUrl}
+        data-sg-runtime={ctx.testing && (ctx.externalPreviewUrl ? ctx.externalPreviewRuntime : "native")}
+      >
         <header class="mb-vsp-lg max-w-[56rem]">
           <h1 class="text-2xl font-bold text-sg-fg">{entry.title}</h1>
           <p class="mt-vsp-xs text-sg-muted">{entry.description}</p>
@@ -179,6 +187,12 @@ export default async function ComponentsSlugRoute(
         )}
 
         {workbench}
+
+        {ctx.testing?.cases.some(c => c.slug === slug) && (
+          <Island when="load">
+            <TestsPanel catalog={ctx.testing} slug={slug} />
+          </Island>
+        )}
 
         {prepared && (
           <section class="mt-vsp-xl border-t border-sg-border pt-vsp-xl">

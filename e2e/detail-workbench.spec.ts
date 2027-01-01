@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { checkFrameBuild, readFrameBuild } from "../packages/styleguide/src/testing/frame-build";
 
 // Contracts for the component-detail workbench (#541): ONE page-level toolbar
 // owning theme / viewport / layout / code-panel / preview-tokens, and one
@@ -284,3 +285,57 @@ for (const width of [1440, 1280, 1024, 768, 390]) {
     ).toBeLessThanOrEqual(0);
   });
 }
+
+test("Tests imports are local to the current detail island and clear on SPA swaps", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openStory(page, "/components/input");
+  const panel = page.locator("[data-sg-tests]");
+  const summary = panel.locator("summary");
+  await summary.press("Enter");
+  const host = page.locator("[data-sg-build]");
+  const buildId = await host.getAttribute("data-sg-build");
+  const digest = await host.getAttribute("data-sg-digest");
+  const data = { version: 1, buildId, digest, selected: 1, complete: true,
+    results: [{ caseId: "input-required", status: "Passed" }] };
+  const load = (value: string) => panel.locator("input").setInputFiles({
+    name: "results.json", mimeType: "application/json", buffer: Buffer.from(value),
+  });
+  const row = panel.locator('[data-sg-case="input-required"]');
+  await load(JSON.stringify(data));
+  await expect(row).toContainText("Passed");
+  await expect(panel.locator('[data-sg-case="input-required-email"]')).toContainText("Not run");
+  await load("{");
+  await expect(row).toContainText("Invalid");
+  await load(JSON.stringify({ ...data, digest: "0".repeat(64) }));
+  await expect(row).toContainText("Stale");
+  await clickAndWaitForSwap(page, '#desktop-sidebar a[href="/components/cta-button"]');
+  await summary.press("Space");
+  await expect(panel.locator("[data-sg-case]")).toHaveCount(2);
+  await expect(panel.locator('[data-sg-case="cta-pair"]')).toContainText("Not run");
+  await expect(page.locator('iframe[data-sg-variant="Pair"]')).toHaveAttribute("data-sg-state", "ready");
+});
+
+test("a ready same-origin preview still needs its own matching build", async ({ page }) => {
+  const preview = "**/components/preview?*";
+  await page.route(preview, async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/data-sg-preview-build="?[a-f0-9-]+"?/, "");
+    await route.fulfill({ response, body });
+  });
+  await openStory(page, "/components/input");
+  const iframe = page.locator('iframe[data-sg-variant="Playground"]');
+  const read = async () => {
+    await iframe.scrollIntoViewIfNeeded();
+    await expect(iframe).toHaveAttribute("data-sg-state", "ready");
+    await expect(iframe.contentFrame().getByRole("textbox")).toBeVisible();
+    return iframe.contentFrame().locator("html[data-sg-mounted]").evaluate(readFrameBuild);
+  };
+  const buildId = await page.locator("[data-sg-build]").getAttribute("data-sg-build");
+  const old = await read();
+  expect(new URL(old.url).origin).toBe(new URL(page.url()).origin);
+  expect(old.previewBuild).toBeUndefined();
+  expect(() => checkFrameBuild("native", buildId!, null, old)).toThrow(/identity/);
+  await page.unroute(preview);
+  await page.reload();
+  checkFrameBuild("native", buildId!, null, await read());
+});
