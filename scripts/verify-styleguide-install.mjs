@@ -869,6 +869,7 @@ async function main() {
     const buttonSlug = slugDirs.find((slug) => slug.includes("button"));
     assert(buttonSlug, `no button detail route among ${slugDirs.join(", ")}`);
     const buttonDetail = await read(hostDir, `dist/components/${buttonSlug}/index.html`);
+    assert(!buttonDetail.includes("data-sg-tests") && !buttonDetail.includes("data-sg-build"), "testing leaked into the starter");
     assert(
       buttonDetail.includes("Button usage notes") && buttonDetail.includes("co-located component doc"),
       `dist/components/${buttonSlug}/index.html does not render ui/button/button.mdx`,

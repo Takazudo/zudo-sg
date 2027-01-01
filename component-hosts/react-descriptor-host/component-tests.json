@@ -1,0 +1,4 @@
+[
+  { "caseId": "react-state", "slug": "react-laboratory", "variant": "Default", "title": "Preserve state and portal focus across prop edits and reset the fixture" },
+  { "caseId": "react-recovery", "slug": "react-laboratory", "variant": "Alternate", "title": "Recover from a render failure" }
+]

@@ -143,6 +143,14 @@
     "./testing/playwright": {
       "types": "./dist/testing/playwright.d.ts",
       "default": "./dist/testing/playwright.js"
+    },
+    "./testing/reporter": {
+      "types": "./dist/testing/reporter.d.ts",
+      "default": "./dist/testing/reporter.js"
+    },
+    "./testing/tests-panel": {
+      "types": "./dist/testing/tests-panel.d.ts",
+      "default": "./dist/testing/tests-panel.js"
     }
   },
   "bin": {

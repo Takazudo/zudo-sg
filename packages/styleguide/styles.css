@@ -1213,3 +1213,11 @@
     transition: none;
   }
 }
+
+[data-sg-tests] {
+  overflow-wrap: anywhere;
+}
+[data-sg-tests] .sg-copy-btn {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}

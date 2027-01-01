@@ -18,6 +18,7 @@ import type { PageContext, PreparedEntry, StaticPropsContext } from "@takazudo/z
 import { makeAdmonition } from "@takazudo/zudo-doc/content-admonition";
 import { StyleguideLayout } from "../chrome/index.js";
 import { CodePanel, type CodePanelVariant } from "../code-panel/index.js";
+import TestsPanel from "../testing/tests-panel.js";
 import { DetailWorkbench } from "../preview/index.js";
 import { buildFrameTokenPolicy } from "../token-tweak/index.js";
 import { tabs, variants } from "virtual:zudo-sg-preview-token-panel";
@@ -185,6 +186,12 @@ export default async function ComponentsSlugRoute(
         )}
 
         {workbench}
+
+        {ctx.testing?.cases.some(c => c.slug === slug) && (
+          <Island when="load">
+            <TestsPanel catalog={ctx.testing} slug={slug} />
+          </Island>
+        )}
 
         {prepared && (
           <section class="mt-vsp-xl border-t border-sg-border pt-vsp-xl">

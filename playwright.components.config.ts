@@ -19,5 +19,6 @@ export default defineConfig({
   outputDir: "component-results",
   use: { baseURL: server.origin },
   retries: process.env.CI ? 1 : 0,
+  reporter: [["list"], ["@takazudo/zudo-sg/testing/reporter"]],
   webServer: server.webServer,
 });
