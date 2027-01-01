@@ -1,8 +1,9 @@
-# Preview deployment for pull requests into `main` and the dedicated preview
-# branches.
+# Preview deployment for pull requests into `main` or `develop` and the
+# dedicated preview branches. A develop PR gets a preview alias only; production
+# deploys stay in main-deploy.yml.
 #
 # Pull requests from this repository build GitHub's synthetic merge ref, so the
-# preview represents the proposed branch applied to `main` at workflow start.
+# preview represents the proposed branch applied to its base branch at workflow start.
 # Each PR receives a stable Cloudflare Workers preview alias (for example
 # `pr-294`) that is updated on every push. Fork PRs are skipped because deploy
 # secrets are not available to untrusted pull request code. Dependabot PRs are
@@ -24,6 +25,7 @@ on:
   pull_request:
     branches:
       - main
+      - develop
     types: [opened, synchronize, reopened]
 
 concurrency:
@@ -410,8 +412,8 @@ jobs:
                 return;
               }
 
-              if (prs.some(pr => pr.base.ref === 'main')) {
-                console.log('A main-targeting PR has its own merge-preview comment, skipping branch-preview comment');
+              if (prs.some(pr => pr.base.ref === 'main' || pr.base.ref === 'develop')) {
+                console.log('A main- or develop-targeting PR has its own merge-preview comment, skipping branch-preview comment');
                 return;
               }
 

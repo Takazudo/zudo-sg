@@ -225,7 +225,7 @@ export async function packEngine(destination) {
   await mkdir(destination, { recursive: true });
   // `pnpm --filter @takazudo/zudo-sg pack`: the package has no lockfile of its
   // own (unlike packages/demo-ui), so this runs safely from the repo root — no
-  // standalone-tree contamination risk (see CLAUDE.md's packages/demo-ui warning).
+  // standalone-tree contamination risk (see AGENTS.md's packages/demo-ui warning).
   const stdout = await runCapture(
     "pnpm",
     ["--filter", "@takazudo/zudo-sg", "pack", "--pack-destination", destination],

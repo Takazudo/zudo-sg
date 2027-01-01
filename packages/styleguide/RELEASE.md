@@ -4,8 +4,14 @@ This file is the **canonical release procedure** for both published packages.
 Agent entry points are thin adapters over it and must not restate or override
 its rules:
 
-- Claude Code: `/l-make-release` (`.claude/skills/l-make-release/SKILL.md`)
-- Codex (local or Cloud): `$zudo-sg-release` (`.agents/skills/zudo-sg-release/SKILL.md`)
+- `l-release` (`.agents/skills/l-release/SKILL.md`) — every client; the
+  aliases `l-make-release`, `zudo-sg-release` and `zudo-doc-version-bump`
+  route to it with their former arguments
+- `l-release-audit` — read-only status of both packages
+- `l-release-recover` — finishes an interrupted release of the same version
+
+Claude Code and Grok entries (`.claude/skills`, `.grok/skills`) are generated
+from `.agents/skills`; see `docs/agent-workflows.md`.
 
 Mechanical checks live in `scripts/release/release.mjs` (decision logic in
 `scripts/release/release-lib.mjs`, tested by `scripts/__tests__/release.test.ts`).
@@ -412,6 +418,30 @@ Report per package: version, candidate SHA, coordinator and publisher run
 URLs, publish vs. finalize outcomes, npm URL, Release URL. Then continue with
 the initializer if it was selected. **If the engine did not reach npm, do not
 start the initializer.**
+
+## Develop rounds (only once `develop` exists)
+
+Today `main` is the only delivery branch and this section does not apply.
+`node scripts/agent-workflows/round.mjs status` reports the active model
+(`main-only` or `develop-rounds`) and any `release/*` branch. Creating and
+protecting `develop` is a repository setting (#1235). From then on, a formal
+release is a round:
+
+1. Finish or cancel an open round (a release PR from `develop` to `main`, or a
+   `release/*` branch) before starting another.
+2. Freeze `develop` at a reviewed head:
+   `round.mjs plan --expect-head <sha> [--package <key>]` refuses when
+   `develop` has moved since the review (stale head) and lists, per package,
+   whether the engine and the initializer have anything to ship.
+3. Integrate that head into `main` with a regular merge commit (history kept;
+   no squash, no rebase). Review the shipped diff, consumer impact, docs and
+   the semver level per package, and wait for the latest CI of the merge.
+4. Release each selected package from `main` with steps 1–9, recording each
+   package's outcome separately, then merge `main` back into `develop`.
+
+`develop` itself never tags, publishes or deploys production: those triggers
+stay on `main` and release tags, which `scripts/agent-workflows/check.mjs`
+enforces.
 
 ## Recovery
 

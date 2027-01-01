@@ -1,0 +1,333 @@
+// Contract tests for scripts/agent-workflows. Run: node --test scripts/agent-workflows/contract.test.mjs
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, describe, test } from "node:test";
+import { checkCandidateFreshness, nextStage } from "../release/release-lib.mjs";
+import { runChecks } from "./check.mjs";
+import { ageExcluded, buildPlan, fixtureRegistry, satisfies } from "./deps.mjs";
+import { diffGenerated, generate } from "./generate.mjs";
+import { INSTRUCTION_SCOPES } from "./manifest.mjs";
+import { REPO_ROOT } from "./lib.mjs";
+import { plan as roundPlan, status as roundStatus } from "./round.mjs";
+
+const HERE = path.join(REPO_ROOT, "scripts/agent-workflows");
+const temps = [];
+after(() => temps.forEach((t) => rmSync(t, { recursive: true, force: true })));
+
+function tempDir() {
+  const dir = mkdtempSync(path.join(tmpdir(), "agent-workflows-"));
+  temps.push(dir);
+  return dir;
+}
+
+// A copy of only the files the checker reads.
+function checkerCopy() {
+  const root = tempDir();
+  const paths = [".agents", ".claude", ".grok", ".github/workflows", "docs/agent-workflows.md"];
+  for (const scope of INSTRUCTION_SCOPES) {
+    for (const f of ["AGENTS.md", "CLAUDE.md"]) paths.push(scope === "." ? f : `${scope}/${f}`);
+  }
+  for (const p of paths) cpSync(path.join(REPO_ROOT, p), path.join(root, p), { recursive: true });
+  return root;
+}
+
+function treeHash(root, files) {
+  const h = createHash("sha256");
+  for (const f of files) h.update(f).update(readFileSync(path.join(root, f)));
+  return h.digest("hex");
+}
+
+function run(script, args, opts = {}) {
+  return spawnSync(process.execPath, [path.join(HERE, script), ...args], { encoding: "utf8", ...opts });
+}
+
+describe("entries", () => {
+  test("the repository passes every check", () => {
+    assert.deepEqual(runChecks(REPO_ROOT), []);
+  });
+
+  test("regenerating twice writes nothing the second time", () => {
+    const root = checkerCopy();
+    rmSync(path.join(root, ".grok"), { recursive: true });
+    assert.ok(generate(root).length > 0);
+    assert.deepEqual(generate(root), []);
+    assert.deepEqual(diffGenerated(root), []);
+    assert.deepEqual(runChecks(root), []);
+  });
+
+  test("works without HOME", () => {
+    const env = { ...process.env };
+    delete env.HOME;
+    delete env.USERPROFILE;
+    const check = run("check.mjs", [], { env });
+    assert.equal(check.status, 0, check.stderr);
+    const gen = run("generate.mjs", ["--check"], { env });
+    assert.equal(gen.status, 0, gen.stderr);
+  });
+
+  test("a hand-edited or stale generated entry is reported and repaired", () => {
+    const root = checkerCopy();
+    const wrapper = path.join(root, ".claude/skills/l-release/SKILL.md");
+    writeFileSync(wrapper, `${readFileSync(wrapper, "utf8")}\nextra\n`);
+    const stale = path.join(root, ".grok/skills/old-entry");
+    mkdirSync(stale, { recursive: true });
+    writeFileSync(path.join(stale, "SKILL.md"), readFileSync(path.join(root, ".grok/skills/l-release/SKILL.md")));
+    const problems = diffGenerated(root);
+    assert.ok(problems.some((p) => p.includes("out of date: .claude/skills/l-release")));
+    assert.ok(problems.some((p) => p.includes("stale generated entry: .grok/skills/old-entry")));
+    generate(root);
+    assert.deepEqual(diffGenerated(root), []);
+  });
+
+  test("a CLAUDE.md without the AGENTS.md import fails", () => {
+    const root = checkerCopy();
+    writeFileSync(path.join(root, "doc/CLAUDE.md"), "# doc\n");
+    assert.ok(runChecks(root).some((p) => p.includes("doc/CLAUDE.md must start")));
+  });
+
+  test("an unlisted canonical skill or alias target fails", () => {
+    const root = checkerCopy();
+    mkdirSync(path.join(root, ".agents/skills/extra"));
+    writeFileSync(path.join(root, ".agents/skills/extra/SKILL.md"), "---\nname: extra\n---\n");
+    assert.ok(runChecks(root).some((p) => p.includes(".agents/skills/extra is not listed")));
+  });
+});
+
+describe("develop checks never deliver", () => {
+  test("PR Checks and Preview Deploy must include develop", () => {
+    const root = checkerCopy();
+    const file = path.join(root, ".github/workflows/pr-checks.yml");
+    writeFileSync(file, readFileSync(file, "utf8").replace("      - develop\n", ""));
+    assert.ok(runChecks(root).some((p) => p.startsWith("pr-checks.yml")));
+  });
+
+  test("a develop trigger on production, release or publish workflows fails", () => {
+    for (const [name, needle] of [
+      ["main-deploy.yml", "p"],
+      ["publish-zudo-sg.yml", "p"],
+      ["release.yml", "r"],
+    ]) {
+      const root = checkerCopy();
+      const file = path.join(root, `.github/workflows/${name}`);
+      const text = readFileSync(file, "utf8");
+      const patched =
+        name === "main-deploy.yml"
+          ? text.replace("      - main\n", "      - main\n      - develop\n")
+          : text.replace(/^on:\n/m, "on:\n  push:\n    branches:\n      - develop\n");
+      assert.notEqual(patched, text, needle);
+      writeFileSync(file, patched);
+      assert.ok(runChecks(root).some((p) => p.startsWith(name)), name);
+    }
+  });
+});
+
+describe("release rounds", () => {
+  function repo() {
+    const dir = tempDir();
+    const g = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
+    g("init", "-q", "-b", "main");
+    g("config", "user.email", "test@example.invalid");
+    g("config", "user.name", "test");
+    const commit = (file, msg) => {
+      mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      writeFileSync(path.join(dir, file), msg);
+      g("add", ".");
+      g("commit", "-q", "-m", msg);
+      return g("rev-parse", "HEAD");
+    };
+    commit("README.md", "init");
+    g("checkout", "-q", "-b", "develop");
+    return { dir, g, commit };
+  }
+
+  test("main-only until develop exists", () => {
+    const { dir } = repo();
+    const s = roundStatus({ cwd: dir, remote: "nowhere" });
+    assert.equal(s.model, "main-only");
+    assert.equal(roundPlan({ cwd: dir, base: "main", head: "nowhere/develop", expectHead: "HEAD" }).ok, false);
+  });
+
+  test("a moved develop head is refused", () => {
+    const { dir, commit } = repo();
+    const reviewed = commit("packages/create-zudo-sg/a.txt", "one");
+    commit("packages/create-zudo-sg/b.txt", "two");
+    const result = roundPlan({ cwd: dir, base: "main", head: "develop", expectHead: reviewed });
+    assert.equal(result.ok, false);
+    assert.match(result.reason, /stale head/);
+    assert.equal(roundPlan({ cwd: dir, base: "main", head: "develop" }).ok, false, "head is required");
+  });
+
+  test("packages are judged separately and can be restricted to one", () => {
+    const { dir, commit } = repo();
+    const head = commit("packages/create-zudo-sg/a.txt", "initializer only");
+    const both = roundPlan({ cwd: dir, base: "main", head: "develop", expectHead: head });
+    assert.equal(both.ok, true);
+    assert.equal(both.packages.engine.ships, false);
+    assert.equal(both.packages["create-zudo-sg"].ships, true);
+    assert.match(both.integrate, /^git merge --no-ff [0-9a-f]{40}$/);
+    const one = roundPlan({ cwd: dir, base: "main", head: "develop", expectHead: head, packages: ["engine"] });
+    assert.deepEqual(Object.keys(one.packages), ["engine"]);
+  });
+
+  test("a partial release resumes at the unfinished package stage only", () => {
+    const sha = "a".repeat(40);
+    const engine = nextStage({ version: "0.17.0", candidateSha: sha, manifestVersion: "0.17.0", onMain: true, tagSha: sha, registry: "found", identity: "match", release: true });
+    const initializer = nextStage({ version: "0.4.0", candidateSha: sha, manifestVersion: "0.4.0", onMain: true, tagSha: sha, registry: "not-found", identity: null, release: false });
+    const finalize = nextStage({ version: "0.4.0", candidateSha: sha, manifestVersion: "0.4.0", onMain: true, tagSha: sha, registry: "found", identity: "match", release: false });
+    assert.equal(engine.stage, "done");
+    assert.equal(initializer.stage, "publish");
+    assert.equal(finalize.stage, "finalize");
+    const moved = nextStage({ version: "0.4.0", candidateSha: "b".repeat(40), manifestVersion: "0.4.0", onMain: true, tagSha: sha, registry: "not-found" });
+    assert.equal(moved.stage, "stop");
+  });
+
+  test("a superseded candidate is refused", () => {
+    const superseded = checkCandidateFreshness({
+      version: "0.17.0",
+      sha: "a".repeat(40),
+      newRelease: true,
+      mainHead: "b".repeat(40),
+      mainManifestVersion: "0.18.0",
+    });
+    assert.equal(superseded.errors.length, 1);
+    const moved = checkCandidateFreshness({
+      version: "0.17.0",
+      sha: "a".repeat(40),
+      newRelease: true,
+      mainHead: "b".repeat(40),
+      mainManifestVersion: "0.17.0",
+      changedPackagePaths: ["packages/styleguide/src/index.ts"],
+    });
+    assert.equal(moved.errors.length, 1);
+  });
+});
+
+describe("dependency plans", () => {
+  const NOW = "2027-01-02T00:00:00.000Z";
+  const old = "2026-12-01T00:00:00.000Z";
+  const fresh = "2027-01-01T20:00:00.000Z";
+  const packument = (versions, tags = {}) => ({
+    versions: Object.fromEntries(Object.keys(versions).map((v) => [v, {}])),
+    time: versions,
+    "dist-tags": tags,
+  });
+  const REGISTRY = {
+    "left-pad": packument({ "1.0.0": old, "1.1.0": old, "1.2.0": fresh, "2.0.0": old }),
+    "pinned-lib": packument({ "3.0.0": old, "3.0.1": old }),
+    "zero-lib": packument({ "0.4.0": old, "0.4.2": old, "0.5.0": old }),
+    "aliased-real": packument({ "5.0.0": old, "5.0.3": old }),
+    "cat-lib": packument({ "2.0.0": old, "2.0.4": old }),
+    "fresh-allowed": packument({ "1.0.0": old, "1.0.1": fresh }),
+    "@takazudo/zfb": packument({ "10.2.0": old, "10.3.0": fresh, "11.0.0-next.1": fresh }, { latest: "10.3.0", next: "11.0.0-next.1" }),
+  };
+
+  function workspace({ registry = REGISTRY } = {}) {
+    const root = tempDir();
+    writeFileSync(
+      path.join(root, "pnpm-workspace.yaml"),
+      [
+        "packages:",
+        '  - "."',
+        '  - "packages/*"',
+        "minimumReleaseAgeExclude:",
+        "  - '@takazudo/*'",
+        "  - fresh-allowed",
+        "catalog:",
+        "  cat-lib: ^2.0.0",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(
+      path.join(root, "package.json"),
+      `${JSON.stringify(
+        {
+          name: "root",
+          dependencies: { "left-pad": "^1.0.0", "pinned-lib": "3.0.0", "zero-lib": "^0.4.0", "@takazudo/zfb": "10.2.0" },
+          devDependencies: { aliased: "npm:aliased-real@^5.0.0", "cat-lib": "catalog:", "fresh-allowed": "~1.0.0", local: "workspace:*" },
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    mkdirSync(path.join(root, "packages/p"), { recursive: true });
+    writeFileSync(path.join(root, "packages/p/package.json"), `${JSON.stringify({ name: "p", peerDependencies: { "left-pad": "^1.0.0" } }, null, 2)}\n`);
+    const reg = path.join(root, "registry.json");
+    writeFileSync(reg, JSON.stringify(registry));
+    return { root, reg, files: ["package.json", "packages/p/package.json", "pnpm-workspace.yaml"] };
+  }
+
+  test("range helpers", () => {
+    assert.ok(satisfies("1.4.0", "^1.0.0"));
+    assert.ok(!satisfies("2.0.0", "^1.0.0"));
+    assert.ok(!satisfies("0.5.0", "^0.4.0"));
+    assert.ok(satisfies("1.0.5", ">=1.0.0 <2"));
+    assert.ok(ageExcluded("@takazudo/zfb", "1.0.0", ["@takazudo/*"]));
+    assert.ok(ageExcluded("x", "1.0.0", ["x@1.0.0"]));
+    assert.ok(!ageExcluded("x", "1.0.1", ["x@1.0.0"]));
+  });
+
+  test("a plan resolves once, respects the window, pins, aliases and catalogs, and writes nothing", async () => {
+    const { root, reg, files } = workspace();
+    const before = treeHash(root, files);
+    const p = await buildPlan({ root, registry: fixtureRegistry(reg), now: Date.parse(NOW) });
+    const byName = Object.fromEntries(p.updates.map((u) => [u.name, u]));
+    assert.equal(byName["left-pad"].to, "^1.1.0", "1.2.0 is younger than 24 hours");
+    assert.equal(byName["zero-lib"].to, "^0.4.2", "0.x stays inside its minor");
+    assert.equal(byName.aliased.to, "npm:aliased-real@^5.0.3");
+    assert.equal(byName["cat-lib"].file, "pnpm-workspace.yaml");
+    assert.equal(byName["fresh-allowed"].to, "~1.0.1", "excluded names skip the window");
+    assert.ok(!byName["pinned-lib"], "exact pins are kept");
+    assert.ok(!byName["@takazudo/zfb"], "first-party packages belong to the zudo group");
+    assert.ok(p.decisions.some((d) => d.name === "left-pad" && d.available === "2.0.0"));
+    assert.deepEqual(p.errors, []);
+    assert.equal(treeHash(root, files), before);
+    const cli = run("deps.mjs", ["plan", "--root", root, "--registry-fixture", reg, "--now", NOW]);
+    assert.equal(cli.status, 0, cli.stderr);
+    assert.equal(treeHash(root, files), before);
+  });
+
+  test("the zudo group keeps each pin on its channel", async () => {
+    const { root, reg } = workspace();
+    const p = await buildPlan({ root, group: "zudo", registry: fixtureRegistry(reg), now: Date.parse(NOW) });
+    assert.deepEqual(p.updates.map((u) => [u.name, u.to]), [["@takazudo/zfb", "10.3.0"]]);
+  });
+
+  test("apply writes exactly the reviewed plan", async () => {
+    const { root, reg } = workspace();
+    const planFile = path.join(root, "plan.json");
+    const out = run("deps.mjs", ["plan", "--json", "--root", root, "--registry-fixture", reg, "--now", NOW]);
+    writeFileSync(planFile, out.stdout);
+    const res = run("deps.mjs", ["apply", "--plan", planFile, "--root", root, "--registry-fixture", reg, "--now", NOW]);
+    assert.equal(res.status, 0, res.stderr);
+    const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+    assert.equal(pkg.dependencies["left-pad"], "^1.1.0");
+    assert.equal(pkg.dependencies["pinned-lib"], "3.0.0");
+    assert.equal(pkg.devDependencies.local, "workspace:*");
+    assert.match(readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8"), /cat-lib: \^2\.0\.4/);
+  });
+
+  test("a resolution failure or a changed resolution writes nothing", async () => {
+    const { root, reg, files } = workspace();
+    const planFile = path.join(root, "plan.json");
+    writeFileSync(planFile, run("deps.mjs", ["plan", "--json", "--root", root, "--registry-fixture", reg, "--now", NOW]).stdout);
+    const before = treeHash(root, files);
+
+    const broken = { ...REGISTRY };
+    delete broken["zero-lib"];
+    const brokenReg = path.join(root, "broken.json");
+    writeFileSync(brokenReg, JSON.stringify(broken));
+    const failed = run("deps.mjs", ["apply", "--plan", planFile, "--root", root, "--registry-fixture", brokenReg, "--now", NOW]);
+    assert.equal(failed.status, 1);
+    assert.match(failed.stderr, /nothing written/);
+    assert.equal(treeHash(root, files), before);
+
+    const later = run("deps.mjs", ["apply", "--plan", planFile, "--root", root, "--registry-fixture", reg, "--now", "2027-01-03T00:00:00.000Z"]);
+    assert.equal(later.status, 1, "left-pad 1.2.0 aged in, so the plan differs");
+    assert.match(later.stderr, /differs from the reviewed plan/);
+    assert.equal(treeHash(root, files), before);
+  });
+});

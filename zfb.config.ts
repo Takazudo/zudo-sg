@@ -45,7 +45,7 @@ const preset = zudoDocPreset({
 
 export default defineConfig({
   // Pin the dev/preview port — zfb defaults to 3000, but the generated
-  // CLAUDE.md and the Tauri dev wrappers assume 4321.
+  // AGENTS.md and the Tauri dev wrappers assume 4321.
   port: 4321,
   base: settings.base,
   strictContentBridge: true,

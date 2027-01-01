@@ -1,9 +1,12 @@
 # Pull request quality checks — mirrors the b4push local gate in CI.
 #
-# Triggered on PRs targeting `main` or any `base/**` branch (epic-PR stacks).
+# Triggered on PRs targeting `main`, `develop` or any `base/**` branch (epic-PR
+# stacks). PRs into `develop` get the same checks; nothing here deploys or publishes.
 #
 # Jobs (in execution order):
 #   lint-tokens          — pnpm lint:tokens
+#   agent-workflows      — node scripts/agent-workflows/check.mjs and its
+#                          contract tests (instructions, skill entries, triggers)
 #   codegen-drift        — pnpm check:z-index, pnpm check:sg-registry,
 #                          pnpm check:token-manifest
 #   typecheck            — pnpm check (engine, initializer, root zfb check,
@@ -46,6 +49,7 @@ on:
   pull_request:
     branches:
       - main
+      - develop
       - "base/**"
 
 concurrency:
@@ -75,6 +79,28 @@ jobs:
 
       - name: Design token lint
         run: pnpm run lint:tokens
+
+  # ---------------------------------------------------------------------------
+  # Job: Agent workflows
+  # Shared AGENTS.md scopes, canonical skills vs. generated Claude/Grok entries,
+  # and the rule that develop PRs are checked but never deploy or publish.
+  # ---------------------------------------------------------------------------
+  agent-workflows:
+    name: Agent Workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Agent workflow checks
+        run: node scripts/agent-workflows/check.mjs
+
+      - name: Agent workflow contract tests
+        run: node --test scripts/agent-workflows/contract.test.mjs
 
   # ---------------------------------------------------------------------------
   # Job: Codegen drift check

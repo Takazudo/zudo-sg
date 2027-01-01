@@ -1,0 +1,454 @@
+#!/usr/bin/env node
+// Local dependency planner. `plan` resolves every selected dependency once and
+// prints the plan without writing anything. `apply --plan <file>` resolves
+// again, refuses unless the result equals the reviewed plan, then writes all
+// manifests together. Any resolution error means nothing is written.
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { REPO_ROOT, parseArgs } from "./lib.mjs";
+
+// pnpm's default minimumReleaseAge (minutes); the workspace does not override it.
+export const MIN_RELEASE_AGE_MINUTES = 1440;
+const DEP_FIELDS = ["dependencies", "devDependencies", "optionalDependencies"];
+const FIRST_PARTY = /^@takazudo\//;
+
+export const SCOPES = {
+  root: { workspaceFile: "pnpm-workspace.yaml", manifests: null },
+  deploy: { workspaceFile: "tools/deploy/pnpm-workspace.yaml", manifests: ["tools/deploy/package.json"] },
+  fixtures: {
+    workspaceFile: "pnpm-workspace.yaml",
+    manifests: [
+      "fixtures/astro-react/package.json",
+      "fixtures/descriptor-host/package.json",
+      "fixtures/engine-host/package.json",
+      "fixtures/react-descriptor-host/package.json",
+    ],
+  },
+};
+
+// ---- minimal semver -------------------------------------------------------
+
+export function parseVersion(v) {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(String(v).trim());
+  if (!m) return null;
+  return { major: +m[1], minor: +m[2], patch: +m[3], pre: m[4] ? m[4].split(".") : [] };
+}
+
+export function compare(a, b) {
+  const x = typeof a === "string" ? parseVersion(a) : a;
+  const y = typeof b === "string" ? parseVersion(b) : b;
+  for (const k of ["major", "minor", "patch"]) if (x[k] !== y[k]) return x[k] - y[k];
+  if (!x.pre.length || !y.pre.length) return y.pre.length - x.pre.length;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    const p = x.pre[i];
+    const q = y.pre[i];
+    if (p === undefined) return -1;
+    if (q === undefined) return 1;
+    const pn = /^\d+$/.test(p);
+    const qn = /^\d+$/.test(q);
+    if (pn && qn && +p !== +q) return +p - +q;
+    if (pn !== qn) return pn ? -1 : 1;
+    if (p !== q) return p < q ? -1 : 1;
+  }
+  return 0;
+}
+
+function comparatorOk(version, op, target) {
+  const c = compare(version, target);
+  return { ">": c > 0, ">=": c >= 0, "<": c < 0, "<=": c <= 0, "=": c === 0 }[op];
+}
+
+// Supports exact, ^, ~, x/*, comparator sets and ||, which covers this repo.
+export function satisfies(version, range) {
+  const v = parseVersion(version);
+  if (!v) return false;
+  return range.split("||").some((part) => {
+    const tokens = part.trim().split(/\s+/).filter(Boolean);
+    if (!tokens.length || tokens[0] === "*" || tokens[0] === "x") return v.pre.length === 0;
+    return tokens.every((tok) => {
+      const m = /^(\^|~|>=|<=|>|<|=)?v?(.+)$/.exec(tok);
+      const op = m[1] ?? "";
+      const core = m[2].replace(/\.[x*]/g, ".0");
+      const t = parseVersion(/^\d+$/.test(core) ? `${core}.0.0` : /^\d+\.\d+$/.test(core) ? `${core}.0` : core);
+      if (!t) return false;
+      if (v.pre.length && !(t.pre.length && v.major === t.major && v.minor === t.minor && v.patch === t.patch)) {
+        return false;
+      }
+      if (op === "^") {
+        if (compare(v, t) < 0) return false;
+        if (t.major > 0) return v.major === t.major;
+        if (t.minor > 0) return v.major === 0 && v.minor === t.minor;
+        return v.major === 0 && v.minor === 0 && v.patch === t.patch;
+      }
+      if (op === "~") return compare(v, t) >= 0 && v.major === t.major && v.minor === t.minor;
+      if (op === "" && /[x*]/.test(m[2])) {
+        const parts = m[2].split(".");
+        return parts.every((p, i) => p === "x" || p === "*" || +p === [v.major, v.minor, v.patch][i]);
+      }
+      return comparatorOk(v, op || "=", t);
+    });
+  });
+}
+
+export function level(from, to) {
+  const a = parseVersion(from);
+  const b = parseVersion(to);
+  if (a.major !== b.major) return "major";
+  if (a.minor !== b.minor) return a.major === 0 ? "major" : "minor";
+  if (a.patch !== b.patch) return a.major === 0 && a.minor === 0 ? "major" : "patch";
+  return "prerelease";
+}
+
+// ---- workspace yaml (only the keys this planner reads) ---------------------
+
+export function parseWorkspaceYaml(text) {
+  const out = { lists: {}, maps: {} };
+  let key = null;
+  for (const raw of text.split("\n")) {
+    const line = raw.replace(/\s+#.*$/, "");
+    if (!line.trim() || line.trim().startsWith("#")) continue;
+    const top = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(line);
+    if (top) {
+      key = top[1];
+      continue;
+    }
+    const item = /^\s+-\s+(.+)$/.exec(line);
+    if (item && key) {
+      (out.lists[key] ??= []).push(unquote(item[1]));
+      continue;
+    }
+    const entry = /^\s+(['"]?[^'":]+['"]?):\s*(.+)$/.exec(line);
+    if (entry && key) (out.maps[key] ??= {})[unquote(entry[1])] = unquote(entry[2]);
+  }
+  return out;
+}
+
+function unquote(s) {
+  const t = s.trim();
+  return (t.startsWith("'") && t.endsWith("'")) || (t.startsWith('"') && t.endsWith('"')) ? t.slice(1, -1) : t;
+}
+
+export function ageExcluded(name, version, patterns) {
+  return patterns.some((p) => {
+    const at = p.lastIndexOf("@");
+    const hasVersion = at > 0;
+    const pName = hasVersion ? p.slice(0, at) : p;
+    const pVer = hasVersion ? p.slice(at + 1) : null;
+    const nameOk = pName.endsWith("/*") ? name.startsWith(pName.slice(0, -1)) : pName === name;
+    return nameOk && (pVer === null || pVer === version);
+  });
+}
+
+// ---- manifest discovery ---------------------------------------------------
+
+function workspaceManifests(root, patterns) {
+  const files = [];
+  for (const pattern of patterns) {
+    if (pattern.endsWith("/*")) {
+      const dir = path.join(root, pattern.slice(0, -2));
+      let names = [];
+      try {
+        names = readdirSafe(dir);
+      } catch {
+        continue;
+      }
+      for (const n of names.sort()) {
+        const rel = path.posix.join(pattern.slice(0, -2), n, "package.json");
+        try {
+          readFileSync(path.join(root, rel));
+          files.push(rel);
+        } catch {}
+      }
+    } else {
+      files.push(pattern === "." ? "package.json" : path.posix.join(pattern, "package.json"));
+    }
+  }
+  return files;
+}
+
+function readdirSafe(dir) {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name);
+}
+
+// Kinds of spec: the planner only ever rewrites "range" and "pin" entries.
+export function classifySpec(spec) {
+  if (/^(workspace|file|link|portal|git\+|github:|https?:)/.test(spec) || (spec.includes("/") && !spec.startsWith("npm:"))) {
+    return { kind: "local" };
+  }
+  if (spec.startsWith("catalog:")) return { kind: "catalog", catalog: spec.slice(8) || "default" };
+  if (spec.startsWith("npm:")) {
+    const body = spec.slice(4);
+    const at = body.lastIndexOf("@");
+    return { kind: "alias", target: body.slice(0, at), range: body.slice(at + 1) };
+  }
+  if (parseVersion(spec)) return { kind: "pin", version: spec };
+  const m = /^([\^~])(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(spec);
+  if (m) return { kind: "range", op: m[1], version: m[2] };
+  return { kind: "other" };
+}
+
+// ---- registry -------------------------------------------------------------
+
+export function fixtureRegistry(file) {
+  const data = JSON.parse(readFileSync(file, "utf8"));
+  return async (name) => {
+    if (!(name in data)) throw new Error(`not found in registry fixture: ${name}`);
+    return data[name];
+  };
+}
+
+export function httpRegistry(base = process.env.npm_config_registry || "https://registry.npmjs.org") {
+  return async (name) => {
+    const url = `${base.replace(/\/$/, "")}/${name.replace("/", "%2f")}`;
+    const res = await fetch(url, { headers: { accept: "application/json" } });
+    if (!res.ok) throw new Error(`registry ${res.status} for ${name}`);
+    return res.json();
+  };
+}
+
+function eligible(packument, name, nowMs, exclusions) {
+  const times = packument.time ?? {};
+  return Object.keys(packument.versions ?? {}).filter((v) => {
+    if (!parseVersion(v)) return false;
+    if (ageExcluded(name, v, exclusions)) return true;
+    const t = Date.parse(times[v]);
+    return Number.isFinite(t) && nowMs - t >= MIN_RELEASE_AGE_MINUTES * 60_000;
+  });
+}
+
+function bestCompatible(versions, current) {
+  const cur = parseVersion(current);
+  const same = versions.filter((v) => {
+    const p = parseVersion(v);
+    if (p.pre.length || compare(p, cur) <= 0) return false;
+    return cur.major > 0 ? p.major === cur.major : p.major === 0 && p.minor === cur.minor;
+  });
+  return same.sort(compare).at(-1) ?? null;
+}
+
+function newestMajor(versions, current) {
+  const cur = parseVersion(current);
+  const higher = versions.filter((v) => {
+    const p = parseVersion(v);
+    return !p.pre.length && compare(p, cur) > 0 && level(current, v) === "major";
+  });
+  return higher.sort(compare).at(-1) ?? null;
+}
+
+// ---- planning -------------------------------------------------------------
+
+export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "third-party", only = [], registry, now = Date.now() }) {
+  const scopeDef = SCOPES[scope];
+  if (!scopeDef) throw new Error(`unknown scope ${scope}`);
+  const ws = parseWorkspaceYaml(readFileSync(path.join(root, scopeDef.workspaceFile), "utf8"));
+  const exclusions = ws.lists.minimumReleaseAgeExclude ?? [];
+  const manifests = scopeDef.manifests ?? workspaceManifests(root, ws.lists.packages ?? ["."]);
+  const wanted = (name) => (group === "zudo" ? FIRST_PARTY.test(name) : !FIRST_PARTY.test(name)) && (!only.length || only.includes(name));
+
+  const items = [];
+  const kept = [];
+  for (const file of manifests) {
+    const pkg = JSON.parse(readFileSync(path.join(root, file), "utf8"));
+    for (const field of DEP_FIELDS) {
+      for (const [name, spec] of Object.entries(pkg[field] ?? {})) {
+        const c = classifySpec(spec);
+        const registryName = c.kind === "alias" ? c.target : name;
+        if (!wanted(registryName)) continue;
+        if (c.kind === "local" || c.kind === "other") {
+          kept.push({ file, field, name, spec, reason: c.kind === "local" ? "workspace/local spec" : "unsupported spec" });
+          continue;
+        }
+        if (c.kind === "catalog") {
+          const catalog = c.catalog === "default" ? ws.maps.catalog ?? {} : ws.maps[`catalogs.${c.catalog}`] ?? {};
+          if (!(name in catalog)) {
+            items.push({ file, field, name, spec, error: `catalog entry ${c.catalog}:${name} not found` });
+            continue;
+          }
+          const inner = classifySpec(catalog[name]);
+          items.push({ file: scopeDef.workspaceFile, field: `catalog`, name, spec: catalog[name], parsed: inner, via: file, catalog: true });
+          continue;
+        }
+        items.push({ file, field, name, spec, parsed: c });
+      }
+    }
+  }
+
+  const unique = new Map();
+  for (const item of items) {
+    if (item.error) continue;
+    const key = `${item.file}\0${item.field}\0${item.name}`;
+    if (!unique.has(key)) unique.set(key, item);
+  }
+
+  const names = new Set();
+  for (const item of unique.values()) {
+    const p = item.parsed;
+    const inner = p.kind === "alias" ? classifySpec(p.range) : p;
+    item.inner = inner;
+    item.registryName = p.kind === "alias" ? p.target : item.name;
+    if (inner.kind === "pin" || inner.kind === "range") names.add(item.registryName);
+  }
+
+  const packuments = new Map();
+  const errors = items.filter((i) => i.error).map((i) => ({ name: i.name, file: i.file, error: i.error }));
+  const queue = [...names].sort();
+  await Promise.all(
+    Array.from({ length: Math.min(8, queue.length) }, async () => {
+      while (queue.length) {
+        const name = queue.shift();
+        try {
+          packuments.set(name, await registry(name));
+        } catch (err) {
+          errors.push({ name, error: String(err.message ?? err) });
+        }
+      }
+    }),
+  );
+
+  const updates = [];
+  const decisions = [];
+  for (const item of [...unique.values()].sort((a, b) => `${a.file}${a.name}`.localeCompare(`${b.file}${b.name}`))) {
+    const { inner, registryName } = item;
+    if (inner.kind !== "pin" && inner.kind !== "range") {
+      kept.push({ file: item.file, field: item.field, name: item.name, spec: item.spec, reason: "unsupported spec" });
+      continue;
+    }
+    const doc = packuments.get(registryName);
+    if (!doc) continue;
+    const current = inner.version;
+    let target = null;
+    let reason;
+    if (group === "zudo") {
+      const channel = parseVersion(current).pre.length ? "next" : "latest";
+      target = doc["dist-tags"]?.[channel] ?? null;
+      reason = `newest on ${channel}`;
+      if (!target) {
+        errors.push({ name: registryName, error: `no ${channel} dist-tag` });
+        continue;
+      }
+      if (compare(target, current) <= 0) target = null;
+    } else {
+      const versions = eligible(doc, registryName, now, exclusions);
+      const major = newestMajor(versions, current);
+      if (major) decisions.push({ file: item.file, name: item.name, from: current, available: major, reason: "major update needs a decision" });
+      if (inner.kind === "pin") {
+        const compatible = bestCompatible(versions, current);
+        if (compatible) kept.push({ file: item.file, field: item.field, name: item.name, spec: item.spec, reason: `exact pin kept (${compatible} available)` });
+        continue;
+      }
+      target = bestCompatible(versions, current);
+      reason = `newest compatible, at least ${MIN_RELEASE_AGE_MINUTES} minutes old`;
+    }
+    if (!target) continue;
+    const newInner = inner.kind === "range" ? `${inner.op}${target}` : target;
+    const to = item.parsed.kind === "alias" ? `npm:${registryName}@${newInner}` : newInner;
+    updates.push({ file: item.file, field: item.field, name: item.name, from: item.spec, to, level: level(current, target), reason });
+  }
+
+  // Peer ranges elsewhere in the scope must accept every planned version.
+  for (const file of manifests) {
+    const pkg = JSON.parse(readFileSync(path.join(root, file), "utf8"));
+    for (const [name, range] of Object.entries(pkg.peerDependencies ?? {})) {
+      for (const u of updates.filter((x) => x.name === name)) {
+        const version = u.to.replace(/^npm:.+@/, "").replace(/^[\^~]/, "");
+        if (!satisfies(version, range)) {
+          if (group === "zudo") decisions.push({ file, name, from: range, available: version, reason: "peer range must move with the pin (pnpm check:peer-floors)" });
+          else errors.push({ name, file, error: `peer range ${range} does not accept ${version}` });
+        }
+      }
+    }
+  }
+
+  return {
+    scope,
+    group,
+    minimumReleaseAgeMinutes: group === "zudo" ? 0 : MIN_RELEASE_AGE_MINUTES,
+    updates,
+    decisions,
+    kept,
+    errors: errors.sort((a, b) => a.name.localeCompare(b.name)),
+  };
+}
+
+export function comparable(plan) {
+  return JSON.stringify({ scope: plan.scope, group: plan.group, updates: plan.updates });
+}
+
+export function renderWrites(root, plan) {
+  const byFile = new Map();
+  for (const u of plan.updates) {
+    if (!byFile.has(u.file)) byFile.set(u.file, readFileSync(path.join(root, u.file), "utf8"));
+    let text = byFile.get(u.file);
+    if (u.file.endsWith(".json")) {
+      const json = JSON.parse(text);
+      if (json[u.field]?.[u.name] !== u.from) throw new Error(`${u.file} ${u.field}.${u.name} is no longer ${u.from}`);
+      json[u.field][u.name] = u.to;
+      text = `${JSON.stringify(json, null, 2)}\n`;
+    } else {
+      const re = new RegExp(`^(\\s+['"]?${u.name.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}['"]?:\\s*)(['"]?)${u.from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\2\\s*$`, "m");
+      if (!re.test(text)) throw new Error(`${u.file} catalog entry ${u.name} is no longer ${u.from}`);
+      text = text.replace(re, `$1$2${u.to}$2`);
+    }
+    byFile.set(u.file, text);
+  }
+  return byFile;
+}
+
+async function main() {
+  const { flags, positional } = parseArgs(process.argv.slice(2));
+  const cmd = positional[0] ?? "plan";
+  const root = flags.root ? path.resolve(flags.root) : REPO_ROOT;
+  const registry = flags["registry-fixture"] ? fixtureRegistry(path.resolve(flags["registry-fixture"])) : httpRegistry();
+  const now = flags.now ? Date.parse(flags.now) : Date.now();
+  if (cmd !== "plan" && cmd !== "apply") {
+    console.error("usage: deps.mjs plan|apply [--scope root|deploy|fixtures] [--group third-party|zudo] [--json] [--plan <file>]");
+    process.exit(2);
+  }
+  let reviewed = null;
+  if (cmd === "apply") {
+    if (typeof flags.plan !== "string") {
+      console.error("deps: apply needs --plan <file> from a reviewed `plan --json` run");
+      process.exit(2);
+    }
+    reviewed = JSON.parse(readFileSync(path.resolve(flags.plan), "utf8"));
+  }
+  const scope = reviewed?.scope ?? flags.scope ?? "root";
+  const group = reviewed?.group ?? flags.group ?? "third-party";
+  const only = positional.slice(1);
+  const plan = await buildPlan({ root, scope, group, only, registry, now });
+
+  if (cmd === "plan") {
+    if (flags.json) console.log(JSON.stringify(plan, null, 2));
+    else {
+      console.log(`deps plan: scope=${scope} group=${group} (dry run, nothing written)`);
+      for (const u of plan.updates) console.log(`  update ${u.name} ${u.from} -> ${u.to} (${u.level}) in ${u.file}`);
+      for (const d of plan.decisions) console.log(`  decide ${d.name} ${d.from} -> ${d.available}: ${d.reason} (${d.file})`);
+      for (const e of plan.errors) console.log(`  error  ${e.name}: ${e.error}`);
+      console.log(`  ${plan.updates.length} updates, ${plan.decisions.length} decisions, ${plan.kept.length} kept, ${plan.errors.length} errors`);
+    }
+    process.exit(plan.errors.length ? 1 : 0);
+  }
+
+  if (plan.errors.length) {
+    console.error(`deps apply: ${plan.errors.length} resolution errors; nothing written`);
+    for (const e of plan.errors) console.error(`  ${e.name}: ${e.error}`);
+    process.exit(1);
+  }
+  if (comparable(plan) !== comparable(reviewed)) {
+    console.error("deps apply: resolution differs from the reviewed plan; nothing written. Re-run plan and review it again.");
+    process.exit(1);
+  }
+  let writes;
+  try {
+    writes = renderWrites(root, plan);
+  } catch (err) {
+    console.error(`deps apply: ${err.message}; nothing written`);
+    process.exit(1);
+  }
+  for (const [file, text] of writes) writeFileSync(path.join(root, file), text);
+  console.log(`deps apply: wrote ${writes.size} files. Run pnpm install for each touched root and review the lock diff.`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) await main();

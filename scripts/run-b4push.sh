@@ -106,11 +106,13 @@ fi
 # via the `zudo-sg gen-registry` CLI driven by zudo-sg.config.mjs — categories
 # are open strings, not a generated marker block; see
 # packages/demo-ui/src/stories/categories.ts), the UI token manifest (from
-# packages/demo-ui/styles/{tokens,colors}.css, via `zudo-sg gen-token-manifest`).
+# packages/demo-ui/styles/{tokens,colors}.css, via `zudo-sg gen-token-manifest`),
+# and the generated agent skill entries (scripts/agent-workflows).
 # Catches a hand-edited generated block or a forgotten `pnpm gen:*` re-run
 # before it reaches CI.
 step
-if (cd "$ROOT_DIR" && pnpm run check:z-index && pnpm run check:sg-registry && pnpm run check:token-manifest); then
+if (cd "$ROOT_DIR" && pnpm run check:z-index && pnpm run check:sg-registry && pnpm run check:token-manifest \
+  && node scripts/agent-workflows/check.mjs && node --test scripts/agent-workflows/contract.test.mjs); then
   pass "Codegen drift check passed"
 else
   fail "Codegen drift check"

@@ -51,7 +51,7 @@ and repeated in prose and CI. If a Worker name or domain ever changes, update:
 - `.github/workflows/main-deploy.yml` — the header comment (lines 6–8) and every
   `scripts/smoke-url.sh` URL argument
 - `README.md` — the four-artifact bullet list under "What this is"
-- `CLAUDE.md` (root) — the one-line mention of the doc site's deployed URL
+- `AGENTS.md` (root) — the one-line mention of the doc site's deployed URL
 - `doc/src/content/docs/development/deploy.mdx` — the "Public sites" table, which mirrors
   this file's Sites table
 
