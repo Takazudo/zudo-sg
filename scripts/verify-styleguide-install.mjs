@@ -1065,7 +1065,7 @@ async function main() {
 
     console.log("OK — packed @takazudo/zudo-sg installs and builds outside the workspace, under base \"/styleguide/\".");
   } finally {
-    stopDevServer(devServer);
+    await stopDevServerAndWait(devServer);
     if (!keep) {
       await rm(artifacts, { recursive: true, force: true });
       await rm(hostDir, { recursive: true, force: true });
