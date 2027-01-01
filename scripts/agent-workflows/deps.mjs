@@ -59,21 +59,22 @@ function comparatorOk(version, op, target) {
 }
 
 // Supports exact, ^, ~, x/*, comparator sets and ||, which covers this repo.
-export function satisfies(version, range) {
+// includePrerelease matches pnpm's peer resolution, which accepts prereleases.
+export function satisfies(version, range, { includePrerelease = false } = {}) {
   const v = parseVersion(version);
   if (!v) return false;
   return range.split("||").some((raw) => {
     const hyphen = /^\s*(\S+)\s+-\s+(\S+)\s*$/.exec(raw);
     const part = hyphen ? `>=${hyphen[1]} <=${hyphen[2]}` : raw.replace(/(>=|<=|>|<|=|\^|~)\s+/g, "$1");
     const tokens = part.trim().split(/\s+/).filter(Boolean);
-    if (!tokens.length || tokens[0] === "*" || tokens[0] === "x") return v.pre.length === 0;
+    if (!tokens.length || tokens[0] === "*" || tokens[0] === "x") return includePrerelease || v.pre.length === 0;
     return tokens.every((tok) => {
       const m = /^(\^|~|>=|<=|>|<|=)?v?(.+)$/.exec(tok);
       const op = m[1] ?? "";
       const core = m[2].replace(/\.[x*]/g, ".0");
       const t = parseVersion(/^\d+$/.test(core) ? `${core}.0.0` : /^\d+\.\d+$/.test(core) ? `${core}.0` : core);
       if (!t) return false;
-      if (v.pre.length && !(t.pre.length && v.major === t.major && v.minor === t.minor && v.patch === t.patch)) {
+      if (!includePrerelease && v.pre.length && !(t.pre.length && v.major === t.major && v.minor === t.minor && v.patch === t.patch)) {
         return false;
       }
       if (op === "^") {
@@ -430,7 +431,7 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
           .sort(compare)
           .at(-1);
       const have = plannedPeer ? bareTarget(plannedPeer) : spec?.pin ?? (spec?.range ? inRange(spec.range) : undefined);
-      if (have && !satisfies(have, range)) {
+      if (have && !satisfies(have, range, { includePrerelease: true })) {
         errors.push({ name: u.name, file: u.file, error: `${u.name}@${target} needs ${peer} ${range}, the scope has ${have}` });
       }
     }
@@ -457,7 +458,7 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
       }
       for (const u of planned) {
         const version = u.to.replace(/^npm:.+@/, "").replace(/^[\^~]/, "");
-        if (!satisfies(version, range)) errors.push({ name, file, error: `peer range ${range} does not accept ${version}` });
+        if (!satisfies(version, range, { includePrerelease: true })) errors.push({ name, file, error: `peer range ${range} does not accept ${version}` });
       }
     }
   }

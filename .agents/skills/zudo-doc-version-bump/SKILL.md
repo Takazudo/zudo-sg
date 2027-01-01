@@ -11,13 +11,11 @@ repository the root is never released and `v*` is the engine's tag namespace,
 so that flow would tag a commit the engine publisher then acts on. It is
 retired.
 
-Run `.agents/skills/l-release/SKILL.md` restricted to `engine` instead, with
-the argument mapped:
+Run this alias only when the user names it. Run
+`.agents/skills/l-release/SKILL.md` restricted to `engine`, always with
+`--confirm`, because the old flow asked before bumping and before tagging:
 
 | Argument | l-release |
 | --- | --- |
-| none | `engine` (version judged by RELEASE.md step 2) |
-| `major` / `minor` / `patch` | `engine <level>` |
-
-The old flow waited for confirmation before bumping and before tagging; keep
-that by passing `--confirm`.
+| none | `engine --confirm` (version judged by RELEASE.md step 2) |
+| `major` / `minor` / `patch` | `engine <level> --confirm` |

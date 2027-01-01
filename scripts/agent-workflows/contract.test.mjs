@@ -319,6 +319,8 @@ describe("dependency plans", () => {
     assert.ok(satisfies("19.2.0", ">= 18.0.0"));
     assert.ok(satisfies("1.5.0", "1.2.0 - 2.0.0"));
     assert.ok(!satisfies("2.0.1", "1.2.0 - 2.0.0"));
+    assert.ok(!satisfies("10.3.0-next.1", "^10.2.0"));
+    assert.ok(satisfies("10.3.0-next.1", "^10.2.0", { includePrerelease: true }));
     assert.ok(ageExcluded("@takazudo/zfb", "1.0.0", ["@takazudo/*"]));
     assert.ok(ageExcluded("x", "1.0.0", ["x@1.0.0"]));
     assert.ok(!ageExcluded("x", "1.0.1", ["x@1.0.0"]));
