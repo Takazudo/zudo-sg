@@ -51,7 +51,7 @@ stay hand-written Claude skills.
 | `node scripts/agent-workflows/generate.mjs [--check]` | the generated wrappers only |
 | `node scripts/agent-workflows/round.mjs status` / `plan --expect-head <sha>` | nothing |
 | `node scripts/agent-workflows/deps.mjs plan [--scope root\|deploy\|fixtures] [--group third-party\|zudo] [--json]` | nothing |
-| `node scripts/agent-workflows/deps.mjs apply --plan <file>` | manifests (and catalog entries) only, all or nothing |
+| `node scripts/agent-workflows/deps.mjs apply --plan <file>` | manifests, catalog entries and version-pinned age exclusions only, all or nothing |
 | `node --test scripts/agent-workflows/contract.test.mjs` | temporary directories only |
 
 ## Branches

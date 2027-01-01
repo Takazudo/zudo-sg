@@ -4,7 +4,7 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { CANONICAL_ROOT, CLIENTS, GENERATED_MARKER, SKILLS } from "./manifest.mjs";
-import { REPO_ROOT, isRegularFile, parseArgs, readText } from "./lib.mjs";
+import { REPO_ROOT, isMain, isRegularFile, isSymlink, parseArgs, readText } from "./lib.mjs";
 
 // Plain scalars where YAML allows them, matching what the repository's
 // Markdown formatter (run by the pre-commit hook) writes back.
@@ -79,6 +79,13 @@ export function diffGenerated(root = REPO_ROOT) {
 }
 
 export function generate(root = REPO_ROOT) {
+  // Writing through a linked directory would overwrite the canonical file.
+  for (const client of Object.values(CLIENTS)) {
+    const links = [client.root.split("/")[0], client.root, ...SKILLS.map((s) => `${client.root}/${s.name}`)].filter((rel) =>
+      isSymlink(root, rel),
+    );
+    if (links.length) throw new Error(`refusing to write through symlinks: ${links.join(", ")}; remove them first`);
+  }
   const written = [];
   for (const [rel, content] of expectedFiles()) {
     const abs = path.join(root, rel);
@@ -95,7 +102,7 @@ export function generate(root = REPO_ROOT) {
   return written;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const { flags } = parseArgs(process.argv.slice(2));
   const root = flags.root ? path.resolve(flags.root) : REPO_ROOT;
   if (flags.check) {

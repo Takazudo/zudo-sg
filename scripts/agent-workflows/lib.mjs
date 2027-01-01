@@ -1,8 +1,19 @@
-import { existsSync, lstatSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+// True when the module is the entry script, also under symlinked or
+// percent-encoded paths.
+export function isMain(moduleUrl) {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(moduleUrl)) === realpathSync(process.argv[1]);
+  } catch {
+    return false;
+  }
+}
 
 export function parseFrontmatter(text) {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(text);
@@ -36,6 +47,8 @@ export function isSymlink(root, rel) {
   }
 }
 
+const BOOLEAN_FLAGS = new Set(["json", "check"]);
+
 export function parseArgs(argv) {
   const flags = {};
   const positional = [];
@@ -47,7 +60,7 @@ export function parseArgs(argv) {
     }
     const [key, inline] = arg.slice(2).split("=", 2);
     if (inline !== undefined) flags[key] = inline;
-    else if (argv[i + 1] !== undefined && !argv[i + 1].startsWith("--")) flags[key] = argv[++i];
+    else if (!BOOLEAN_FLAGS.has(key) && argv[i + 1] !== undefined && !argv[i + 1].startsWith("--")) flags[key] = argv[++i];
     else flags[key] = true;
   }
   return { flags, positional };

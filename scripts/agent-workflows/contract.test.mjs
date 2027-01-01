@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
@@ -81,6 +81,40 @@ describe("entries", () => {
     assert.ok(problems.some((p) => p.includes("stale generated entry: .grok/skills/old-entry")));
     generate(root);
     assert.deepEqual(diffGenerated(root), []);
+  });
+
+  test("runs its checks when started through a symlink or a path with a space", () => {
+    const dir = path.join(tempDir(), "with space");
+    mkdirSync(dir);
+    symlinkSync(HERE, path.join(dir, "linked"));
+    const broken = checkerCopy();
+    writeFileSync(path.join(broken, "doc/CLAUDE.md"), "# doc\n");
+    const res = spawnSync(process.execPath, [path.join(dir, "linked/check.mjs"), "--root", broken], { encoding: "utf8" });
+    assert.equal(res.status, 1, "a silent exit 0 would skip every check");
+    assert.match(res.stderr, /doc\/CLAUDE\.md must start/);
+  });
+
+  test("generation refuses to write through a linked skill directory", () => {
+    const root = checkerCopy();
+    const canonical = path.join(root, ".agents/skills/l-release/SKILL.md");
+    const before = readFileSync(canonical, "utf8");
+    rmSync(path.join(root, ".claude/skills/l-release"), { recursive: true });
+    symlinkSync(path.join(root, ".agents/skills/l-release"), path.join(root, ".claude/skills/l-release"));
+    assert.throws(() => generate(root), /symlinks/);
+    assert.equal(readFileSync(canonical, "utf8"), before);
+    assert.ok(runChecks(root).some((p) => p.includes("must not be a symlink")));
+  });
+
+  test("ignored worktree copies are not instruction scopes", () => {
+    const root = checkerCopy();
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    writeFileSync(path.join(root, ".gitignore"), "worktrees/\n");
+    mkdirSync(path.join(root, "worktrees/feat"), { recursive: true });
+    writeFileSync(path.join(root, "worktrees/feat/CLAUDE.md"), "@AGENTS.md\n");
+    assert.deepEqual(runChecks(root), []);
+    mkdirSync(path.join(root, "newscope"));
+    writeFileSync(path.join(root, "newscope/CLAUDE.md"), "@AGENTS.md\n");
+    assert.ok(runChecks(root).some((p) => p.includes("newscope/CLAUDE.md is not a maintained scope")));
   });
 
   test("a CLAUDE.md without the AGENTS.md import fails", () => {
@@ -308,6 +342,41 @@ describe("dependency plans", () => {
     assert.equal(pkg.dependencies["pinned-lib"], "3.0.0");
     assert.equal(pkg.devDependencies.local, "workspace:*");
     assert.match(readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8"), /cat-lib: \^2\.0\.4/);
+  });
+
+  test("a plan limited to named packages applies as reviewed", async () => {
+    const { root, reg } = workspace();
+    const planFile = path.join(root, "plan.json");
+    writeFileSync(planFile, run("deps.mjs", ["plan", "--json", "left-pad", "--root", root, "--registry-fixture", reg, "--now", NOW]).stdout);
+    assert.equal(JSON.parse(readFileSync(planFile, "utf8")).updates.length, 1);
+    const res = run("deps.mjs", ["apply", "--plan", planFile, "--root", root, "--registry-fixture", reg, "--now", NOW]);
+    assert.equal(res.status, 0, res.stderr);
+    const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+    assert.equal(pkg.dependencies["left-pad"], "^1.1.0");
+    assert.equal(pkg.dependencies["zero-lib"], "^0.4.0");
+  });
+
+  test("a fixture uses its own age exclusions and moves version-pinned ones with a first-party bump", async () => {
+    const { root, reg } = workspace();
+    mkdirSync(path.join(root, "fixtures/engine-host"), { recursive: true });
+    writeFileSync(
+      path.join(root, "fixtures/engine-host/package.json"),
+      `${JSON.stringify({ name: "f", dependencies: { "fresh-allowed": "~1.0.0", "@takazudo/zfb": "10.2.0" } }, null, 2)}\n`,
+    );
+    writeFileSync(
+      path.join(root, "fixtures/engine-host/pnpm-workspace.yaml"),
+      "minimumReleaseAgeExclude:\n  - '@takazudo/zfb-linux-x64-gnu@10.2.0'\n  - '@takazudo/zfb-slugify@10.2.0'\n",
+    );
+    const scopes = { fixtures: { workspaceFile: "pnpm-workspace.yaml", manifests: ["fixtures/engine-host/package.json"] } };
+    const opts = { root, scope: "fixtures", scopes, registry: fixtureRegistry(reg), now: Date.parse(NOW) };
+    const third = await buildPlan(opts);
+    assert.deepEqual(third.updates, [], "fresh-allowed is excluded only in the root file, not in the fixture's own");
+    const zudo = await buildPlan({ ...opts, group: "zudo" });
+    assert.deepEqual(zudo.updates.map((u) => u.to), ["10.3.0"]);
+    assert.deepEqual(
+      zudo.exclusionMoves.map((m) => m.to).sort(),
+      ["@takazudo/zfb-linux-x64-gnu@10.3.0", "@takazudo/zfb-slugify@10.3.0"],
+    );
   });
 
   test("a resolution failure or a changed resolution writes nothing", async () => {

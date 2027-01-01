@@ -6,7 +6,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { resolvePackage } from "../release/release-lib.mjs";
-import { REPO_ROOT, parseArgs } from "./lib.mjs";
+import { REPO_ROOT, isMain, parseArgs } from "./lib.mjs";
 
 // Paths whose change means a package has something to ship (RELEASE.md step 2).
 export const SHIP_PATHS = {
@@ -89,7 +89,7 @@ export function plan({ cwd = REPO_ROOT, base, head, expectHead, packages }) {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const { flags, positional } = parseArgs(process.argv.slice(2));
   const cmd = positional[0] ?? "status";
   const cwd = flags.cwd ? path.resolve(flags.cwd) : REPO_ROOT;

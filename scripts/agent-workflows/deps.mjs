@@ -3,9 +3,9 @@
 // prints the plan without writing anything. `apply --plan <file>` resolves
 // again, refuses unless the result equals the reviewed plan, then writes all
 // manifests together. Any resolution error means nothing is written.
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { REPO_ROOT, parseArgs } from "./lib.mjs";
+import { REPO_ROOT, isMain, parseArgs } from "./lib.mjs";
 
 // pnpm's default minimumReleaseAge (minutes); the workspace does not override it.
 export const MIN_RELEASE_AGE_MINUTES = 1440;
@@ -239,12 +239,25 @@ function newestMajor(versions, current) {
 
 // ---- planning -------------------------------------------------------------
 
-export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "third-party", only = [], registry, now = Date.now() }) {
-  const scopeDef = SCOPES[scope];
+export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "third-party", only = [], registry, now = Date.now(), scopes = SCOPES }) {
+  const scopeDef = scopes[scope];
   if (!scopeDef) throw new Error(`unknown scope ${scope}`);
   const ws = parseWorkspaceYaml(readFileSync(path.join(root, scopeDef.workspaceFile), "utf8"));
-  const exclusions = ws.lists.minimumReleaseAgeExclude ?? [];
   const manifests = scopeDef.manifests ?? workspaceManifests(root, ws.lists.packages ?? ["."]);
+  // A fixture installs with its own pnpm-workspace.yaml, so its own exclusions apply.
+  const workspaceFor = (file) => {
+    const own = path.posix.join(path.posix.dirname(file), "pnpm-workspace.yaml");
+    return scopeDef.manifests && existsSync(path.join(root, own)) ? own : scopeDef.workspaceFile;
+  };
+  const exclusionCache = new Map();
+  const exclusionsFor = (file) => {
+    const wsFile = workspaceFor(file);
+    if (!exclusionCache.has(wsFile)) {
+      const parsed = parseWorkspaceYaml(readFileSync(path.join(root, wsFile), "utf8"));
+      exclusionCache.set(wsFile, parsed.lists.minimumReleaseAgeExclude ?? []);
+    }
+    return exclusionCache.get(wsFile);
+  };
   const wanted = (name) => (group === "zudo" ? FIRST_PARTY.test(name) : !FIRST_PARTY.test(name)) && (!only.length || only.includes(name));
 
   const items = [];
@@ -330,7 +343,7 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
       }
       if (compare(target, current) <= 0) target = null;
     } else {
-      const versions = eligible(doc, registryName, now, exclusions);
+      const versions = eligible(doc, registryName, now, exclusionsFor(item.via ?? item.file));
       const major = newestMajor(versions, current);
       if (major) decisions.push({ file: item.file, name: item.name, from: current, available: major, reason: "major update needs a decision" });
       if (inner.kind === "pin") {
@@ -361,11 +374,36 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
     }
   }
 
+  // Version-pinned age exclusions (native binaries, slugify) follow a first-party bump.
+  const exclusionMoves = [];
+  if (group === "zudo") {
+    const wsFiles = [...new Set([scopeDef.workspaceFile, ...manifests.map(workspaceFor)])];
+    const bumps = new Map();
+    for (const u of updates) bumps.set(u.name, { from: u.from, to: u.to });
+    for (const wsFile of wsFiles) {
+      const list = parseWorkspaceYaml(readFileSync(path.join(root, wsFile), "utf8")).lists.minimumReleaseAgeExclude ?? [];
+      for (const entry of list) {
+        const at = entry.lastIndexOf("@");
+        if (at <= 0) continue;
+        const name = entry.slice(0, at);
+        const version = entry.slice(at + 1);
+        for (const [pkg, b] of bumps) {
+          if (version === b.from && (name === pkg || name.startsWith(`${pkg}-`))) {
+            exclusionMoves.push({ file: wsFile, from: entry, to: `${name}@${b.to}` });
+            break;
+          }
+        }
+      }
+    }
+  }
+
   return {
     scope,
     group,
+    only,
     minimumReleaseAgeMinutes: group === "zudo" ? 0 : MIN_RELEASE_AGE_MINUTES,
     updates,
+    exclusionMoves,
     decisions,
     kept,
     errors: errors.sort((a, b) => a.name.localeCompare(b.name)),
@@ -373,7 +411,13 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
 }
 
 export function comparable(plan) {
-  return JSON.stringify({ scope: plan.scope, group: plan.group, updates: plan.updates });
+  return JSON.stringify({
+    scope: plan.scope,
+    group: plan.group,
+    only: plan.only ?? [],
+    updates: plan.updates,
+    exclusionMoves: plan.exclusionMoves ?? [],
+  });
 }
 
 export function renderWrites(root, plan) {
@@ -392,6 +436,13 @@ export function renderWrites(root, plan) {
       text = text.replace(re, `$1$2${u.to}$2`);
     }
     byFile.set(u.file, text);
+  }
+  for (const m of plan.exclusionMoves ?? []) {
+    if (!byFile.has(m.file)) byFile.set(m.file, readFileSync(path.join(root, m.file), "utf8"));
+    const text = byFile.get(m.file);
+    const re = new RegExp(`^(\\s+-\\s+)(['"]?)${m.from.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}\\2\\s*$`, "m");
+    if (!re.test(text)) throw new Error(`${m.file} exclusion ${m.from} not found`);
+    byFile.set(m.file, text.replace(re, `$1$2${m.to}$2`));
   }
   return byFile;
 }
@@ -416,7 +467,7 @@ async function main() {
   }
   const scope = reviewed?.scope ?? flags.scope ?? "root";
   const group = reviewed?.group ?? flags.group ?? "third-party";
-  const only = positional.slice(1);
+  const only = reviewed ? reviewed.only ?? [] : positional.slice(1);
   const plan = await buildPlan({ root, scope, group, only, registry, now });
 
   if (cmd === "plan") {
@@ -424,6 +475,7 @@ async function main() {
     else {
       console.log(`deps plan: scope=${scope} group=${group} (dry run, nothing written)`);
       for (const u of plan.updates) console.log(`  update ${u.name} ${u.from} -> ${u.to} (${u.level}) in ${u.file}`);
+      for (const m of plan.exclusionMoves) console.log(`  age exclusion ${m.from} -> ${m.to} in ${m.file}`);
       for (const d of plan.decisions) console.log(`  decide ${d.name} ${d.from} -> ${d.available}: ${d.reason} (${d.file})`);
       for (const e of plan.errors) console.log(`  error  ${e.name}: ${e.error}`);
       console.log(`  ${plan.updates.length} updates, ${plan.decisions.length} decisions, ${plan.kept.length} kept, ${plan.errors.length} errors`);
@@ -451,4 +503,4 @@ async function main() {
   console.log(`deps apply: wrote ${writes.size} files. Run pnpm install for each touched root and review the lock diff.`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await main();
+if (isMain(import.meta.url)) await main();

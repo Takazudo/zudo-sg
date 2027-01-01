@@ -16,20 +16,30 @@ fresh upstream release can be adopted at once.
 1. Check ownership first: open PRs and issues that touch the same manifests
    (Dependabot PRs, release preparation such as #1216). Coordinate; do not
    overwrite another branch's work.
-2. Plan (read-only):
-   `node scripts/agent-workflows/deps.mjs plan --group zudo [--json]`.
+2. Plan (read-only), once per scope, because each has its own manifests and
+   install settings:
+
+   ```sh
+   for scope in root deploy fixtures; do
+     node scripts/agent-workflows/deps.mjs plan --group zudo --scope "$scope" --json > "zudo-$scope.json"
+   done
+   ```
+
    Each pin stays on its current channel: a stable pin moves to the newest
    stable `latest`, a prerelease pin to the newest `next`. Workspace,
    `file:`, `link:` and `catalog:` specs are resolved, never rewritten.
-   Families that must move together (zfb, zfb-runtime, zfb-md-wasm) are
-   reported as one group.
+   Version-pinned `minimumReleaseAgeExclude` entries (zfb native binaries,
+   `zfb-slugify`) in the root and fixture workspace files are listed as
+   `exclusionMoves` and move with the pin. Families that must move together
+   (zfb, zfb-runtime, zfb-md-wasm) must land in every scope together.
 3. Read each upstream changelog between the old and new version, and list the
    expected impact in the plan.
 4. Only when the owner asked for the update:
-   `node scripts/agent-workflows/deps.mjs apply --group zudo --plan <file>`
-   applies exactly the reviewed plan (it re-resolves first and writes nothing
-   if anything changed or failed). Then:
-   - `pnpm install` at the root and in `tools/deploy` if its manifest moved;
+   `node scripts/agent-workflows/deps.mjs apply --plan zudo-<scope>.json` for
+   each scope applies exactly the reviewed plan (it re-resolves first and
+   writes nothing if anything changed or failed). Then:
+   - `pnpm install` at the root, and in `tools/deploy` if its manifest moved
+     (fixtures have no lock; the packed-install proofs resolve them);
    - `pnpm sync:create-template` when `fixtures/engine-host` moved (never edit
      the template by hand), then `pnpm check:create-template`;
    - `pnpm check:peer-floors` (engine peer ranges are `^<root pin>`);

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Static checks for the agent workflow setup: instruction scopes, canonical
 // skills, generated entries, the migration map and workflow triggers.
+import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { diffGenerated, expectedFiles } from "./generate.mjs";
 import { CANONICAL_ROOT, CLIENTS, INSTRUCTION_SCOPES, SKILLS } from "./manifest.mjs";
-import { REPO_ROOT, isRegularFile, isSymlink, parseArgs, parseFrontmatter, readText } from "./lib.mjs";
+import { REPO_ROOT, isRegularFile, isSymlink, isMain, parseArgs, parseFrontmatter, readText } from "./lib.mjs";
 
-const WALK_SKIP = new Set(["node_modules", ".git", "dist", ".zfb", "test-results", "playwright-report", ".tarball"]);
+const WALK_SKIP = new Set(["node_modules", ".git", "dist", ".zfb", "test-results", "playwright-report", ".tarball", "worktrees"]);
 // doc/ publishes AGENTS.md copies here at build time; they are not sources.
 const GENERATED_DOCS = "doc/src/content/docs/claude";
 export const MAP_FILE = "docs/agent-workflows.md";
@@ -29,6 +30,23 @@ function walk(root, dir = "", out = []) {
   return out;
 }
 
+// Tracked and untracked-but-not-ignored files when git is available, so local
+// worktrees and other ignored copies are not reported; a plain walk otherwise.
+function instructionFiles(root) {
+  try {
+    const out = execFileSync(
+      "git",
+      ["ls-files", "--cached", "--others", "--exclude-standard", "--", "CLAUDE.md", "AGENTS.md", "**/CLAUDE.md", "**/AGENTS.md"],
+      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+    );
+    const top = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    if (path.resolve(top) === path.resolve(root)) {
+      return [...new Set(out.split("\n").filter(Boolean))].filter((f) => !f.startsWith(`${GENERATED_DOCS}/`));
+    }
+  } catch {}
+  return walk(root);
+}
+
 const scopeFile = (scope, name) => (scope === "." ? name : `${scope}/${name}`);
 
 export function checkInstructions(root) {
@@ -46,7 +64,7 @@ export function checkInstructions(root) {
     if (lines.slice(1).some((l) => l.trim() === "@AGENTS.md")) problems.push(`${claude} imports AGENTS.md more than once`);
   }
   const known = new Set(INSTRUCTION_SCOPES.flatMap((s) => [scopeFile(s, "AGENTS.md"), scopeFile(s, "CLAUDE.md")]));
-  for (const rel of walk(root)) {
+  for (const rel of instructionFiles(root)) {
     if (!known.has(rel)) problems.push(`${rel} is not a maintained scope; add it to INSTRUCTION_SCOPES and ${MAP_FILE}`);
   }
   if (!isRegularFile(root, MAP_FILE)) problems.push(`${MAP_FILE} is missing`);
@@ -143,7 +161,7 @@ export function runChecks(root = REPO_ROOT) {
   return [...checkInstructions(root), ...checkSkills(root), ...diffGenerated(root), ...checkWorkflows(root)];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const { flags } = parseArgs(process.argv.slice(2));
   const root = flags.root ? path.resolve(flags.root) : REPO_ROOT;
   const problems = runChecks(root);
