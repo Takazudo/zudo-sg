@@ -14,6 +14,7 @@ import {
   createRegistry,
   validateStoryDescriptors,
 } from "../registry/index.js";
+import { validateCases } from "../testing/index.js";
 import { ctx } from "./_context.js";
 
 // The detail-URL slug to reserve is the one the served preview document
@@ -36,3 +37,5 @@ export const registry =
         categoryOrder: ctx.categoryOrder,
       })
     : createCatalog(catalogEntriesFromRegistry(storyRegistry), { categoryOrder: storyRegistry.categoryOrder });
+
+if (ctx.testing) validateCases(ctx.testing.cases, registry);

@@ -1,0 +1,8 @@
+[
+  { "caseId": "input-typing", "slug": "input", "variant": "Playground", "title": "Accept typed text" },
+  { "caseId": "input-disabled", "slug": "input", "variant": "Playground", "title": "Disable the input" },
+  { "caseId": "input-required", "slug": "input", "variant": "Playground", "title": "Reject an empty required field" },
+  { "caseId": "input-required-email", "slug": "input", "variant": "Playground", "title": "Validate email after changing Type" },
+  { "caseId": "cta-isolation", "slug": "cta-button", "variant": "Playground", "title": "Keep the pair unchanged when editing the label" },
+  { "caseId": "cta-pair", "slug": "cta-button", "variant": "Pair", "title": "Show both destinations" }
+]

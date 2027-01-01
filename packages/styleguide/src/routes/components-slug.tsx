@@ -141,6 +141,7 @@ export default async function ComponentsSlugRoute(
       <DetailWorkbench
         slug={slug}
         previewUrl={previewUrl}
+        testing={Boolean(ctx.testing)}
         runtime={ctx.externalPreviewRuntime ?? "legacy"}
         tokenPolicy={buildFrameTokenPolicy({ tabs, variants })}
         variants={entry.variants.map((v) => ({
@@ -157,7 +158,12 @@ export default async function ComponentsSlugRoute(
 
   return (
     <StyleguideLayout {...chrome} activeSlug={slug} codePanel={codePanel} contentWide>
-      <div>
+      <div
+        data-sg-build={ctx.testing?.buildId}
+        data-sg-digest={ctx.testing?.digest}
+        data-sg-preview={ctx.testing && previewUrl}
+        data-sg-runtime={ctx.testing && (ctx.externalPreviewUrl ? ctx.externalPreviewRuntime : "native")}
+      >
         <header class="mb-vsp-lg max-w-[56rem]">
           <h1 class="text-2xl font-bold text-sg-fg">{entry.title}</h1>
           <p class="mt-vsp-xs text-sg-muted">{entry.description}</p>

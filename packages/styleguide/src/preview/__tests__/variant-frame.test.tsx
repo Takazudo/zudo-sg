@@ -483,7 +483,7 @@ describe("VariantFrame strict external runtime", () => {
   async function stage() {
     const post = vi.fn((_message: Record<string, unknown>, _origin?: unknown) => {});
     const app = renderIsland(VariantFrame, {
-      ...defaults, runtime: "external-v1" as const, previewUrl: "/frame/",
+      ...defaults, testing: true, runtime: "external-v1" as const, previewUrl: "/frame/",
       controls: [{ type: "text", prop: "label", label: "Label", defaultValue: "initial" }] satisfies StoryControl[],
     }, { beforeActivate(test) {
       vi.spyOn(test.host.querySelector("iframe")!.contentWindow!, "postMessage").mockImplementation(post);
@@ -495,6 +495,22 @@ describe("VariantFrame strict external runtime", () => {
     const ready = (sequence = 0) => fromFrame(frame, { ...envelope(sequence), type: MSG_READY, capabilities: { fullReset: true } });
     return { app, frame, post, challenge, envelope, ready };
   }
+
+  it("exposes only the accepted current fixture state to component tests", async () => {
+    const { frame, envelope, ready } = await stage();
+    const previous = envelope(9);
+    fromFrame(frame, { ...previous, variant: "Wrong", type: MSG_READY, capabilities: { fullReset: true } });
+    expect(frame.dataset.sgState).toBe("loading");
+    ready();
+    expect(frame.dataset.sgState).toBe("ready");
+    frame.dispatchEvent(new Event("load"));
+    fromFrame(frame, { ...previous, type: MSG_READY, capabilities: { fullReset: true } });
+    expect(frame.dataset.sgState).toBe("loading");
+    fromFrame(frame, { ...envelope(), type: "sg:runtimeError", error: { code: "render", message: "failed", recoverable: true } });
+    expect(frame.dataset.sgState).toBe("error");
+    ready(1);
+    expect(frame.dataset.sgState).toBe("ready");
+  });
 
   it("retains pre-ready edits/reset/edits and replays only the latest snapshot", async () => {
     const { app, frame, post, ready } = await stage();

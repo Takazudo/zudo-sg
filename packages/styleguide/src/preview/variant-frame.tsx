@@ -102,6 +102,7 @@ export interface VariantFrameProps {
    */
   previewUrl?: string;
   /** Explicit strict mode; never negotiate down to legacy identity-less traffic. */
+  testing?: boolean;
   runtime?: ExternalRuntimeMode;
   /** Host-provided permissions for preview token overrides. */
   tokenPolicy?: FrameTokenPolicy;
@@ -183,7 +184,19 @@ function VariantFrame(props: VariantFrameProps): Description {
     } else post({ type: MSG_SET_THEME, v: PROTOCOL_VERSION, theme });
   }
 
+  // Observe the existing controller only. The document marker dies on navigation,
+  // even before the parent receives load on a reused WindowProxy.
+  function markFixture(state: "loading" | "ready" | "error"): void {
+    const frame = iframeRef.current;
+    if (!props.testing || !frame) return;
+    frame.dataset.sgState = state;
+    if (state === "ready" && readyDocument) {
+      readyDocument.documentElement.dataset.sgMounted = "true";
+    }
+  }
+
   function resetDocument(): void {
+    markFixture("loading");
     ready = false;
     readyDocument = null;
     identity = null;
@@ -236,6 +249,7 @@ function VariantFrame(props: VariantFrameProps): Description {
     incoming = -1;
     outgoing = -1;
     ready = false;
+    markFixture("loading");
     lastProps = "";
     previewError.value = null;
     height.value = INITIAL_FRAME_HEIGHT;
@@ -278,11 +292,13 @@ function VariantFrame(props: VariantFrameProps): Description {
         incoming = data.sequence;
         if (data.type === MSG_READY) {
           ready = true;
+          markFixture("ready");
           canResetFixture.value = data.capabilities.fullReset;
           previewError.value = null;
           replay();
         } else if (data.type === MSG_RUNTIME_ERROR) {
           ready = false;
+          markFixture("error");
           previewError.value = data.error.message;
           syncProps();
         } else if (fixedHeight === undefined) height.value = Math.max(80, Math.ceil(data.height));
@@ -296,6 +312,7 @@ function VariantFrame(props: VariantFrameProps): Description {
           return;
         ready = true;
         readyDocument = iframeRef.current?.contentDocument ?? null;
+        if (e.data.slug === slug && e.data.variant === read(exportName)) markFixture("ready");
         replay();
         return;
       }
@@ -413,6 +430,8 @@ function VariantFrame(props: VariantFrameProps): Description {
           style={computed(() => ({ width: viewportWidth(read(viewportId)) }))}
         >
           <iframe
+            data-sg-variant={props.testing ? computed(() => read(exportName)) : undefined}
+            data-sg-slug={props.testing ? slug : undefined}
             ref={iframeRef}
             src={src}
             title={computed(() => `${slug} — ${read(name)}`)}

@@ -24,6 +24,8 @@ const REQUIRED_FILES = ["dist", "bin", "routes-src", "virtual-modules.d.ts", "st
 // Subpaths a foreign-framework host depends on; each maps to the dist entry
 // whose import graph must stay framework-free.
 const FRAMEWORK_FREE_EXPORTS = {
+  "./testing": "./dist/testing/index.js",
+  "./testing/playwright": "./dist/testing/playwright.js",
   "./preview/messages": "./dist/preview/messages.js",
   "./preview/external-runtime": "./dist/preview/external-runtime.js",
   "./preview/runtime": "./dist/preview/runtime-controller.js",

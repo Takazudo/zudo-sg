@@ -160,6 +160,7 @@ export interface DetailWorkbenchProps {
   variants: WorkbenchVariant[];
   /** Base-prefixed preview route URL, forwarded to every stage (see VariantFrame). */
   previewUrl?: string;
+  testing?: boolean;
   runtime?: "legacy" | "external-v1";
   /** Pass the same preview token restrictions to every stage. */
   tokenPolicy?: VariantFrameProps["tokenPolicy"];
@@ -201,6 +202,7 @@ export default function DetailWorkbench({
   slug,
   variants,
   previewUrl,
+  testing,
   runtime = "legacy",
   tokenPolicy,
   frameSandbox,
@@ -299,6 +301,7 @@ export default function DetailWorkbench({
         themeMode={frameThemeMode}
         viewportId={viewportId}
         previewUrl={previewUrl}
+        testing={testing}
         runtime={runtime}
         tokenPolicy={tokenPolicy}
         frameSandbox={frameSandbox}
@@ -493,6 +496,7 @@ export default function DetailWorkbench({
                 themeMode={frameThemeMode}
                 viewportId={viewportId}
                 previewUrl={previewUrl}
+                testing={testing}
                 runtime={runtime}
                 tokenPolicy={tokenPolicy}
                 frameSandbox={frameSandbox}
