@@ -55,7 +55,7 @@ vi.mock("../_context.js", () => ({
     disabledRoutes: ["componentsPreview", "tokens"],
     externalPreviewUrl: "/preview/frame",
     externalPreviewRuntime: "external-v1",
-    testing: { cases: [{ caseId: "ghost", slug: "Button_v2", variant: "Ghost", title: "Ghost button" }], digest: "digest", buildId: "build" },
+    testing: { cases: [{ caseId: "ghost", slug: "Button_v2", variant: "Ghost", title: "Ghost button" }], digest: "digest", buildId: "build", externalBuildId: "external" },
     // No token manifest and no zdtpApplyProxy.tabsModule wired in this fixture.
     previewTokenPanel: false,
   },
@@ -154,6 +154,7 @@ describe("components-slug route (descriptor mode)", () => {
     expect(html).toContain('data-island="DetailWorkbench"');
     expect(html).toContain("Clickable action.");
     expect(html).toContain('data-island="TestsPanel"');
+    expect(html).toContain('data-sg-external-build="external"');
     expect(html).toContain("Actions");
     expect(html).toContain("&quot;exportName&quot;:&quot;Ghost&quot;");
     expect(html).toContain("&quot;prop&quot;:&quot;disabled&quot;");

@@ -5,7 +5,8 @@ import { expect, test, type FrameLocator, type Page, type TestInfo } from "@play
 import { componentHref, DEFAULT_SG_ROUTES } from "../sg-routes.js";
 import { withBaseUrl } from "../host-paths.js";
 import { buildPreviewSrc } from "../preview/variant-frame-config.js";
-import { caseTag, parseCases, type ComponentCase } from "./index.js";
+import { checkFrameBuild, readFrameBuild } from "./frame-build.js";
+import { caseTag, isBuildId, parseCases, type ComponentCase } from "./index.js";
 
 export interface StoryFixture {
   frame: FrameLocator;
@@ -30,16 +31,22 @@ export function createSgTest({ componentsSlug = DEFAULT_SG_ROUTES.componentsSlug
       const host = page.locator("[data-sg-build]");
       await expect(host).toHaveAttribute("data-sg-digest", digest);
       const buildId = await host.getAttribute("data-sg-build");
-      if (!buildId) throw new Error("Missing SG build identity");
-      info.annotations.push({ type: "sg-build", description: JSON.stringify({ buildId, digest }) });
+      if (!isBuildId(buildId)) throw new Error("Missing SG build identity");
+      const externalBuildId = await host.getAttribute("data-sg-external-build");
       const runtime = await host.getAttribute("data-sg-runtime");
       const preview = await host.getAttribute("data-sg-preview");
       if (!preview || (runtime !== "native" && runtime !== "external-v1")) throw new Error("Unsupported SG preview");
-      const { story, ready } = bindStory(page, row, preview, runtime);
+      const { story, ready } = bindStory(page, row, preview, runtime, buildId, externalBuildId);
       await ready();
-      await callback({ story, page }, info);
-      await expect(host).toHaveAttribute("data-sg-build", buildId);
-      await ready();
+      try {
+        await callback({ story, page }, info);
+      } finally {
+        // A reset or navigation may replace the document. Attribute even a
+        // failing assertion to this build only after rechecking the fixture.
+        await expect(host).toHaveAttribute("data-sg-build", buildId);
+        await ready();
+        info.annotations.push({ type: "sg-build", description: JSON.stringify({ buildId, digest }) });
+      }
     });
   };
 }
@@ -49,7 +56,10 @@ export function sgTest(caseId: string, callback: Callback): void {
   (defaultTest ??= createSgTest())(caseId, callback);
 }
 
-function bindStory(page: Page, row: ComponentCase, preview: string, runtime: string) {
+function bindStory(
+  page: Page, row: ComponentCase, preview: string, runtime: "native" | "external-v1",
+  buildId: string, externalBuildId: string | null,
+) {
   const src = buildPreviewSrc(preview, row.slug, row.variant);
   const iframe = page.locator(`iframe[src=${JSON.stringify(src)}]`);
   const frame = iframe.contentFrame();
@@ -62,12 +72,13 @@ function bindStory(page: Page, row: ComponentCase, preview: string, runtime: str
     await expect(iframe).toHaveAttribute("data-sg-state", /^(ready|error)$/);
     if (await iframe.getAttribute("data-sg-state") !== "ready") throw new Error(`Preview failed: ${row.caseId}`);
     const document = frame.locator(runtime === "native" ? "html[data-sg-mounted][data-sg-preview-hydrated]" : "html[data-sg-mounted]");
-    await expect(document).toBeAttached();
-    const actual = new URL(await document.evaluate(el => el.ownerDocument.URL));
-    if (actual.origin !== expected.origin || actual.pathname.replace(/\/$/, "") !== expected.pathname.replace(/\/$/, "") ||
-        actual.search !== expected.search) throw new Error(`Unexpected preview URL: ${row.caseId}`);
     const root = runtime === "native" ? "[data-sg-variant-root]" : "body";
     await expect(frame.locator(`${root} :is(input,select,textarea,button,a[href],[role=button],[contenteditable=true],[tabindex]):visible`).first()).toBeVisible();
+    const mounted = await document.evaluate(readFrameBuild);
+    checkFrameBuild(runtime, buildId, externalBuildId, mounted);
+    const actual = new URL(mounted.url);
+    if (actual.origin !== expected.origin || actual.pathname.replace(/\/$/, "") !== expected.pathname.replace(/\/$/, "") ||
+        actual.search !== expected.search) throw new Error(`Unexpected preview URL: ${row.caseId}`);
   };
   const expand = async () => {
     const toggle = section.getByRole("button", { name: "Controls", exact: true });

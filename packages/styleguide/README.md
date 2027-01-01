@@ -791,9 +791,10 @@ MIT
 
 ## Component testing
 
-Set `testing: true` in the second argument of `withZudoSg` and create
-`component-tests.json` in the host root. Each entry is public. Keep credentials,
-paths, test code and private fixture data out of these four strings.
+For native previews, set `testing: true` in the second argument of
+`withZudoSg`. Create `component-tests.json` in the host root for either renderer.
+Each entry is public. Keep credentials, paths, test code and private fixture data
+out of these four strings.
 
 ```json
 [
@@ -852,6 +853,21 @@ a visible interactive element. Legacy external previews are unsupported.
 `story.frame` is a Playwright FrameLocator. Control edits use exact labels.
 Assert the rendered effect after an edit. Reset restores the controls and
 reloads a native frame or uses the external renderer's full-reset capability.
+
+Native preview HTML and its running island identify their build automatically.
+For a separately bundled `external-v1` renderer, generate a fresh UUID v4 once
+per preview build, for example with Node's `randomUUID()` in your build script.
+Use the same literal in three places, as in the React descriptor fixture.
+
+1. Set `testing: { externalBuildId: previewId }` in the generated SG config.
+2. Emit `<html data-sg-preview-build="…">` in the preview document with this UUID.
+3. Compile the UUID into the renderer bundle. Before announcing readiness, set
+   `document.documentElement.dataset.sgRuntimeBuild = previewId` from that constant.
+
+Never copy a stamp from the URL, parent page or another artifact at runtime.
+The fixture checks both stamps on the mounted document before and after the
+callback and on reset. Missing or mismatched stamps invalidate the report.
+The SG still gets a fresh report identity on every site build.
 
 Run `pnpm test:components` or `pnpm test:components --grep @sg:input-required:`.
 The repository example in `scripts/test-components.mjs` also checks every

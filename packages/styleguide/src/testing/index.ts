@@ -8,7 +8,10 @@ export interface ComponentCase {
   title: string;
 }
 
+export type TestingOption = boolean | { externalBuildId: string };
+
 export interface TestCatalog {
+  externalBuildId?: string;
   cases: ComponentCase[];
   digest: string;
   buildId: string;
@@ -60,12 +63,16 @@ const outcomes = ["Passed", "Failed", "Flaky", "Skipped"] as const;
 export type Outcome = typeof outcomes[number];
 export type TestResults = "Invalid" | "Stale" | Map<string, Outcome>;
 
+export function isBuildId(value: unknown): value is string {
+  return typeof value === "string" && /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/.test(value);
+}
+
 export function readResults(text: string, catalog: TestCatalog): TestResults {
   try {
     const data = JSON.parse(text);
     if (Object.keys(data).sort().join(",") !== "buildId,complete,digest,results,selected,version" ||
         data.version !== 1 || data.complete !== true ||
-        typeof data.buildId !== "string" || !/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/.test(data.buildId) ||
+        !isBuildId(data.buildId) ||
         typeof data.digest !== "string" || !/^[\da-f]{64}$/.test(data.digest) ||
         !Array.isArray(data.results) || !data.results.length || data.results.length !== data.selected) return "Invalid";
     const results = new Map<string, Outcome>();

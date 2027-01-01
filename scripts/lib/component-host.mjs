@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -10,7 +11,7 @@ import { captureReactHost } from "./react-host-captures.mjs";
 
 // Opt in on disposable copies only. The starter and the ordinary install proofs
 // continue to exercise the unconfigured engine without a Playwright peer.
-export async function runPackedSuite(name, args, discover) {
+export async function runPackedSuite(name, args, output, discover) {
   const host = await mkdtemp(join(tmpdir(), "sg-component-"));
   const pnpm = (...argv) => run("pnpm", argv, host);
   const file = path => join(host, path);
@@ -29,9 +30,10 @@ export async function runPackedSuite(name, args, discover) {
     const react = name === "react-descriptor-host";
     const config = file("zudo-sg.config.mjs");
     await cp(config, file("original.config.mjs"));
+    const testing = react ? { externalBuildId: randomUUID() } : true;
     const routes = react ? {} : { componentsSlug: "/examples/[slug]" };
     await writeFile(config, `import original from "./original.config.mjs";
-export default { ...original, testing: true, routes: ${JSON.stringify(routes)} };
+export default { ...original, testing: ${JSON.stringify(testing)}, routes: ${JSON.stringify(routes)} };
 `);
     if (react) {
       await pnpm("run", "preview:build");
@@ -47,7 +49,7 @@ export default { ...original, testing: true, routes: ${JSON.stringify(routes)} }
     }));
     await pnpm("exec", "tsc", "--noEmit", "-p", "tsconfig.components.json");
     await pnpm("run", "build");
-    discover(host, "playwright.components.config.ts");
+    discover(host);
     const server = await startBuiltHost(file("dist"), "/styleguide/");
     try {
       process.env.SG_COMPONENT_BASE = server.origin + "/styleguide/";
@@ -55,7 +57,7 @@ export default { ...original, testing: true, routes: ${JSON.stringify(routes)} }
     } finally {
       delete process.env.SG_COMPONENT_BASE;
       await server.close();
-      await cp(file("component-report/results.json"), `component-report/${name}.json`);
+      await cp(file("component-report/results.json"), output);
     }
   } finally { await rm(host, { recursive: true, force: true }); }
 }

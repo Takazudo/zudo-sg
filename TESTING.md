@@ -466,3 +466,6 @@ See the [engine instructions](packages/styleguide/README.md#component-testing).
 The smoke job uploads `component-report/` separately. Import `results.json`
 on the root site from the same build. Each packed host has its own JSON and
 temporary build. Its report will be stale against a later rebuild.
+A full run removes the three previous reports before Playwright discovery.
+A filtered run clears only the selected host's JSON. Listing alone keeps
+all reports. Missing implementations fail discovery before execution.

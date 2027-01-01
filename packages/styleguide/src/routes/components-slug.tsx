@@ -161,6 +161,7 @@ export default async function ComponentsSlugRoute(
     <StyleguideLayout {...chrome} activeSlug={slug} codePanel={codePanel} contentWide>
       <div
         data-sg-build={ctx.testing?.buildId}
+        data-sg-external-build={ctx.testing?.externalBuildId}
         data-sg-digest={ctx.testing?.digest}
         data-sg-preview={ctx.testing && previewUrl}
         data-sg-runtime={ctx.testing && (ctx.externalPreviewUrl ? ctx.externalPreviewRuntime : "native")}

@@ -89,7 +89,7 @@ export interface ZudoSgComposeBaseOptions {
   /** Default `/_zudo-sg/preview.css`. */
   previewCssUrl?: string;
   /** Read public cases from component-tests.json at the project root. */
-  testing?: boolean;
+  testing?: import("../testing/index.js").TestingOption;
   routes?: SgRoutesOption;
   /**
    * A host-served preview document that replaces the in-engine

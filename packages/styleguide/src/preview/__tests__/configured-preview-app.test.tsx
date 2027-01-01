@@ -10,6 +10,9 @@ vi.mock("../../token-tweak/index.js", () => ({
     return bridge.cleanup;
   },
 }));
+vi.mock("../../routes/_context.js", () => ({
+  ctx: { testing: { buildId: "bundle" } },
+}));
 vi.mock("../../routes/_registry.js", () => ({
   storyRegistry: { getStoryBySlug: () => undefined },
 }));
@@ -20,10 +23,12 @@ describe("ConfiguredPreviewApp", () => {
     for (let i = 0; i < 2; i++) {
       const app = renderIsland(ConfiguredPreviewApp, {});
       await app.flush();
+      expect(document.documentElement.dataset.sgRuntimeBuild).toBe("bundle");
       expect(app.html).toContain('data-props="{}"');
       expect(bridge.install).toHaveBeenCalledTimes(i + 1);
       expect(bridge.install).toHaveBeenLastCalledWith(window);
       app.dispose();
+      expect(document.documentElement.dataset.sgRuntimeBuild).toBeUndefined();
       expect(bridge.cleanup).toHaveBeenCalledTimes(i + 1);
     }
   });

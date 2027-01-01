@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { randomUUID } from "node:crypto";
+import { checkFrameBuild } from "../frame-build.js";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -57,4 +59,37 @@ it.each(["passed", "failed", "flaky", "skipped", "interrupted", "mixed", "missin
   expect(text).not.toContain("private");
   if (["interrupted", "mixed", "missing"].includes(scenario)) expect(readResults(text, catalog)).toBe("Invalid");
   else expect(readResults(text, catalog)).toEqual(new Map([["one", scenario[0]!.toUpperCase() + scenario.slice(1)]]));
+});
+
+it("requires an independent external-v1 artifact identity even for a matching descriptor", () => {
+  const { dir, options, catalog } = fixture();
+  const externalPreview = { url: "/frame", runtime: "external-v1" };
+  const resolve = (testing: unknown) => resolveRoutesPluginOptions(dir, { ...options, externalPreview, testing });
+  for (const testing of [true, {}, { externalBuildId: "old" }]) {
+    expect(() => resolve(testing)).toThrow(/externalBuildId/);
+  }
+  const testing = { externalBuildId: catalog.buildId };
+  expect(() => resolveRoutesPluginOptions(dir, { ...options, testing })).toThrow(/native/);
+  const site = resolve(testing).testing!;
+  expect(site.externalBuildId).toBe(catalog.buildId);
+  expect(site.buildId).not.toBe(catalog.buildId);
+});
+
+it.each(["native", "external-v1"] as const)("rejects old, mixed and unidentified %s documents and bundles", runtime => {
+  const buildId = randomUUID();
+  const externalBuildId = randomUUID();
+  const current = runtime === "native" ? buildId : externalBuildId;
+  const old = runtime === "native" ? externalBuildId : buildId;
+  const check = (previewBuild?: string, runtimeBuild?: string) =>
+    checkFrameBuild(runtime, buildId, externalBuildId, { previewBuild, runtimeBuild });
+  check(current, current);
+  expect(() => check()).toThrow(/identity/);
+  expect(() => check(old, old)).toThrow(/identity/);
+  expect(() => check(current, old)).toThrow(/identity/);
+  expect(() => check(old, current)).toThrow(/identity/);
+  expect(() => check(current)).toThrow(/identity/);
+  expect(() => check(undefined, current)).toThrow(/identity/);
+  if (runtime === "external-v1") {
+    expect(() => checkFrameBuild(runtime, buildId, null, {})).toThrow(/identity/);
+  }
 });
