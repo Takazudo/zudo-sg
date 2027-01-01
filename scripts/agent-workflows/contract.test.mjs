@@ -257,6 +257,7 @@ describe("dependency plans", () => {
     "cat-lib": packument({ "2.0.0": old, "2.0.4": old }),
     "fresh-allowed": packument({ "1.0.0": old, "1.0.1": fresh }),
     "@takazudo/zfb": packument({ "10.2.0": old, "10.3.0": fresh, "11.0.0-next.1": fresh }, { latest: "10.3.0", next: "11.0.0-next.1" }),
+    "@takazudo/zfb-md-wasm": packument({ "10.2.0": old, "10.2.1": fresh }, { latest: "10.2.1" }),
   };
 
   function workspace({ registry = REGISTRY } = {}) {
@@ -361,21 +362,22 @@ describe("dependency plans", () => {
     mkdirSync(path.join(root, "fixtures/engine-host"), { recursive: true });
     writeFileSync(
       path.join(root, "fixtures/engine-host/package.json"),
-      `${JSON.stringify({ name: "f", dependencies: { "fresh-allowed": "~1.0.0", "@takazudo/zfb": "10.2.0" } }, null, 2)}\n`,
+      `${JSON.stringify({ name: "f", dependencies: { "fresh-allowed": "~1.0.0", "@takazudo/zfb": "10.2.0", "@takazudo/zfb-md-wasm": "10.2.0" } }, null, 2)}\n`,
     );
     writeFileSync(
       path.join(root, "fixtures/engine-host/pnpm-workspace.yaml"),
-      "minimumReleaseAgeExclude:\n  - '@takazudo/zfb-linux-x64-gnu@10.2.0'\n  - '@takazudo/zfb-slugify@10.2.0'\n",
+      "minimumReleaseAgeExclude:\n  - '@takazudo/zfb-linux-x64-gnu@10.2.0'\n  - '@takazudo/zfb-md-wasm@10.2.0'\n  - '@takazudo/zfb-slugify@10.2.0'\n",
     );
     const scopes = { fixtures: { workspaceFile: "pnpm-workspace.yaml", manifests: ["fixtures/engine-host/package.json"] } };
     const opts = { root, scope: "fixtures", scopes, registry: fixtureRegistry(reg), now: Date.parse(NOW) };
     const third = await buildPlan(opts);
     assert.deepEqual(third.updates, [], "fresh-allowed is excluded only in the root file, not in the fixture's own");
     const zudo = await buildPlan({ ...opts, group: "zudo" });
-    assert.deepEqual(zudo.updates.map((u) => u.to), ["10.3.0"]);
+    assert.deepEqual(zudo.updates.map((u) => u.to).sort(), ["10.2.1", "10.3.0"]);
     assert.deepEqual(
       zudo.exclusionMoves.map((m) => m.to).sort(),
-      ["@takazudo/zfb-linux-x64-gnu@10.3.0", "@takazudo/zfb-slugify@10.3.0"],
+      ["@takazudo/zfb-linux-x64-gnu@10.3.0", "@takazudo/zfb-md-wasm@10.2.1", "@takazudo/zfb-slugify@10.3.0"],
+      "an exact bump wins over the zfb family prefix",
     );
     assert.ok(zudo.exclusionMoves.every((m) => m.file === "fixtures/engine-host/pnpm-workspace.yaml"), "never another scope's file");
   });

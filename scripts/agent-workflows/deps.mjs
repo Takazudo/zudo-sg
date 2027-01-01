@@ -387,12 +387,14 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
         if (at <= 0) continue;
         const name = entry.slice(0, at);
         const version = entry.slice(at + 1);
-        for (const b of bumps) {
-          if (version === b.from && (name === b.name || name.startsWith(`${b.name}-`))) {
-            exclusionMoves.push({ file: wsFile, from: entry, to: `${name}@${b.to}` });
-            break;
-          }
-        }
+        // An exact package bump wins over a family prefix (zfb-md-wasm over zfb);
+        // the prefix covers native binaries and slugify that are not dependencies.
+        const exact = bumps.find((b) => b.name === name && b.from === version);
+        const family = bumps
+          .filter((b) => b.from === version && name.startsWith(`${b.name}-`))
+          .sort((x, y) => y.name.length - x.name.length)[0];
+        const bump = exact ?? (bumps.some((b) => b.name === name) ? null : family);
+        if (bump) exclusionMoves.push({ file: wsFile, from: entry, to: `${name}@${bump.to}` });
       }
     }
   }
