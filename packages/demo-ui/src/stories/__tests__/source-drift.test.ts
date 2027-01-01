@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { renderSsr } from "../../test-utils/zudo-react";
 import type { Story } from "../types";
 import { STORY_MODULES } from "./story-modules";
@@ -24,6 +24,15 @@ function defaultArgs(story: Story): Record<string, unknown> {
 // every variant that sets `source`. Editing a render body without updating
 // its snapshot fails the test, which is the prompt to re-check `source`.
 describe("story source vs. render drift", () => {
+  // The footer renders the current year. Keep the snapshot date stable across time zones.
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 6, 1) });
+  });
+
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
   for (const [path, mod] of Object.entries(STORY_MODULES)) {
     const stories = Object.entries(mod).filter(([name]) => name !== "default");
 
