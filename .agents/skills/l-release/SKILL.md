@@ -49,7 +49,9 @@ this file.
 - **Dispatch.** Prefer `release.yml` through the runbook's "Dispatch routes"
   (REST, then GitHub MCP, then the Actions UI with exact inputs). Never create
   or use an npm token or PAT, never run `npm publish`/`pnpm publish`, never
-  bypass a ruleset.
+  bypass a ruleset. An agent never creates or pushes a release tag itself: the
+  local tag push in RELEASE.md step 7 is the owner's fallback only. If the
+  `tag` job fails (403/422) and no dispatch route works, stop and report.
 - **Heavy gates.** Run `pnpm b4push` and other long suites in the background
   when the client supports it. An environment that cannot run a local gate
   says which one and why; the hosted publisher still runs the release gates.

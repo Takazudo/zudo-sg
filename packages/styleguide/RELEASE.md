@@ -322,7 +322,8 @@ older pending one — a dry run too, so never dispatch a dry run while a real ru
 of that package is still pending). Because every write re-checks durable state, a duplicate
 dispatch reuses the existing tag and publisher run instead of repeating them.
 
-Equivalent — a tag push from an authenticated local session:
+Equivalent, **for the owner only** (agents never push release tags) — a tag push
+from an authenticated local session:
 
 ```sh
 git tag <tag> <candidate-sha>

@@ -393,6 +393,31 @@ describe("dependency plans", () => {
     assert.ok(zudo.exclusionMoves.every((m) => m.file === "fixtures/engine-host/pnpm-workspace.yaml"), "never another scope's file");
   });
 
+  test("a planned version whose own peer range the scope cannot meet is an error", async () => {
+    const registry = {
+      ...REGISTRY,
+      "left-pad": {
+        ...REGISTRY["left-pad"],
+        versions: { ...REGISTRY["left-pad"].versions, "1.1.0": { peerDependencies: { "zero-lib": "^0.5.0" } } },
+      },
+    };
+    const { root, reg } = workspace({ registry });
+    const p = await buildPlan({ root, registry: fixtureRegistry(reg), now: Date.parse(NOW) });
+    assert.ok(p.errors.some((e) => e.name === "left-pad" && /needs zero-lib \^0\.5\.0/.test(e.error)));
+  });
+
+  test("a fixture workspace's own packages are planned", async () => {
+    const { root, reg } = workspace();
+    mkdirSync(path.join(root, "fixtures/astro/apps/site"), { recursive: true });
+    writeFileSync(path.join(root, "fixtures/astro/package.json"), `${JSON.stringify({ name: "astro" }, null, 2)}\n`);
+    writeFileSync(path.join(root, "fixtures/astro/pnpm-workspace.yaml"), 'packages: ["apps/*"]\nminimumReleaseAgeExclude:\n  - "@takazudo/zfb-slugify@10.2.0"\n');
+    writeFileSync(path.join(root, "fixtures/astro/apps/site/package.json"), `${JSON.stringify({ name: "site", dependencies: { "@takazudo/zfb": "10.2.0" } }, null, 2)}\n`);
+    const scopes = { fixtures: { workspaceFile: "pnpm-workspace.yaml", manifests: ["fixtures/astro/package.json"] } };
+    const p = await buildPlan({ root, scope: "fixtures", scopes, group: "zudo", registry: fixtureRegistry(reg), now: Date.parse(NOW) });
+    assert.deepEqual(p.updates.map((u) => u.file), ["fixtures/astro/apps/site/package.json"]);
+    assert.deepEqual(p.exclusionMoves.map((m) => m.to), ["@takazudo/zfb-slugify@10.3.0"]);
+  });
+
   test("a resolution failure or a changed resolution writes nothing", async () => {
     const { root, reg, files } = workspace();
     const planFile = path.join(root, "plan.json");

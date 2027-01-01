@@ -110,6 +110,8 @@ export function parseWorkspaceYaml(text) {
     const top = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(line);
     if (top) {
       key = top[1];
+      const flow = /^\[(.*)\]$/.exec(top[2].trim());
+      if (flow) out.lists[key] = flow[1].split(",").map((x) => unquote(x)).filter(Boolean);
       continue;
     }
     const item = /^\s+-\s+(.+)$/.exec(line);
@@ -245,12 +247,26 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
   const scopeDef = scopes[scope];
   if (!scopeDef) throw new Error(`unknown scope ${scope}`);
   const ws = parseWorkspaceYaml(readFileSync(path.join(root, scopeDef.workspaceFile), "utf8"));
-  const manifests = scopeDef.manifests ?? workspaceManifests(root, ws.lists.packages ?? ["."]);
-  // A fixture installs with its own pnpm-workspace.yaml, so its own exclusions apply.
-  const workspaceFor = (file) => {
-    const own = path.posix.join(path.posix.dirname(file), "pnpm-workspace.yaml");
-    return scopeDef.manifests && existsSync(path.join(root, own)) ? own : scopeDef.workspaceFile;
-  };
+  // A fixture is its own pnpm workspace: its packages list adds manifests, and its
+  // own pnpm-workspace.yaml (exclusions) applies to all of them.
+  const workspaceOf = new Map();
+  const manifests = [];
+  for (const entry of scopeDef.manifests ?? workspaceManifests(root, ws.lists.packages ?? ["."])) {
+    const dir = path.posix.dirname(entry);
+    const own = path.posix.join(dir, "pnpm-workspace.yaml");
+    if (!scopeDef.manifests || !existsSync(path.join(root, own))) {
+      manifests.push(entry);
+      workspaceOf.set(entry, scopeDef.workspaceFile);
+      continue;
+    }
+    const ownWs = parseWorkspaceYaml(readFileSync(path.join(root, own), "utf8"));
+    const patterns = (ownWs.lists.packages ?? []).map((p) => path.posix.join(dir, p));
+    for (const file of [entry, ...workspaceManifests(root, patterns)]) {
+      manifests.push(file);
+      workspaceOf.set(file, own);
+    }
+  }
+  const workspaceFor = (file) => workspaceOf.get(file) ?? scopeDef.workspaceFile;
   const exclusionCache = new Map();
   const exclusionsFor = (file) => {
     const wsFile = workspaceFor(file);
@@ -360,6 +376,26 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
     const newInner = inner.kind === "range" ? `${inner.op}${target}` : target;
     const to = item.parsed.kind === "alias" ? `npm:${registryName}@${newInner}` : newInner;
     updates.push({ file: item.file, field: item.field, name: item.name, from: item.spec, to, level: level(current, target), reason });
+  }
+
+  // Each planned version's own peer requirements must accept what the scope will
+  // have: the planned version of that peer, or its current declared version.
+  const declared = new Map();
+  for (const item of unique.values()) {
+    if (item.inner?.kind === "pin" || item.inner?.kind === "range") declared.set(item.registryName, item.inner.version);
+  }
+  const bareTarget = (u) => u.to.replace(/^npm:.+@/, "").replace(/^[\^~]/, "");
+  for (const u of updates) {
+    const item = [...unique.values()].find((i) => i.file === u.file && i.field === u.field && i.name === u.name);
+    const target = bareTarget(u);
+    const peers = packuments.get(item?.registryName ?? u.name)?.versions?.[target]?.peerDependencies ?? {};
+    for (const [peer, range] of Object.entries(peers)) {
+      const plannedPeer = updates.find((x) => x.name === peer);
+      const have = plannedPeer ? bareTarget(plannedPeer) : declared.get(peer);
+      if (have && !satisfies(have, range)) {
+        errors.push({ name: u.name, file: u.file, error: `${u.name}@${target} needs ${peer} ${range}, the scope has ${have}` });
+      }
+    }
   }
 
   // Peer ranges elsewhere in the scope must accept every planned version. First-party
