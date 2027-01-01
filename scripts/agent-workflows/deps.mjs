@@ -106,13 +106,21 @@ export function level(from, to) {
 export function parseWorkspaceYaml(text) {
   const out = { lists: {}, maps: {} };
   let key = null;
+  let top = null;
   for (const raw of text.split("\n")) {
     const line = raw.replace(/\s+#.*$/, "");
     if (!line.trim() || line.trim().startsWith("#")) continue;
-    const top = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(line);
-    if (top) {
-      key = top[1];
-      const flow = /^\[(.*)\]$/.exec(top[2].trim());
+    const nested = /^(\s+)(['"]?[^'":\s]+['"]?):\s*$/.exec(line);
+    if (nested && top && nested[1].length <= 2) {
+      // A second-level map such as `catalogs:` -> `react18:` -> entries.
+      key = `${top}.${unquote(nested[2])}`;
+      continue;
+    }
+    const topMatch = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(line);
+    if (topMatch) {
+      top = topMatch[1];
+      key = top;
+      const flow = /^\[(.*)\]$/.exec(topMatch[2].trim());
       if (flow) out.lists[key] = flow[1].split(",").map((x) => unquote(x)).filter(Boolean);
       continue;
     }
@@ -185,6 +193,7 @@ export function classifySpec(spec) {
   if (spec.startsWith("npm:")) {
     const body = spec.slice(4);
     const at = body.lastIndexOf("@");
+    if (at <= 0) return { kind: "other" };
     return { kind: "alias", target: body.slice(0, at), range: body.slice(at + 1) };
   }
   if (parseVersion(spec)) return { kind: "pin", version: spec };
@@ -294,13 +303,16 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
           continue;
         }
         if (c.kind === "catalog") {
-          const catalog = c.catalog === "default" ? ws.maps.catalog ?? {} : ws.maps[`catalogs.${c.catalog}`] ?? {};
+          const wsFile = workspaceFor(file);
+          const fileWs = parseWorkspaceYaml(readFileSync(path.join(root, wsFile), "utf8"));
+          const field = c.catalog === "default" ? "catalog" : `catalogs.${c.catalog}`;
+          const catalog = fileWs.maps[field] ?? (c.catalog === "default" ? fileWs.maps["catalogs.default"] : undefined) ?? {};
           if (!(name in catalog)) {
             items.push({ file, field, name, spec, error: `catalog entry ${c.catalog}:${name} not found` });
             continue;
           }
           const inner = classifySpec(catalog[name]);
-          items.push({ file: scopeDef.workspaceFile, field: `catalog`, name, spec: catalog[name], parsed: inner, via: file, catalog: true });
+          items.push({ file: wsFile, field, name, spec: catalog[name], parsed: inner, via: file, catalog: true });
           continue;
         }
         items.push({ file, field, name, spec, parsed: c });
@@ -388,8 +400,9 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
   // have: the planned version of that peer, or its current declared version.
   const declared = new Map();
   for (const item of unique.values()) {
-    if (item.inner?.kind === "pin") declared.set(item.registryName, { pin: item.inner.version });
-    if (item.inner?.kind === "range") declared.set(item.registryName, { range: `${item.inner.op}${item.inner.version}` });
+    // Keyed by the installed name: an npm: alias fills the peer slot of its own name.
+    if (item.inner?.kind === "pin") declared.set(item.name, { pin: item.inner.version, registryName: item.registryName });
+    if (item.inner?.kind === "range") declared.set(item.name, { range: `${item.inner.op}${item.inner.version}`, registryName: item.registryName });
   }
   const bareTarget = (u) => u.to.replace(/^npm:.+@/, "").replace(/^[\^~]/, "");
   for (const u of updates) {
@@ -402,7 +415,7 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
       // install resolves); without its packument the peer is not judged.
       const spec = declared.get(peer);
       const inRange = (r) =>
-        Object.keys(packuments.get(peer)?.versions ?? {})
+        Object.keys(packuments.get(spec?.registryName ?? peer)?.versions ?? {})
           .filter((v) => parseVersion(v) && satisfies(v, r))
           .sort(compare)
           .at(-1);
@@ -488,6 +501,32 @@ export function comparable(plan) {
   });
 }
 
+// Rewrites `name: from` only inside the target catalog block (`catalog:` or
+// `catalogs:` -> `<name>:`), never in overrides or other maps.
+function replaceCatalogEntry(text, u) {
+  const lines = text.split("\n");
+  const [top, sub] = u.field.split(".");
+  let start = lines.findIndex((l) => l.replace(/\s+#.*$/, "") === `${top}:`);
+  let indent = 0;
+  if (start >= 0 && sub) {
+    const rel = lines.slice(start + 1).findIndex((l) => new RegExp(`^(\\s+)['"]?${sub}['"]?:\\s*$`).test(l));
+    start = rel < 0 ? -1 : start + 1 + rel;
+    indent = start < 0 ? 0 : /^(\s*)/.exec(lines[start])[1].length;
+  }
+  if (start < 0) throw new Error(`${u.file} has no ${u.field} block`);
+  const esc = (v) => v.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  const re = new RegExp(`^(\\s+['"]?${esc(u.name)}['"]?:\\s*)(['"]?)${esc(u.from)}\\2[ \\t]*$`);
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.trim() && /^(\s*)/.exec(line)[1].length <= indent) break;
+    if (re.test(line)) {
+      lines[i] = line.replace(re, `$1$2${u.to}$2`);
+      return lines.join("\n");
+    }
+  }
+  throw new Error(`${u.file} ${u.field} entry ${u.name} is no longer ${u.from}`);
+}
+
 export function renderWrites(root, plan) {
   const byFile = new Map();
   for (const u of plan.updates) {
@@ -499,9 +538,7 @@ export function renderWrites(root, plan) {
       json[u.field][u.name] = u.to;
       text = `${JSON.stringify(json, null, 2)}\n`;
     } else {
-      const re = new RegExp(`^(\\s+['"]?${u.name.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}['"]?:\\s*)(['"]?)${u.from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\2[ \\t]*$`, "m");
-      if (!re.test(text)) throw new Error(`${u.file} catalog entry ${u.name} is no longer ${u.from}`);
-      text = text.replace(re, `$1$2${u.to}$2`);
+      text = replaceCatalogEntry(text, u);
     }
     byFile.set(u.file, text);
   }

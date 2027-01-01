@@ -446,6 +446,44 @@ describe("dependency plans", () => {
     assert.deepEqual(p.exclusionMoves.map((m) => m.to), ["@takazudo/zfb-slugify@10.3.0"]);
   });
 
+  test("named catalogs, overrides and aliases resolve to the right entry", async () => {
+    const { root, reg } = workspace();
+    writeFileSync(
+      path.join(root, "pnpm-workspace.yaml"),
+      [
+        "packages:",
+        '  - "."',
+        "overrides:",
+        "  cat-lib: ^2.0.0",
+        "catalog:",
+        "  cat-lib: ^2.0.0",
+        "catalogs:",
+        "  legacy:",
+        "    zero-lib: ^0.4.0",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(
+      path.join(root, "package.json"),
+      `${JSON.stringify({ name: "root", dependencies: { "cat-lib": "catalog:", "zero-lib": "catalog:legacy", bare: "npm:left-pad" } }, null, 2)}\n`,
+    );
+    const planFile = path.join(root, "plan.json");
+    const out = run("deps.mjs", ["plan", "--json", "--root", root, "--registry-fixture", reg, "--now", NOW]);
+    assert.equal(out.status, 0, out.stdout);
+    const plan = JSON.parse(out.stdout);
+    assert.deepEqual(plan.updates.map((u) => [u.field, u.name, u.to]).sort(), [
+      ["catalog", "cat-lib", "^2.0.4"],
+      ["catalogs.legacy", "zero-lib", "^0.4.2"],
+    ]);
+    assert.ok(plan.kept.some((k) => k.name === "bare"), "an alias without a version is left alone");
+    writeFileSync(planFile, out.stdout);
+    const res = run("deps.mjs", ["apply", "--plan", planFile, "--root", root, "--registry-fixture", reg, "--now", NOW]);
+    assert.equal(res.status, 0, res.stderr);
+    const ws = readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8");
+    assert.match(ws, /overrides:\n {2}cat-lib: \^2\.0\.0\ncatalog:\n {2}cat-lib: \^2\.0\.4\n/, "overrides stay untouched");
+    assert.match(ws, /legacy:\n {4}zero-lib: \^0\.4\.2\n$/);
+  });
+
   test("a resolution failure or a changed resolution writes nothing", async () => {
     const { root, reg, files } = workspace();
     const planFile = path.join(root, "plan.json");
