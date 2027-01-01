@@ -135,7 +135,15 @@
     },
     "./styles.css": "./styles.css",
     "./package.json": "./package.json",
-    "./wind.json": "./dist/wind.json"
+    "./wind.json": "./dist/wind.json",
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    },
+    "./testing/playwright": {
+      "types": "./dist/testing/playwright.d.ts",
+      "default": "./dist/testing/playwright.js"
+    }
   },
   "bin": {
     "zudo-sg": "./bin/zudo-sg.js"
@@ -178,7 +186,8 @@
     "@codemirror/view": "^6.43.8",
     "@takazudo/zfb": "^10.2.0",
     "@takazudo/zdtp": "^0.12.0",
-    "@takazudo/zudo-doc": "^19.3.1"
+    "@takazudo/zudo-doc": "^19.3.1",
+    "@playwright/test": "^1.66.0"
   },
   "devDependencies": {
     "@codemirror/commands": "^6.10.4",
@@ -198,9 +207,15 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "@playwright/test": "^1.66.0"
   },
   "engines": {
     "node": ">=26.15.0 <27"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    }
   }
 }

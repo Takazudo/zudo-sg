@@ -88,6 +88,8 @@ export interface ZudoSgComposeBaseOptions {
   previewStyles: string;
   /** Default `/_zudo-sg/preview.css`. */
   previewCssUrl?: string;
+  /** Read public cases from component-tests.json at the project root. */
+  testing?: boolean;
   routes?: SgRoutesOption;
   /**
    * A host-served preview document that replaces the in-engine
@@ -390,6 +392,7 @@ export function zudoSg(options: ZudoSgComposeOptions): ZudoSgFragment {
       options: definedOnly({
         ...registrySource,
         routes: options.routes,
+        testing: options.testing,
         externalPreview: options.externalPreview,
         categoryOrder: options.categoryOrder,
         uiPackageName: options.uiPackageName,
