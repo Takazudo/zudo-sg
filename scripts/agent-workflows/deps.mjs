@@ -111,7 +111,7 @@ export function parseWorkspaceYaml(text) {
     const line = raw.replace(/\s+#.*$/, "");
     if (!line.trim() || line.trim().startsWith("#")) continue;
     const nested = /^(\s+)(['"]?[^'":\s]+['"]?):\s*$/.exec(line);
-    if (nested && top && nested[1].length <= 2) {
+    if (nested && top) {
       // A second-level map such as `catalogs:` -> `react18:` -> entries.
       key = `${top}.${unquote(nested[2])}`;
       continue;
@@ -254,6 +254,8 @@ function newestMajor(versions, current) {
 
 // ---- planning -------------------------------------------------------------
 
+const bareTarget = (u) => u.to.replace(/^npm:.+@/, "").replace(/^[\^~]/, "");
+
 export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "third-party", only = [], registry, now = Date.now(), scopes = SCOPES }) {
   const scopeDef = scopes[scope];
   if (!scopeDef) throw new Error(`unknown scope ${scope}`);
@@ -305,8 +307,9 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
         if (c.kind === "catalog") {
           const wsFile = workspaceFor(file);
           const fileWs = parseWorkspaceYaml(readFileSync(path.join(root, wsFile), "utf8"));
-          const field = c.catalog === "default" ? "catalog" : `catalogs.${c.catalog}`;
-          const catalog = fileWs.maps[field] ?? (c.catalog === "default" ? fileWs.maps["catalogs.default"] : undefined) ?? {};
+          let field = c.catalog === "default" ? "catalog" : `catalogs.${c.catalog}`;
+          if (!fileWs.maps[field] && c.catalog === "default" && fileWs.maps["catalogs.default"]) field = "catalogs.default";
+          const catalog = fileWs.maps[field] ?? {};
           if (!(name in catalog)) {
             items.push({ file, field, name, spec, error: `catalog entry ${c.catalog}:${name} not found` });
             continue;
@@ -388,6 +391,10 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
         continue;
       }
       target = bestCompatible(versions, current);
+      if (target && inner.op === "~" && !satisfies(target, `~${current}`)) {
+        decisions.push({ file: item.file, name: item.name, from: item.spec, available: target, reason: "minor move outside a ~ range needs a decision" });
+        target = null;
+      }
       reason = `newest compatible, at least ${MIN_RELEASE_AGE_MINUTES} minutes old`;
     }
     if (!target) continue;
@@ -398,22 +405,25 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
 
   // Each planned version's own peer requirements must accept what the scope will
   // have: the planned version of that peer, or its current declared version.
+  // Fixtures are separate pnpm workspaces: compare versions within one workspace only.
+  const wsOfUpdate = (u) => (u.file.endsWith("pnpm-workspace.yaml") ? u.file : workspaceFor(u.file));
+  const wsOfItem = (item) => workspaceFor(item.via ?? item.file);
   const declared = new Map();
   for (const item of unique.values()) {
     // Keyed by the installed name: an npm: alias fills the peer slot of its own name.
-    if (item.inner?.kind === "pin") declared.set(item.name, { pin: item.inner.version, registryName: item.registryName });
-    if (item.inner?.kind === "range") declared.set(item.name, { range: `${item.inner.op}${item.inner.version}`, registryName: item.registryName });
+    const key = `${wsOfItem(item)}\0${item.name}`;
+    if (item.inner?.kind === "pin") declared.set(key, { pin: item.inner.version, registryName: item.registryName });
+    if (item.inner?.kind === "range") declared.set(key, { range: `${item.inner.op}${item.inner.version}`, registryName: item.registryName });
   }
-  const bareTarget = (u) => u.to.replace(/^npm:.+@/, "").replace(/^[\^~]/, "");
   for (const u of updates) {
     const item = [...unique.values()].find((i) => i.file === u.file && i.field === u.field && i.name === u.name);
     const target = bareTarget(u);
     const peers = packuments.get(item?.registryName ?? u.name)?.versions?.[target]?.peerDependencies ?? {};
     for (const [peer, range] of Object.entries(peers)) {
-      const plannedPeer = updates.find((x) => x.name === peer);
+      const plannedPeer = updates.find((x) => x.name === peer && wsOfUpdate(x) === wsOfUpdate(u));
       // A declared range counts as the newest published version inside it (what an
       // install resolves); without its packument the peer is not judged.
-      const spec = declared.get(peer);
+      const spec = declared.get(`${wsOfUpdate(u)}\0${peer}`);
       const inRange = (r) =>
         Object.keys(packuments.get(spec?.registryName ?? peer)?.versions ?? {})
           .filter((v) => parseVersion(v) && satisfies(v, r))
@@ -433,10 +443,10 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
   for (const file of manifests) {
     const pkg = JSON.parse(readFileSync(path.join(root, file), "utf8"));
     for (const [name, range] of Object.entries(pkg.peerDependencies ?? {})) {
-      const planned = updates.filter((x) => x.name === name);
+      const planned = updates.filter((x) => x.name === name && wsOfUpdate(x) === workspaceFor(file));
       if (!planned.length) continue;
       if (group === "zudo") {
-        const pin = (planned.find((u) => u.file === "package.json") ?? planned[0]).to;
+        const pin = bareTarget(planned.find((u) => u.file === "package.json") ?? planned[0]);
         if (range === `^${pin}`) continue;
         if (/^\^\d+\.\d+\.\d+$/.test(range)) {
           peerUpdates.push({ file, field: "peerDependencies", name, from: range, to: `^${pin}`, level: level(range.slice(1), pin), reason: "peer floor follows the pin" });
@@ -544,10 +554,20 @@ export function renderWrites(root, plan) {
   }
   for (const m of plan.exclusionMoves ?? []) {
     if (!byFile.has(m.file)) byFile.set(m.file, readFileSync(path.join(root, m.file), "utf8"));
-    const text = byFile.get(m.file);
-    const re = new RegExp(`^(\\s+-\\s+)(['"]?)${m.from.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}\\2[ \\t]*$`, "m");
-    if (!re.test(text)) throw new Error(`${m.file} exclusion ${m.from} not found`);
-    byFile.set(m.file, text.replace(re, `$1$2${m.to}$2`));
+    const lines = byFile.get(m.file).split("\n");
+    const start = lines.findIndex((l) => l.replace(/\s+#.*$/, "") === "minimumReleaseAgeExclude:");
+    const re = new RegExp(`^(\\s+-\\s+)(['"]?)${m.from.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}\\2[ \\t]*$`);
+    let done = false;
+    for (let i = start + 1; start >= 0 && i < lines.length; i++) {
+      if (lines[i].trim() && !/^\s/.test(lines[i])) break;
+      if (re.test(lines[i])) {
+        lines[i] = lines[i].replace(re, `$1$2${m.to}$2`);
+        done = true;
+        break;
+      }
+    }
+    if (!done) throw new Error(`${m.file} minimumReleaseAgeExclude entry ${m.from} not found`);
+    byFile.set(m.file, lines.join("\n"));
   }
   return byFile;
 }

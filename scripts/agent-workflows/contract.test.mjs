@@ -195,6 +195,21 @@ describe("release rounds", () => {
     assert.equal(roundPlan({ cwd: dir, base: "main", head: "develop" }).ok, false, "head is required");
   });
 
+  test("a ref name is not a reviewed head, and moves out of a package count", () => {
+    const { dir, g, commit } = repo();
+    commit("packages/styleguide/src/foo.ts", "engine file");
+    g("checkout", "-q", "main");
+    g("merge", "-q", "--ff-only", "develop");
+    g("checkout", "-q", "develop");
+    mkdirSync(path.join(dir, "scripts"), { recursive: true });
+    g("mv", "packages/styleguide/src/foo.ts", "scripts/foo.ts");
+    g("commit", "-q", "-m", "move out");
+    const head = g("rev-parse", "HEAD");
+    assert.match(roundPlan({ cwd: dir, base: "main", head: "develop", expectHead: "develop" }).reason, /40-character SHA/);
+    const result = roundPlan({ cwd: dir, base: "main", head: "develop", expectHead: head });
+    assert.equal(result.packages.engine.ships, true);
+  });
+
   test("packages are judged separately and can be restricted to one", () => {
     const { dir, commit } = repo();
     const head = commit("packages/create-zudo-sg/a.txt", "initializer only");
@@ -482,6 +497,44 @@ describe("dependency plans", () => {
     const ws = readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8");
     assert.match(ws, /overrides:\n {2}cat-lib: \^2\.0\.0\ncatalog:\n {2}cat-lib: \^2\.0\.4\n/, "overrides stay untouched");
     assert.match(ws, /legacy:\n {4}zero-lib: \^0\.4\.2\n$/);
+  });
+
+  test("tilde ranges stay in their minor, default catalogs under catalogs:, and exclusions move only in their list", async () => {
+    const registry = { ...REGISTRY, "@takazudo/zfb-slugify": packument({ "10.2.0": old }) };
+    const { root, reg } = workspace({ registry });
+    writeFileSync(
+      path.join(root, "pnpm-workspace.yaml"),
+      [
+        "packages:",
+        '  - "."',
+        "trustPolicyExclude:",
+        "  - '@takazudo/zfb-slugify@10.2.0'",
+        "minimumReleaseAgeExclude:",
+        "  - '@takazudo/*'",
+        "  - '@takazudo/zfb-slugify@10.2.0'",
+        "catalogs:",
+        "    default:",
+        "        cat-lib: ^2.0.0",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(
+      path.join(root, "package.json"),
+      `${JSON.stringify({ name: "root", dependencies: { "left-pad": "~1.0.0", "cat-lib": "catalog:", "@takazudo/zfb": "10.2.0" } }, null, 2)}\n`,
+    );
+    const p = await buildPlan({ root, registry: fixtureRegistry(reg), now: Date.parse(NOW) });
+    assert.deepEqual(p.updates.map((u) => [u.field, u.name, u.to]), [["catalogs.default", "cat-lib", "^2.0.4"]]);
+    assert.ok(p.decisions.some((d) => d.name === "left-pad" && /~ range/.test(d.reason)));
+    for (const group of ["third-party", "zudo"]) {
+      const planFile = path.join(root, `${group}.json`);
+      writeFileSync(planFile, run("deps.mjs", ["plan", "--json", "--group", group, "--root", root, "--registry-fixture", reg, "--now", NOW]).stdout);
+      const res = run("deps.mjs", ["apply", "--plan", planFile, "--root", root, "--registry-fixture", reg, "--now", NOW]);
+      assert.equal(res.status, 0, res.stderr);
+    }
+    const ws = readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8");
+    assert.match(ws, /trustPolicyExclude:\n {2}- '@takazudo\/zfb-slugify@10\.2\.0'/);
+    assert.match(ws, /- '@takazudo\/zfb-slugify@10\.3\.0'\ncatalogs:/);
+    assert.match(ws, / {8}cat-lib: \^2\.0\.4\n$/);
   });
 
   test("a resolution failure or a changed resolution writes nothing", async () => {

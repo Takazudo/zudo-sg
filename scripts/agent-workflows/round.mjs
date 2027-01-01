@@ -70,13 +70,16 @@ export function plan({ cwd = REPO_ROOT, base, head, expectHead, packages }) {
   const headSha = resolveRef(cwd, head);
   if (!headSha) return { ok: false, reason: `head ${head} not found: main-only model, no round to plan` };
   if (!expectHead) return { ok: false, reason: "--expect-head <sha> is required: a round freezes a reviewed head" };
+  if (!/^[0-9a-f]{40}$/.test(expectHead)) {
+    return { ok: false, reason: "--expect-head must be the full 40-character SHA that was reviewed, not a ref name" };
+  }
   const expected = resolveRef(cwd, expectHead);
   if (expected !== headSha) {
     return { ok: false, reason: `stale head: ${head} is ${headSha}, reviewed head was ${expectHead}` };
   }
   const mergeBase = tryGit(cwd, ["merge-base", baseSha, headSha]);
   if (!mergeBase) return { ok: false, reason: `${base} and ${head} share no history` };
-  const files = (tryGit(cwd, ["diff", "--name-only", `${mergeBase}..${headSha}`]) ?? "").split("\n").filter(Boolean);
+  const files = (tryGit(cwd, ["diff", "--name-only", "--no-renames", `${mergeBase}..${headSha}`]) ?? "").split("\n").filter(Boolean);
   const commits = Number(tryGit(cwd, ["rev-list", "--count", `${baseSha}..${headSha}`]) ?? 0);
   return {
     ok: true,
