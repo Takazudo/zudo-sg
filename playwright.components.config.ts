@@ -15,6 +15,7 @@ const server = createStaticPreviewServer({
 
 export default defineConfig({
   testDir: "./component-tests",
+  forbidOnly: true,
   testMatch: "*.component.ts",
   outputDir: "component-results",
   use: { baseURL: server.origin },

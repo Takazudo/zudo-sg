@@ -51,7 +51,7 @@ export function sgTest(caseId: string, callback: Callback): void {
 
 function bindStory(page: Page, row: ComponentCase, preview: string, runtime: string) {
   const src = buildPreviewSrc(preview, row.slug, row.variant);
-  const iframe = page.locator(`iframe[src="${src}"]`);
+  const iframe = page.locator(`iframe[src=${JSON.stringify(src)}]`);
   const frame = iframe.contentFrame();
   const section = iframe.locator("xpath=ancestor::section[1]");
   const expected = new URL(src, page.url());
@@ -61,7 +61,7 @@ function bindStory(page: Page, row: ComponentCase, preview: string, runtime: str
     await expect(iframe).toHaveAttribute("data-sg-variant", row.variant);
     await expect(iframe).toHaveAttribute("data-sg-state", /^(ready|error)$/);
     if (await iframe.getAttribute("data-sg-state") !== "ready") throw new Error(`Preview failed: ${row.caseId}`);
-    const document = frame.locator("html[data-sg-mounted]");
+    const document = frame.locator(runtime === "native" ? "html[data-sg-mounted][data-sg-preview-hydrated]" : "html[data-sg-mounted]");
     await expect(document).toBeAttached();
     const actual = new URL(await document.evaluate(el => el.ownerDocument.URL));
     if (actual.origin !== expected.origin || actual.pathname.replace(/\/$/, "") !== expected.pathname.replace(/\/$/, "") ||

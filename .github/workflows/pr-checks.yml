@@ -409,6 +409,18 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+      - name: Run component tests
+        run: pnpm test:components
+
+      - name: Upload component results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: component-report
+          path: component-report/*.json
+          retention-days: 7
+          if-no-files-found: warn
+
   # ---------------------------------------------------------------------------
   # Job: Dist checks (link check + HTML validation)
   # Both only need the build job's dist/ cache restore, so they're merged into

@@ -449,3 +449,20 @@ returns an old worker while updating it in the background. Worker lifetimes are
 serialized through asynchronous stop; rejected cleanup is reported and blocks a
 replacement until a new document loads. Focused unit tests cover disposal during
 imports/startup, delayed/rejected stop, and failed registration updates.
+
+## Component tests
+
+Run `pnpm build`, then `pnpm test:components --list` to check discovery,
+`pnpm test:components` to run all hosts, or
+`pnpm test:components --grep @sg:input-required:` for exactly one case.
+The root suite uses the same preview launcher and port rules as smoke E2E.
+Run these commands sequentially. Specs use the `.component.ts` suffix and
+live outside `e2e/`. The root fixture is in `component-tests/` and the
+packed host cases are in `component-hosts/`. The latter run against fresh
+copies of the real engine and React fixtures with a host-owned Playwright
+install. A single-case run starts only the selected host.
+
+See the [engine instructions](packages/styleguide/README.md#component-testing).
+The smoke job uploads `component-report/` separately. Import `results.json`
+on the root site from the same build. Each packed host has its own JSON and
+temporary build. Its report will be stale against a later rebuild.

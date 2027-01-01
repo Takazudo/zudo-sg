@@ -37,6 +37,7 @@ const COPY_ENTRIES = [
   "package.json",
   "tsconfig.json",
   "zfb.config.ts",
+  "component-tests.json",
   "zudo-sg.config.mjs",
   "zdtp-panel-routing.json",
   "pages",
@@ -45,7 +46,7 @@ const COPY_ENTRIES = [
   "packages/demo-ui",
 ];
 
-const ENGINE_ISLANDS = ["ConfiguredPreviewApp", "DetailWorkbench", "CodePanel", "CatalogFilter", "PreviewTokensButton"];
+const ENGINE_ISLANDS = ["TestsPanel", "ConfiguredPreviewApp", "DetailWorkbench", "CodePanel", "CatalogFilter", "PreviewTokensButton"];
 const NO_REGISTRY_ENTRY = /has no matching registry entry/;
 
 /** `zfb build` minifies HTML (unquoted attribute values); match both spellings. */

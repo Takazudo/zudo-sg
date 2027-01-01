@@ -788,3 +788,81 @@ Stable only. `v*.*.*` tags publish to the npm `latest` dist-tag — there is no
 ## License
 
 MIT
+
+## Component testing
+
+Set `testing: true` in the second argument of `withZudoSg` and create
+`component-tests.json` in the host root. Each entry is public. Keep credentials,
+paths, test code and private fixture data out of these four strings.
+
+```json
+[
+  {
+    "caseId": "input-required",
+    "slug": "input",
+    "variant": "Playground",
+    "title": "Require a value"
+  }
+]
+```
+
+Use the final catalog slug and the exact Story export name. For a descriptor
+use its variant's `exportName`. IDs use lowercase letters and digits with
+single hyphens between words. Restart the server or rebuild after editing
+the manifest. Duplicate IDs and unknown variants fail validation.
+
+Install `@playwright/test@^1.66.0` as a dev dependency in the **test host**
+and run `pnpm exec playwright install chromium`. Other hosts can omit it.
+Run from the host root with a dedicated `playwright.components.config.ts`.
+Set the base URL to your running static preview, including its site base.
+
+```ts
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "./component-tests",
+  testMatch: "*.component.ts",
+  outputDir: "component-results",
+  use: { baseURL: "http://localhost:4321/" },
+  reporter: [["list"], ["@takazudo/zudo-sg/testing/reporter"]],
+});
+```
+
+Create `component-tests/input.component.ts` and add the script
+`"test:components": "playwright test -c playwright.components.config.ts"`
+to your package. The callback receives the host's Playwright page and the
+selected Story. Keep these Node imports in test files.
+
+```ts
+import { expect } from "@playwright/test";
+import { sgTest } from "@takazudo/zudo-sg/testing/playwright";
+
+sgTest("input-required", async ({ story }) => {
+  await story.controls.set("Required", true);
+  await expect(story.frame.getByRole("textbox")).toHaveAttribute("required");
+  await story.reset();
+  await expect(story.frame.getByRole("textbox")).not.toHaveAttribute("required");
+});
+```
+
+Use `createSgTest({ componentsSlug: "/examples/[slug]" })` from the same
+entry for a custom detail route. The fixture reads the preview URL from the
+detail page. Native frames and same-origin `external-v1` previews must mount
+a visible interactive element. Legacy external previews are unsupported.
+`story.frame` is a Playwright FrameLocator. Control edits use exact labels.
+Assert the rendered effect after an edit. Reset restores the controls and
+reloads a native frame or uses the external renderer's full-reset capability.
+
+Run `pnpm test:components` or `pnpm test:components --grep @sg:input-required:`.
+The repository example in `scripts/test-components.mjs` also checks every
+registration against Playwright JSON discovery using `parseCases` and
+`checkDiscovery` from `@takazudo/zudo-sg/testing`. Use that preflight in CI to
+catch missing implementations even on a filtered run.
+
+On the component detail page, expand **Tests** to copy a command or open
+`component-report/results.json`. The selected file stays in memory on this
+page. A filtered report leaves other cases at **Not run**. Each build has
+its own identity, even if the commit is unchanged. Rebuilt sites or changed
+case lists show **Stale**. Malformed and incomplete runs show **Invalid**.
+Only load reports you trust. Identity checks detect mismatches but do not
+authenticate the file.
