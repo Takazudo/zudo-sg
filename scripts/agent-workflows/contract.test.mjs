@@ -377,6 +377,7 @@ describe("dependency plans", () => {
       zudo.exclusionMoves.map((m) => m.to).sort(),
       ["@takazudo/zfb-linux-x64-gnu@10.3.0", "@takazudo/zfb-slugify@10.3.0"],
     );
+    assert.ok(zudo.exclusionMoves.every((m) => m.file === "fixtures/engine-host/pnpm-workspace.yaml"), "never another scope's file");
   });
 
   test("a resolution failure or a changed resolution writes nothing", async () => {

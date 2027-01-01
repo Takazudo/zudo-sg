@@ -377,9 +377,9 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
   // Version-pinned age exclusions (native binaries, slugify) follow a first-party bump.
   const exclusionMoves = [];
   if (group === "zudo") {
-    const wsFiles = [...new Set([scopeDef.workspaceFile, ...manifests.map(workspaceFor)])];
-    const bumps = new Map();
-    for (const u of updates) bumps.set(u.name, { from: u.from, to: u.to });
+    // A scope only edits the workspace files its own manifests install with.
+    const wsFiles = [...new Set(manifests.map(workspaceFor))];
+    const bumps = updates.map((u) => ({ name: u.name, from: u.from, to: u.to }));
     for (const wsFile of wsFiles) {
       const list = parseWorkspaceYaml(readFileSync(path.join(root, wsFile), "utf8")).lists.minimumReleaseAgeExclude ?? [];
       for (const entry of list) {
@@ -387,8 +387,8 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
         if (at <= 0) continue;
         const name = entry.slice(0, at);
         const version = entry.slice(at + 1);
-        for (const [pkg, b] of bumps) {
-          if (version === b.from && (name === pkg || name.startsWith(`${pkg}-`))) {
+        for (const b of bumps) {
+          if (version === b.from && (name === b.name || name.startsWith(`${b.name}-`))) {
             exclusionMoves.push({ file: wsFile, from: entry, to: `${name}@${b.to}` });
             break;
           }
