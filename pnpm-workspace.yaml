@@ -1,4 +1,5 @@
 trustPolicyExclude:
+  - '@takazudo/*'
   - undici-types@6.21.0
 overrides:
   vite@*: "catalog:"
@@ -14,6 +15,7 @@ allowBuilds:
   # Regenerate the worker explicitly with the MSW CLI.
   msw: false
 minimumReleaseAgeExclude:
+  - '@takazudo/*'
   # First-party @takazudo packages — allowlisted by name so a freshly published
   # release (e.g. our own zudo-doc) installs without waiting out the
   # minimumReleaseAge supply-chain window. minimumReleaseAgeExclude matches
