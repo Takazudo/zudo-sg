@@ -223,7 +223,9 @@ function bestCompatible(versions, current) {
   const same = versions.filter((v) => {
     const p = parseVersion(v);
     if (p.pre.length || compare(p, cur) <= 0) return false;
-    return cur.major > 0 ? p.major === cur.major : p.major === 0 && p.minor === cur.minor;
+    if (cur.major > 0) return p.major === cur.major;
+    // ^0.0.x accepts only that patch, so no bump is compatible.
+    return cur.minor > 0 && p.major === 0 && p.minor === cur.minor;
   });
   return same.sort(compare).at(-1) ?? null;
 }
@@ -360,19 +362,32 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
     updates.push({ file: item.file, field: item.field, name: item.name, from: item.spec, to, level: level(current, target), reason });
   }
 
-  // Peer ranges elsewhere in the scope must accept every planned version.
+  // Peer ranges elsewhere in the scope must accept every planned version. First-party
+  // peers are floors fixed at `^<root pin>` (scripts/check-first-party-peer-floors.mjs),
+  // so they move with the pin instead.
+  const peerUpdates = [];
   for (const file of manifests) {
     const pkg = JSON.parse(readFileSync(path.join(root, file), "utf8"));
     for (const [name, range] of Object.entries(pkg.peerDependencies ?? {})) {
-      for (const u of updates.filter((x) => x.name === name)) {
-        const version = u.to.replace(/^npm:.+@/, "").replace(/^[\^~]/, "");
-        if (!satisfies(version, range)) {
-          if (group === "zudo") decisions.push({ file, name, from: range, available: version, reason: "peer range must move with the pin (pnpm check:peer-floors)" });
-          else errors.push({ name, file, error: `peer range ${range} does not accept ${version}` });
+      const planned = updates.filter((x) => x.name === name);
+      if (!planned.length) continue;
+      if (group === "zudo") {
+        const pin = (planned.find((u) => u.file === "package.json") ?? planned[0]).to;
+        if (range === `^${pin}`) continue;
+        if (/^\^\d+\.\d+\.\d+$/.test(range)) {
+          peerUpdates.push({ file, field: "peerDependencies", name, from: range, to: `^${pin}`, level: level(range.slice(1), pin), reason: "peer floor follows the pin" });
+        } else {
+          decisions.push({ file, name, from: range, available: `^${pin}`, reason: "peer range is not a plain floor; move it by hand" });
         }
+        continue;
+      }
+      for (const u of planned) {
+        const version = u.to.replace(/^npm:.+@/, "").replace(/^[\^~]/, "");
+        if (!satisfies(version, range)) errors.push({ name, file, error: `peer range ${range} does not accept ${version}` });
       }
     }
   }
+  updates.push(...peerUpdates);
 
   // Version-pinned age exclusions (native binaries, slugify) follow a first-party bump.
   const exclusionMoves = [];
@@ -433,7 +448,7 @@ export function renderWrites(root, plan) {
       json[u.field][u.name] = u.to;
       text = `${JSON.stringify(json, null, 2)}\n`;
     } else {
-      const re = new RegExp(`^(\\s+['"]?${u.name.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}['"]?:\\s*)(['"]?)${u.from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\2\\s*$`, "m");
+      const re = new RegExp(`^(\\s+['"]?${u.name.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}['"]?:\\s*)(['"]?)${u.from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\2[ \\t]*$`, "m");
       if (!re.test(text)) throw new Error(`${u.file} catalog entry ${u.name} is no longer ${u.from}`);
       text = text.replace(re, `$1$2${u.to}$2`);
     }
@@ -442,7 +457,7 @@ export function renderWrites(root, plan) {
   for (const m of plan.exclusionMoves ?? []) {
     if (!byFile.has(m.file)) byFile.set(m.file, readFileSync(path.join(root, m.file), "utf8"));
     const text = byFile.get(m.file);
-    const re = new RegExp(`^(\\s+-\\s+)(['"]?)${m.from.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}\\2\\s*$`, "m");
+    const re = new RegExp(`^(\\s+-\\s+)(['"]?)${m.from.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}\\2[ \\t]*$`, "m");
     if (!re.test(text)) throw new Error(`${m.file} exclusion ${m.from} not found`);
     byFile.set(m.file, text.replace(re, `$1$2${m.to}$2`));
   }

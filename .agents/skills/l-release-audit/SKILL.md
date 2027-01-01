@@ -11,7 +11,9 @@ skill that owns it (`l-release` or `l-release-recover`).
 
 ## Steps
 
-1. `git fetch origin --tags --prune` (updates remote refs only).
+1. `git fetch origin --prune` and `git ls-remote --tags origin` (remote-tracking
+   refs and a listing only; local tags are never pruned, so an owner's unpushed
+   fallback tag survives).
 2. `node scripts/release/release.mjs preflight` — which GitHub and registry
    access this shell has.
 3. For each package (`engine`, `create-zudo-sg`, or only the one named):

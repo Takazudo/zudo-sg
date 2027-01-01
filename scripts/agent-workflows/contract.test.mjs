@@ -255,6 +255,7 @@ describe("dependency plans", () => {
     "zero-lib": packument({ "0.4.0": old, "0.4.2": old, "0.5.0": old }),
     "aliased-real": packument({ "5.0.0": old, "5.0.3": old }),
     "cat-lib": packument({ "2.0.0": old, "2.0.4": old }),
+    "tiny-lib": packument({ "0.0.3": old, "0.0.4": old }),
     "fresh-allowed": packument({ "1.0.0": old, "1.0.1": fresh }),
     "@takazudo/zfb": packument({ "10.2.0": old, "10.3.0": fresh, "11.0.0-next.1": fresh }, { latest: "10.3.0", next: "11.0.0-next.1" }),
     "@takazudo/zfb-md-wasm": packument({ "10.2.0": old, "10.2.1": fresh }, { latest: "10.2.1" }),
@@ -281,7 +282,7 @@ describe("dependency plans", () => {
       `${JSON.stringify(
         {
           name: "root",
-          dependencies: { "left-pad": "^1.0.0", "pinned-lib": "3.0.0", "zero-lib": "^0.4.0", "@takazudo/zfb": "10.2.0" },
+          dependencies: { "left-pad": "^1.0.0", "pinned-lib": "3.0.0", "zero-lib": "^0.4.0", "tiny-lib": "^0.0.3", "@takazudo/zfb": "10.2.0" },
           devDependencies: { aliased: "npm:aliased-real@^5.0.0", "cat-lib": "catalog:", "fresh-allowed": "~1.0.0", local: "workspace:*" },
         },
         null,
@@ -289,7 +290,7 @@ describe("dependency plans", () => {
       )}\n`,
     );
     mkdirSync(path.join(root, "packages/p"), { recursive: true });
-    writeFileSync(path.join(root, "packages/p/package.json"), `${JSON.stringify({ name: "p", peerDependencies: { "left-pad": "^1.0.0" } }, null, 2)}\n`);
+    writeFileSync(path.join(root, "packages/p/package.json"), `${JSON.stringify({ name: "p", peerDependencies: { "left-pad": "^1.0.0", "@takazudo/zfb": "^10.2.0" } }, null, 2)}\n`);
     const reg = path.join(root, "registry.json");
     writeFileSync(reg, JSON.stringify(registry));
     return { root, reg, files: ["package.json", "packages/p/package.json", "pnpm-workspace.yaml"] };
@@ -316,6 +317,8 @@ describe("dependency plans", () => {
     assert.equal(byName["cat-lib"].file, "pnpm-workspace.yaml");
     assert.equal(byName["fresh-allowed"].to, "~1.0.1", "excluded names skip the window");
     assert.ok(!byName["pinned-lib"], "exact pins are kept");
+    assert.ok(!byName["tiny-lib"], "^0.0.x has no compatible bump");
+    assert.ok(p.decisions.some((d) => d.name === "tiny-lib" && d.available === "0.0.4"));
     assert.ok(!byName["@takazudo/zfb"], "first-party packages belong to the zudo group");
     assert.ok(p.decisions.some((d) => d.name === "left-pad" && d.available === "2.0.0"));
     assert.deepEqual(p.errors, []);
@@ -328,7 +331,14 @@ describe("dependency plans", () => {
   test("the zudo group keeps each pin on its channel", async () => {
     const { root, reg } = workspace();
     const p = await buildPlan({ root, group: "zudo", registry: fixtureRegistry(reg), now: Date.parse(NOW) });
-    assert.deepEqual(p.updates.map((u) => [u.name, u.to]), [["@takazudo/zfb", "10.3.0"]]);
+    assert.deepEqual(
+      p.updates.map((u) => [u.file, u.field, u.to]),
+      [
+        ["package.json", "dependencies", "10.3.0"],
+        ["packages/p/package.json", "peerDependencies", "^10.3.0"],
+      ],
+      "the first-party peer floor follows the root pin",
+    );
   });
 
   test("apply writes exactly the reviewed plan", async () => {
@@ -342,7 +352,8 @@ describe("dependency plans", () => {
     assert.equal(pkg.dependencies["left-pad"], "^1.1.0");
     assert.equal(pkg.dependencies["pinned-lib"], "3.0.0");
     assert.equal(pkg.devDependencies.local, "workspace:*");
-    assert.match(readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8"), /cat-lib: \^2\.0\.4/);
+    const ws = readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8");
+    assert.match(ws, /cat-lib: \^2\.0\.4\n$/, "the trailing newline is kept");
   });
 
   test("a plan limited to named packages applies as reviewed", async () => {
