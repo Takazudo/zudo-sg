@@ -34,16 +34,43 @@ export default defineConfig(
     llmsTxt: true,
     imageEnlarge: true,
     dynamicPageTransition: true,
-    // zudo-doc 14 removed claudeResources. The claude-code preset publishes
-    // the same tree under /docs/claude/<section>/ (instructions, commands,
-    // skills, agents). scanRoot stays the repo root so CLAUDE.md discovery
-    // is not limited to this doc workspace.
+    // Agent instructions and workflow skills, published from their shared
+    // sources: AGENTS.md (each CLAUDE.md only imports it) and .agents/skills
+    // (the .claude/.grok skill entries are generated wrappers). The two
+    // hand-written Claude skills are added explicitly. The mount stays
+    // /docs/claude/ so existing navigation keeps working.
     docSources: [
       {
         id: "claude",
-        preset: "claude-code",
-        root: "../.claude",
-        scanRoot: "..",
+        title: "Agent instructions",
+        mappings: [
+          {
+            id: "instructions",
+            root: "..",
+            include: [
+              "AGENTS.md",
+              "doc/AGENTS.md",
+              "packages/demo-ui/AGENTS.md",
+              "src/content/AGENTS.md",
+            ],
+            to: "instructions",
+            format: "markdown",
+          },
+          {
+            id: "skills",
+            root: "../.agents/skills",
+            include: ["*/SKILL.md"],
+            to: "skills",
+            format: "skill",
+          },
+          {
+            id: "claude-skills",
+            root: "../.claude/skills",
+            include: ["zudo-doc-design-system/SKILL.md", "zudo-doc-translate/SKILL.md"],
+            to: "skills",
+            format: "skill",
+          },
+        ],
       },
     ],
     defaultLocaleOnlyPrefixes: ["/docs/claude/"],

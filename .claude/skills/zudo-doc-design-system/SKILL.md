@@ -30,7 +30,7 @@ touching (see "Two Worlds" below for which is which):
 | Doc-chrome tokens (root host: `--zd-*` palette, semantic utilities, border ladder) | `src/styles/global.css`, `zfb.config.ts` |
 | Shared spacing (`hsp-*`/`vsp-*`) + typography (Tier 1/2 `--text-*`) tokens | `packages/demo-ui/styles/tokens.css` |
 | `@zudo-sg/demo-ui` semantic colors (ink/paper/surface/line/brand/state), three-tier color system, consumption model | `packages/demo-ui/styles/colors.css`, `packages/demo-ui/STORIES.md` (§1 "How the package is consumed", §"Three-tier color system") |
-| Component-first / server-rendered-by-default methodology | root `CLAUDE.md` ("Components" section) |
+| Component-first / server-rendered-by-default methodology | root `AGENTS.md` ("Components" section) |
 
 Read ONLY the file(s) relevant to your task. Apply their rules strictly. (There is no
 `src/content/docs/reference/` directory in this repo — those files don't exist; the rules
@@ -185,7 +185,7 @@ See also: `/css-wisdom` for light-mode / dark-mode contrast rules and the broade
 
 ### Server-rendered zudo-react components and client islands
 
-- Default to **server-rendered zudo-react `.tsx`** with no island activation — emits zero JS. See root `CLAUDE.md`'s
+- Default to **server-rendered zudo-react `.tsx`** with no island activation — emits zero JS. See root `AGENTS.md`'s
   "Components" section for the canonical rule.
 - Promote to a **client island** only when interactivity is needed: mark the module
   `"use client"` and mount it via zfb's `<Island>` wrapper (see `pages/lib/_body-end-islands.tsx`)
