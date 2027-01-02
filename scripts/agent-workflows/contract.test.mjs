@@ -326,6 +326,18 @@ describe("dependency plans", () => {
     assert.ok(satisfies("18.3.1", "^17 || 18"));
     assert.ok(satisfies("1.2.9", "1.2"));
     assert.ok(!satisfies("1.3.0", "1.2"));
+    assert.ok(satisfies("1.5.0", "~1"));
+    assert.ok(!satisfies("2.0.0", "~1"));
+    assert.ok(satisfies("0.0.5", "^0.0"));
+    assert.ok(!satisfies("0.1.0", "^0.0"));
+    assert.ok(satisfies("0.9.0", "^0"));
+    assert.ok(satisfies("2.5.0", "1.2.3 - 2"));
+    assert.ok(!satisfies("3.0.0", "1.2.3 - 2"));
+    assert.ok(satisfies("2.0.0", ">1"));
+    assert.ok(!satisfies("1.9.0", ">1"));
+    assert.ok(satisfies("1.9.9", "<=1"));
+    assert.ok(satisfies("1.2.3-beta.2", ">=1.2.3-beta.1"));
+    assert.ok(!satisfies("1.2.4-beta.1", ">=1.2.3"));
     assert.ok(ageExcluded("@takazudo/zfb", "1.0.0", ["@takazudo/*"]));
     assert.ok(ageExcluded("x", "1.0.0", ["x@1.0.0"]));
     assert.ok(!ageExcluded("x", "1.0.1", ["x@1.0.0"]));
@@ -617,6 +629,8 @@ describe("dependency plans", () => {
     assert.deepEqual(rows(await buildPlan({ ...opts, only: ["local-doc"] })), [], "a first-party target never enters the third-party plan");
   });
 
+  const planFileFor = (root) => path.join(root, "typo.json");
+
   test("the CLI --only flag filters by real package or installed key and needs a value", async () => {
     const registry = {
       ...REGISTRY,
@@ -647,6 +661,10 @@ describe("dependency plans", () => {
       "@takazudo/zudo-doc-history-server",
     ]);
     assert.deepEqual(names(planOf(["@takazudo/zfb"])), ["@takazudo/zfb"], "positional names still work");
+
+    const typo = run("deps.mjs", ["--apply", planFileFor(root), "--root", root, "--registry-fixture", reg, "--now", NOW]);
+    assert.equal(typo.status, 2, "an unknown flag such as --apply is refused, not treated as a dry run");
+    assert.match(typo.stderr, /unknown option --apply/);
 
     for (const bad of [["--only"], ["--only", "--json"], ["--only="], ["--only", ","]]) {
       const res = run("deps.mjs", ["plan", ...bad, "--group", "zudo", "--root", root, "--registry-fixture", reg, "--now", NOW]);

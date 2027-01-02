@@ -39,7 +39,7 @@ export const SKILLS = [
     kind: "canonical",
     description:
       "Plan (and, on the owner's request, apply) a bump of the exact-pinned first-party @takazudo/* dependencies on their current channel across the workspace, tools/deploy and the fixtures. Dry run first. Use for 'bump zudo deps', 'update zfb/zudo-doc', or /l-zudo-bump.",
-    argumentDescription: "Optional: --apply writes the reviewed plan; a package name limits the plan.",
+    argumentDescription: "Optional: `apply --plan <file>` writes a reviewed plan; --only <name> (or a package name) limits the plan.",
     userInvocable: true,
   },
   {
@@ -47,7 +47,7 @@ export const SKILLS = [
     kind: "canonical",
     description:
       "Plan (and, on the owner's request, apply) compatible patch/minor updates of third-party dependencies with the 24-hour release-age window, pins, catalogs, aliases and workspace ranges respected. Dry run first; nothing changes when resolution fails. Use for 'update dependencies', 'deps bump', or /l-deps-bump.",
-    argumentDescription: "Optional: --apply writes the reviewed plan; --scope root | deploy | fixtures limits it.",
+    argumentDescription: "Optional: `apply --plan <file>` writes a reviewed plan; --scope root | deploy | fixtures and --only <name> limit it.",
     userInvocable: true,
   },
   {

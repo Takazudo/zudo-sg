@@ -10,4 +10,4 @@ description: "Plan (and, on the owner's request, apply) a bump of the exact-pinn
 Grok entry for `l-zudo-bump`. Read `.agents/skills/l-zudo-bump/SKILL.md`
 from the repository root and follow it exactly; it is the only source of this workflow.
 
-Arguments: Optional: --apply writes the reviewed plan; a package name limits the plan.
+Arguments: Optional: `apply --plan <file>` writes a reviewed plan; --only <name> (or a package name) limits the plan.

@@ -58,38 +58,82 @@ function comparatorOk(version, op, target) {
   return { ">": c > 0, ">=": c >= 0, "<": c < 0, "<=": c <= 0, "=": c === 0 }[op];
 }
 
-// Supports exact, ^, ~, x/*, comparator sets and ||, which covers this repo.
+// Partial version parts: `1`, `1.2`, `1.x`, `1.2.*` -> [1], [1, 2] (with prerelease kept).
+function partialOf(text) {
+  const m = /^v?(\d+|[xX*])(?:\.(\d+|[xX*]))?(?:\.(\d+|[xX*]))?(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(text);
+  if (!m) return null;
+  const nums = [];
+  for (const p of [m[1], m[2], m[3]]) {
+    if (p === undefined || /^[xX*]$/.test(p)) break;
+    nums.push(+p);
+  }
+  return { nums, pre: m[4] ? m[4].split(".") : [] };
+}
+
+const vstr = (ma, mi, pa, pre = []) => `${ma}.${mi}.${pa}${pre.length ? `-${pre.join(".")}` : ""}`;
+
+// Desugars one range token into [op, version] comparators, as node-semver does.
+function desugar(op, text) {
+  const p = partialOf(text);
+  if (!p) return null;
+  const [M, m, pa] = p.nums;
+  const n = p.nums.length;
+  if (n === 0) return op === "<" || op === ">" ? [["<", "0.0.0-0"]] : [];
+  const low = vstr(M, m ?? 0, pa ?? 0, n === 3 ? p.pre : []);
+  const nextMajor = vstr(M + 1, 0, 0, ["0"]);
+  const nextMinor = vstr(M, (m ?? 0) + 1, 0, ["0"]);
+  const upperOfPartial = n === 1 ? nextMajor : nextMinor;
+  switch (op) {
+    case "^":
+      if (n === 1 || M > 0) return [[">=", low], ["<", nextMajor]];
+      if (n === 2 || m > 0) return [[">=", low], ["<", nextMinor]];
+      return [[">=", low], ["<", vstr(0, 0, pa + 1, ["0"])]];
+    case "~":
+      return [[">=", low], ["<", n === 1 ? nextMajor : nextMinor]];
+    case "":
+    case "=":
+      return n === 3 ? [["=", low]] : [[">=", low], ["<", upperOfPartial]];
+    case ">":
+      return n === 3 ? [[">", low]] : [[">=", upperOfPartial]];
+    case ">=":
+      return [[">=", low]];
+    case "<":
+      return [["<", n === 3 ? low : vstr(M, m ?? 0, 0, ["0"])]];
+    case "<=":
+      return n === 3 ? [["<=", low]] : [["<", upperOfPartial]];
+    default:
+      return null;
+  }
+}
+
+// Supports exact, partial, ^, ~, x-ranges, hyphen ranges, comparator sets and ||.
 // includePrerelease matches pnpm's peer resolution, which accepts prereleases.
 export function satisfies(version, range, { includePrerelease = false } = {}) {
   const v = parseVersion(version);
   if (!v) return false;
   return range.split("||").some((raw) => {
+    const comparators = [];
     const hyphen = /^\s*(\S+)\s+-\s+(\S+)\s*$/.exec(raw);
-    const part = hyphen ? `>=${hyphen[1]} <=${hyphen[2]}` : raw.replace(/(>=|<=|>|<|=|\^|~)\s+/g, "$1");
-    const tokens = part.trim().split(/\s+/).filter(Boolean);
-    if (!tokens.length || tokens[0] === "*" || tokens[0] === "x") return includePrerelease || v.pre.length === 0;
-    return tokens.every((tok) => {
-      const m = /^(\^|~|>=|<=|>|<|=)?v?(.+)$/.exec(tok);
-      const op = m[1] ?? "";
-      const core = m[2].replace(/\.[x*]/g, ".0");
-      const t = parseVersion(/^\d+$/.test(core) ? `${core}.0.0` : /^\d+\.\d+$/.test(core) ? `${core}.0` : core);
-      if (!t) return false;
-      if (!includePrerelease && v.pre.length && !(t.pre.length && v.major === t.major && v.minor === t.minor && v.patch === t.patch)) {
-        return false;
+    if (hyphen) {
+      const lo = desugar(">=", hyphen[1]);
+      const hi = desugar("<=", hyphen[2]);
+      if (!lo || !hi) return false;
+      comparators.push(...lo, ...hi);
+    } else {
+      const tokens = raw.replace(/(>=|<=|>|<|=|\^|~)\s+/g, "$1").trim().split(/\s+/).filter(Boolean);
+      for (const tok of tokens) {
+        const m = /^(\^|~|>=|<=|>|<|=)?(.+)$/.exec(tok);
+        const d = desugar(m[1] ?? "", m[2]);
+        if (!d) return false;
+        comparators.push(...d);
       }
-      if (op === "^") {
-        if (compare(v, t) < 0) return false;
-        if (t.major > 0) return v.major === t.major;
-        if (t.minor > 0) return v.major === 0 && v.minor === t.minor;
-        return v.major === 0 && v.minor === 0 && v.patch === t.patch;
-      }
-      if (op === "~") return compare(v, t) >= 0 && v.major === t.major && v.minor === t.minor;
-      if (op === "" && (/[x*]/.test(m[2]) || !/^\d+\.\d+\.\d+/.test(m[2]))) {
-        // x-ranges and partial versions (`18`, `1.2`) match only the given parts.
-        const parts = m[2].split(".");
-        return parts.every((p, i) => p === "x" || p === "*" || +p === [v.major, v.minor, v.patch][i]);
-      }
-      return comparatorOk(v, op || "=", t);
+    }
+    if (!comparators.every(([op, t]) => comparatorOk(v, op, parseVersion(t)))) return false;
+    if (!v.pre.length || includePrerelease) return true;
+    // Without includePrerelease, a prerelease only matches a comparator on its own tuple.
+    return comparators.some(([, t]) => {
+      const c = parseVersion(t);
+      return c.pre.length && c.pre[0] !== "0" && c.major === v.major && c.minor === v.minor && c.patch === v.patch;
     });
   });
 }
@@ -590,10 +634,17 @@ export function renderWrites(root, plan) {
   return byFile;
 }
 
+const KNOWN_FLAGS = new Set(["scope", "group", "only", "json", "plan", "root", "registry-fixture", "now"]);
+
 // Exit codes are set, not forced, so piped --json output is flushed completely.
 async function main() {
   const { flags, positional } = parseArgs(process.argv.slice(2));
   const cmd = positional[0] ?? "plan";
+  const unknown = Object.keys(flags).filter((f) => !KNOWN_FLAGS.has(f));
+  if (unknown.length) {
+    console.error(`deps: unknown option ${unknown.map((f) => `--${f}`).join(", ")}; apply is the subcommand \`apply --plan <file>\``);
+    return void (process.exitCode = 2);
+  }
   const root = flags.root ? path.resolve(flags.root) : REPO_ROOT;
   const registry = flags["registry-fixture"] ? fixtureRegistry(path.resolve(flags["registry-fixture"])) : httpRegistry();
   const now = flags.now ? Date.parse(flags.now) : Date.now();

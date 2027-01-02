@@ -10,4 +10,4 @@ description: "Plan (and, on the owner's request, apply) compatible patch/minor u
 Grok entry for `l-deps-bump`. Read `.agents/skills/l-deps-bump/SKILL.md`
 from the repository root and follow it exactly; it is the only source of this workflow.
 
-Arguments: Optional: --apply writes the reviewed plan; --scope root | deploy | fixtures limits it.
+Arguments: Optional: `apply --plan <file>` writes a reviewed plan; --scope root | deploy | fixtures and --only <name> limit it.
