@@ -590,6 +590,7 @@ export function renderWrites(root, plan) {
   return byFile;
 }
 
+// Exit codes are set, not forced, so piped --json output is flushed completely.
 async function main() {
   const { flags, positional } = parseArgs(process.argv.slice(2));
   const cmd = positional[0] ?? "plan";
@@ -598,13 +599,13 @@ async function main() {
   const now = flags.now ? Date.parse(flags.now) : Date.now();
   if (cmd !== "plan" && cmd !== "apply") {
     console.error("usage: deps.mjs plan|apply [--scope root|deploy|fixtures] [--group third-party|zudo] [--only <name>[,<name>...]] [--json] [--plan <file>] [<name>...]");
-    process.exit(2);
+    return void (process.exitCode = 2);
   }
   let reviewed = null;
   if (cmd === "apply") {
     if (typeof flags.plan !== "string") {
       console.error("deps: apply needs --plan <file> from a reviewed `plan --json` run");
-      process.exit(2);
+      return void (process.exitCode = 2);
     }
     reviewed = JSON.parse(readFileSync(path.resolve(flags.plan), "utf8"));
   }
@@ -612,11 +613,11 @@ async function main() {
   const group = reviewed?.group ?? flags.group ?? "third-party";
   if ("only" in flags && (typeof flags.only !== "string" || !flags.only.split(",").some((n) => n.trim()))) {
     console.error("deps: --only needs a package name (real package or installed key), e.g. --only @takazudo/zudo-doc");
-    process.exit(2);
+    return void (process.exitCode = 2);
   }
   if (reviewed && ("only" in flags || positional.length > 1)) {
     console.error("deps: apply takes the package filter from the reviewed plan; do not pass --only or names");
-    process.exit(2);
+    return void (process.exitCode = 2);
   }
   // --only (comma-separated) and positional names combine; each matches the real
   // package or the installed key, so catalog and npm: aliases keep working.
@@ -634,24 +635,24 @@ async function main() {
       for (const e of plan.errors) console.log(`  error  ${e.name}: ${e.error}`);
       console.log(`  ${plan.updates.length} updates, ${plan.decisions.length} decisions, ${plan.kept.length} kept, ${plan.errors.length} errors`);
     }
-    process.exit(plan.errors.length ? 1 : 0);
+    return void (process.exitCode = plan.errors.length ? 1 : 0);
   }
 
   if (plan.errors.length) {
     console.error(`deps apply: ${plan.errors.length} resolution errors; nothing written`);
     for (const e of plan.errors) console.error(`  ${e.name}: ${e.error}`);
-    process.exit(1);
+    return void (process.exitCode = 1);
   }
   if (comparable(plan) !== comparable(reviewed)) {
     console.error("deps apply: resolution differs from the reviewed plan; nothing written. Re-run plan and review it again.");
-    process.exit(1);
+    return void (process.exitCode = 1);
   }
   let writes;
   try {
     writes = renderWrites(root, plan);
   } catch (err) {
     console.error(`deps apply: ${err.message}; nothing written`);
-    process.exit(1);
+    return void (process.exitCode = 1);
   }
   for (const [file, text] of writes) writeFileSync(path.join(root, file), text);
   console.log(`deps apply: wrote ${writes.size} files. Run pnpm install for each touched root and review the lock diff.`);

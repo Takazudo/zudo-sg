@@ -114,5 +114,5 @@ if (isMain(import.meta.url)) {
     process.exit(2);
   }
   console.log(JSON.stringify(out, null, 2));
-  if (out.ok === false) process.exit(1);
+  if (out.ok === false) process.exitCode = 1;
 }

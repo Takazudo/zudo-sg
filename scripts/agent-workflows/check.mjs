@@ -166,8 +166,8 @@ if (isMain(import.meta.url)) {
   const root = flags.root ? path.resolve(flags.root) : REPO_ROOT;
   const problems = runChecks(root);
   for (const p of problems) console.error(`agent-workflows: ${p}`);
-  if (problems.length) process.exit(1);
-  console.log(
+  if (problems.length) process.exitCode = 1;
+  else console.log(
     `agent-workflows: ok (${INSTRUCTION_SCOPES.length} instruction scopes, ${SKILLS.length} canonical entries, ${expectedFiles().size} generated entries, workflow triggers)`,
   );
 }
