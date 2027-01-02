@@ -26,7 +26,9 @@ fresh upstream release can be adopted at once.
    ```
 
    Each pin stays on its current channel: a stable pin moves to the newest
-   stable `latest`, a prerelease pin to the newest `next`. Workspace,
+   stable `latest`, a prerelease pin to the newest `next`. A major (or a 0.x
+   minor) is listed under decisions, not planned, because it would also move
+   the engine's peer floors to a breaking range. Workspace,
    `file:`, `link:` and `catalog:` specs are resolved, never rewritten.
    Version-pinned `minimumReleaseAgeExclude` entries (zfb native binaries,
    `zfb-slugify`) in the root and fixture workspace files are listed as

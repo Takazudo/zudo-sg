@@ -386,7 +386,11 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
         continue;
       }
       if (compare(target, current) <= 0) target = null;
-      else if (inner.kind === "range" && !satisfies(target, `${inner.op}${current}`)) {
+      else if (level(current, target) === "major") {
+        // Compatible moves only; a major (or 0.x minor) also breaks the engine's peer floors.
+        decisions.push({ file: item.file, name: item.name, from: item.spec, available: target, reason: `${channel} is a major update; needs a decision` });
+        target = null;
+      } else if (inner.kind === "range" && !satisfies(target, `${inner.op}${current}`)) {
         decisions.push({ file: item.file, name: item.name, from: item.spec, available: target, reason: `${channel} leaves the declared range` });
         target = null;
       }

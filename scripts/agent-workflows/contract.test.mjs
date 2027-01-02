@@ -359,6 +359,14 @@ describe("dependency plans", () => {
       ],
       "the first-party peer floor follows the root pin",
     );
+    const majorReg = path.join(root, "major.json");
+    writeFileSync(
+      majorReg,
+      JSON.stringify({ ...REGISTRY, "@takazudo/zfb": packument({ "10.2.0": old, "11.0.0": old }, { latest: "11.0.0" }) }),
+    );
+    const major = await buildPlan({ root, group: "zudo", registry: fixtureRegistry(majorReg), now: Date.parse(NOW) });
+    assert.deepEqual(major.updates, [], "neither the pin nor the peer floor moves a major");
+    assert.ok(major.decisions.some((d) => d.name === "@takazudo/zfb" && d.available === "11.0.0"));
   });
 
   test("apply writes exactly the reviewed plan", async () => {
