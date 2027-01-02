@@ -451,6 +451,26 @@ describe("dependency plans", () => {
     assert.ok(p.errors.some((e) => e.name === "left-pad" && /needs zero-lib \^0\.5\.0/.test(e.error)));
   });
 
+  test("peers outside the selected group or --only are still checked", async () => {
+    const registry = {
+      ...REGISTRY,
+      "@takazudo/zfb": {
+        ...packument({ "10.2.0": old, "10.3.0": old }, { latest: "10.3.0" }),
+        versions: { "10.2.0": {}, "10.3.0": { peerDependencies: { "zero-lib": "^0.5.0" } } },
+      },
+      "left-pad": {
+        ...REGISTRY["left-pad"],
+        versions: { ...REGISTRY["left-pad"].versions, "1.1.0": { peerDependencies: { aliased: "^6.0.0" } } },
+      },
+    };
+    const { root, reg } = workspace({ registry });
+    const opts = { root, registry: fixtureRegistry(reg), now: Date.parse(NOW) };
+    const zudo = await buildPlan({ ...opts, group: "zudo" });
+    assert.ok(zudo.errors.some((e) => /needs zero-lib \^0\.5\.0, the scope has 0\.4\.2/.test(e.error)), "a third-party peer blocks a first-party bump");
+    const only = await buildPlan({ ...opts, only: ["left-pad"] });
+    assert.ok(only.errors.some((e) => /needs aliased \^6\.0\.0, the scope has 5\.0\.3/.test(e.error)), "a peer outside --only is still judged");
+  });
+
   test("a declared range is judged by the newest version it resolves to", async () => {
     const registry = {
       ...REGISTRY,

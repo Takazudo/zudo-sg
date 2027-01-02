@@ -470,13 +470,40 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
   // Fixtures are separate pnpm workspaces: compare versions within one workspace only.
   const wsOfUpdate = (u) => (u.file.endsWith("pnpm-workspace.yaml") ? u.file : workspaceFor(u.file));
   const wsOfItem = (item) => workspaceFor(item.via ?? item.file);
+  // Every dependency of the scope counts, not only those the group or --only selected.
   const declared = new Map();
-  for (const item of unique.values()) {
-    // Keyed by the installed name: an npm: alias fills the peer slot of its own name.
-    const key = `${wsOfItem(item)}\0${item.name}`;
-    if (item.inner?.kind === "pin") declared.set(key, { pin: item.inner.version, registryName: item.registryName });
-    if (item.inner?.kind === "range") declared.set(key, { range: `${item.inner.op}${item.inner.version}`, registryName: item.registryName });
+  const declare = (ws, installed, spec) => {
+    const c = classifySpec(spec);
+    const inner = c.kind === "alias" ? classifySpec(c.range) : c;
+    const registryName = c.kind === "alias" ? c.target : installed;
+    if (inner.kind === "pin") declared.set(`${ws}\0${installed}`, { pin: inner.version, registryName });
+    if (inner.kind === "range") declared.set(`${ws}\0${installed}`, { range: `${inner.op}${inner.version}`, registryName });
+  };
+  for (const file of manifests) {
+    const ws = workspaceFor(file);
+    const wsMaps = parseWorkspaceYaml(readFileSync(path.join(root, ws), "utf8")).maps;
+    const pkg = JSON.parse(readFileSync(path.join(root, file), "utf8"));
+    for (const field of DEP_FIELDS) {
+      for (const [installed, spec] of Object.entries(pkg[field] ?? {})) {
+        if (spec.startsWith("catalog:")) {
+          const name = spec.slice(8) || "default";
+          const cat = name === "default" ? wsMaps.catalog ?? wsMaps["catalogs.default"] : wsMaps[`catalogs.${name}`];
+          if (cat?.[installed]) declare(ws, installed, cat[installed]);
+        } else declare(ws, installed, spec);
+      }
+    }
   }
+  const peerDocs = new Map(packuments);
+  const peerDoc = async (name) => {
+    if (!peerDocs.has(name)) {
+      try {
+        peerDocs.set(name, await registry(name));
+      } catch (err) {
+        peerDocs.set(name, { error: String(err.message ?? err) });
+      }
+    }
+    return peerDocs.get(name);
+  };
   for (const u of updates) {
     const item = [...unique.values()].find((i) => i.file === u.file && i.field === u.field && i.name === u.name);
     const target = bareTarget(u);
@@ -486,12 +513,18 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
       // A declared range counts as the newest published version inside it (what an
       // install resolves); without its packument the peer is not judged.
       const spec = declared.get(`${wsOfUpdate(u)}\0${peer}`);
-      const inRange = (r) =>
-        Object.keys(packuments.get(spec?.registryName ?? peer)?.versions ?? {})
-          .filter((v) => parseVersion(v) && satisfies(v, r))
+      let have = plannedPeer ? bareTarget(plannedPeer) : spec?.pin;
+      if (!have && spec?.range) {
+        const doc = await peerDoc(spec.registryName);
+        if (doc.error) {
+          errors.push({ name: u.name, file: u.file, error: `cannot check peer ${peer}: ${doc.error}` });
+          continue;
+        }
+        have = Object.keys(doc.versions ?? {})
+          .filter((v) => parseVersion(v) && satisfies(v, spec.range))
           .sort(compare)
           .at(-1);
-      const have = plannedPeer ? bareTarget(plannedPeer) : spec?.pin ?? (spec?.range ? inRange(spec.range) : undefined);
+      }
       if (have && !satisfies(have, range, { includePrerelease: true })) {
         errors.push({ name: u.name, file: u.file, error: `${u.name}@${target} needs ${peer} ${range}, the scope has ${have}` });
       }
