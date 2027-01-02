@@ -84,7 +84,8 @@ export function satisfies(version, range, { includePrerelease = false } = {}) {
         return v.major === 0 && v.minor === 0 && v.patch === t.patch;
       }
       if (op === "~") return compare(v, t) >= 0 && v.major === t.major && v.minor === t.minor;
-      if (op === "" && /[x*]/.test(m[2])) {
+      if (op === "" && (/[x*]/.test(m[2]) || !/^\d+\.\d+\.\d+/.test(m[2]))) {
+        // x-ranges and partial versions (`18`, `1.2`) match only the given parts.
         const parts = m[2].split(".");
         return parts.every((p, i) => p === "x" || p === "*" || +p === [v.major, v.minor, v.patch][i]);
       }
@@ -406,7 +407,11 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
       target = bestCompatible(versions, current);
       if (target && inner.op === "~" && !satisfies(target, `~${current}`)) {
         decisions.push({ file: item.file, name: item.name, from: item.spec, available: target, reason: "minor move outside a ~ range needs a decision" });
-        target = null;
+        // A ~ range still takes the newest patch inside its own minor.
+        target = versions
+          .filter((v) => !parseVersion(v).pre.length && compare(v, current) > 0 && satisfies(v, `~${current}`))
+          .sort(compare)
+          .at(-1) ?? null;
       }
       reason = `newest compatible, at least ${MIN_RELEASE_AGE_MINUTES} minutes old`;
     }

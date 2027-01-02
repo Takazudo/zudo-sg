@@ -271,6 +271,7 @@ describe("dependency plans", () => {
     "aliased-real": packument({ "5.0.0": old, "5.0.3": old }),
     "cat-lib": packument({ "2.0.0": old, "2.0.4": old }),
     "tiny-lib": packument({ "0.0.3": old, "0.0.4": old }),
+    "tilde-lib": packument({ "1.2.3": old, "1.2.5": old, "1.3.0": old }),
     "fresh-allowed": packument({ "1.0.0": old, "1.0.1": fresh }),
     "@takazudo/zfb": packument({ "10.2.0": old, "10.3.0": fresh, "11.0.0-next.1": fresh }, { latest: "10.3.0", next: "11.0.0-next.1" }),
     "@takazudo/zfb-md-wasm": packument({ "10.2.0": old, "10.2.1": fresh }, { latest: "10.2.1" }),
@@ -321,6 +322,10 @@ describe("dependency plans", () => {
     assert.ok(!satisfies("2.0.1", "1.2.0 - 2.0.0"));
     assert.ok(!satisfies("10.3.0-next.1", "^10.2.0"));
     assert.ok(satisfies("10.3.0-next.1", "^10.2.0", { includePrerelease: true }));
+    assert.ok(satisfies("1.2.5", "1"));
+    assert.ok(satisfies("18.3.1", "^17 || 18"));
+    assert.ok(satisfies("1.2.9", "1.2"));
+    assert.ok(!satisfies("1.3.0", "1.2"));
     assert.ok(ageExcluded("@takazudo/zfb", "1.0.0", ["@takazudo/*"]));
     assert.ok(ageExcluded("x", "1.0.0", ["x@1.0.0"]));
     assert.ok(!ageExcluded("x", "1.0.1", ["x@1.0.0"]));
@@ -530,10 +535,14 @@ describe("dependency plans", () => {
     );
     writeFileSync(
       path.join(root, "package.json"),
-      `${JSON.stringify({ name: "root", dependencies: { "left-pad": "~1.0.0", "cat-lib": "catalog:", "@takazudo/zfb": "10.2.0" } }, null, 2)}\n`,
+      `${JSON.stringify({ name: "root", dependencies: { "left-pad": "~1.0.0", "tilde-lib": "~1.2.3", "cat-lib": "catalog:", "@takazudo/zfb": "10.2.0" } }, null, 2)}\n`,
     );
     const p = await buildPlan({ root, registry: fixtureRegistry(reg), now: Date.parse(NOW) });
-    assert.deepEqual(p.updates.map((u) => [u.field, u.name, u.to]), [["catalogs.default", "cat-lib", "^2.0.4"]]);
+    assert.deepEqual(p.updates.map((u) => [u.field, u.name, u.to]), [
+      ["dependencies", "tilde-lib", "~1.2.5"],
+      ["catalogs.default", "cat-lib", "^2.0.4"],
+    ]);
+    assert.ok(p.decisions.some((d) => d.name === "tilde-lib" && d.available === "1.3.0"), "the minor is still offered as a decision");
     assert.ok(p.decisions.some((d) => d.name === "left-pad" && /~ range/.test(d.reason)));
     for (const group of ["third-party", "zudo"]) {
       const planFile = path.join(root, `${group}.json`);
