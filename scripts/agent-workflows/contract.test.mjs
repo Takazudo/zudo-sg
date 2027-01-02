@@ -539,6 +539,67 @@ describe("dependency plans", () => {
     assert.match(ws, / {8}cat-lib: \^2\.0\.4\n$/);
   });
 
+  test("catalog entries are grouped and filtered by the package they really install", async () => {
+    const registry = {
+      ...REGISTRY,
+      "@takazudo/zudo-doc": packument({ "19.3.1": old, "19.3.3": fresh }, { latest: "19.3.3" }),
+    };
+    const { root, reg } = workspace({ registry });
+    writeFileSync(
+      path.join(root, "pnpm-workspace.yaml"),
+      [
+        "packages:",
+        '  - "."',
+        "minimumReleaseAgeExclude:",
+        "  - '@takazudo/*'",
+        "catalog:",
+        "  local-doc: npm:@takazudo/zudo-doc@^19.3.1",
+        "  plain-pad: npm:left-pad@^1.0.0",
+        "catalogs:",
+        "  named:",
+        "    named-doc: npm:@takazudo/zudo-doc@^19.3.1",
+        "    named-pad: npm:left-pad@^1.0.0",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(
+      path.join(root, "package.json"),
+      `${JSON.stringify(
+        {
+          name: "root",
+          dependencies: { "local-doc": "catalog:", "plain-pad": "catalog:", "named-doc": "catalog:named", "named-pad": "catalog:named" },
+          // a first-party key aliased to a third-party package, and the reverse
+          devDependencies: { "@takazudo/fake": "npm:left-pad@^1.0.0", "third-key": "npm:@takazudo/zudo-doc@^19.3.1" },
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    const opts = { root, registry: fixtureRegistry(reg), now: Date.parse(NOW) };
+    const rows = (p) => p.updates.map((u) => `${u.field}:${u.name}:${u.to}`).sort();
+
+    const third = await buildPlan(opts);
+    assert.deepEqual(rows(third), [
+      "catalog:plain-pad:npm:left-pad@^1.1.0",
+      "catalogs.named:named-pad:npm:left-pad@^1.1.0",
+      "devDependencies:@takazudo/fake:npm:left-pad@^1.1.0",
+    ]);
+    assert.deepEqual(third.errors, []);
+
+    const zudo = await buildPlan({ ...opts, group: "zudo" });
+    assert.deepEqual(rows(zudo), [
+      "catalog:local-doc:npm:@takazudo/zudo-doc@^19.3.3",
+      "catalogs.named:named-doc:npm:@takazudo/zudo-doc@^19.3.3",
+      "devDependencies:third-key:npm:@takazudo/zudo-doc@^19.3.3",
+    ]);
+
+    const byTarget = await buildPlan({ ...opts, group: "zudo", only: ["@takazudo/zudo-doc"] });
+    assert.equal(byTarget.updates.length, 3, "only matches the real package name");
+    const byKey = await buildPlan({ ...opts, only: ["named-pad"] });
+    assert.deepEqual(rows(byKey), ["catalogs.named:named-pad:npm:left-pad@^1.1.0"]);
+    assert.deepEqual(rows(await buildPlan({ ...opts, only: ["local-doc"] })), [], "a first-party target never enters the third-party plan");
+  });
+
   test("a resolution failure or a changed resolution writes nothing", async () => {
     const { root, reg, files } = workspace();
     const planFile = path.join(root, "plan.json");

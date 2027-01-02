@@ -290,7 +290,11 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
     }
     return exclusionCache.get(wsFile);
   };
-  const wanted = (name) => (group === "zudo" ? FIRST_PARTY.test(name) : !FIRST_PARTY.test(name)) && (!only.length || only.includes(name));
+  // Group and filter use the package that is really installed: for an npm: alias,
+  // also one reached through a catalog, that is the alias target, not the key.
+  const wanted = (registryName, installedName = registryName) =>
+    (group === "zudo" ? FIRST_PARTY.test(registryName) : !FIRST_PARTY.test(registryName)) &&
+    (!only.length || only.includes(registryName) || only.includes(installedName));
 
   const items = [];
   const kept = [];
@@ -299,8 +303,7 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
     for (const field of DEP_FIELDS) {
       for (const [name, spec] of Object.entries(pkg[field] ?? {})) {
         const c = classifySpec(spec);
-        const registryName = c.kind === "alias" ? c.target : name;
-        if (!wanted(registryName)) continue;
+        if (c.kind !== "catalog" && !wanted(c.kind === "alias" ? c.target : name, name)) continue;
         if (c.kind === "local" || c.kind === "other") {
           kept.push({ file, field, name, spec, reason: c.kind === "local" ? "workspace/local spec" : "unsupported spec" });
           continue;
@@ -312,10 +315,15 @@ export async function buildPlan({ root = REPO_ROOT, scope = "root", group = "thi
           if (!fileWs.maps[field] && c.catalog === "default" && fileWs.maps["catalogs.default"]) field = "catalogs.default";
           const catalog = fileWs.maps[field] ?? {};
           if (!(name in catalog)) {
-            items.push({ file, field, name, spec, error: `catalog entry ${c.catalog}:${name} not found` });
+            if (wanted(name)) items.push({ file, field, name, spec, error: `catalog entry ${c.catalog}:${name} not found` });
             continue;
           }
           const inner = classifySpec(catalog[name]);
+          if (!wanted(inner.kind === "alias" ? inner.target : name, name)) continue;
+          if (inner.kind === "local" || inner.kind === "other") {
+            kept.push({ file: wsFile, field, name, spec: catalog[name], reason: inner.kind === "local" ? "workspace/local spec" : "unsupported spec" });
+            continue;
+          }
           items.push({ file: wsFile, field, name, spec: catalog[name], parsed: inner, via: file, catalog: true });
           continue;
         }
