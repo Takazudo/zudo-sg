@@ -597,7 +597,7 @@ async function main() {
   const registry = flags["registry-fixture"] ? fixtureRegistry(path.resolve(flags["registry-fixture"])) : httpRegistry();
   const now = flags.now ? Date.parse(flags.now) : Date.now();
   if (cmd !== "plan" && cmd !== "apply") {
-    console.error("usage: deps.mjs plan|apply [--scope root|deploy|fixtures] [--group third-party|zudo] [--json] [--plan <file>]");
+    console.error("usage: deps.mjs plan|apply [--scope root|deploy|fixtures] [--group third-party|zudo] [--only <name>[,<name>...]] [--json] [--plan <file>] [<name>...]");
     process.exit(2);
   }
   let reviewed = null;
@@ -610,7 +610,18 @@ async function main() {
   }
   const scope = reviewed?.scope ?? flags.scope ?? "root";
   const group = reviewed?.group ?? flags.group ?? "third-party";
-  const only = reviewed ? reviewed.only ?? [] : positional.slice(1);
+  if ("only" in flags && (typeof flags.only !== "string" || !flags.only.split(",").some((n) => n.trim()))) {
+    console.error("deps: --only needs a package name (real package or installed key), e.g. --only @takazudo/zudo-doc");
+    process.exit(2);
+  }
+  if (reviewed && ("only" in flags || positional.length > 1)) {
+    console.error("deps: apply takes the package filter from the reviewed plan; do not pass --only or names");
+    process.exit(2);
+  }
+  // --only (comma-separated) and positional names combine; each matches the real
+  // package or the installed key, so catalog and npm: aliases keep working.
+  const onlyFlag = typeof flags.only === "string" ? flags.only.split(",").map((n) => n.trim()).filter(Boolean) : [];
+  const only = reviewed ? reviewed.only ?? [] : [...new Set([...onlyFlag, ...positional.slice(1)])];
   const plan = await buildPlan({ root, scope, group, only, registry, now });
 
   if (cmd === "plan") {

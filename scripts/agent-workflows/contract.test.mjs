@@ -617,6 +617,56 @@ describe("dependency plans", () => {
     assert.deepEqual(rows(await buildPlan({ ...opts, only: ["local-doc"] })), [], "a first-party target never enters the third-party plan");
   });
 
+  test("the CLI --only flag filters by real package or installed key and needs a value", async () => {
+    const registry = {
+      ...REGISTRY,
+      "@takazudo/zudo-doc": packument({ "19.3.1": old, "19.3.3": old }, { latest: "19.3.3" }),
+      "@takazudo/zudo-doc-history-server": packument({ "19.3.1": old, "19.3.3": old }, { latest: "19.3.3" }),
+    };
+    const { root, reg } = workspace({ registry });
+    const pkgFile = path.join(root, "package.json");
+    const pkg = JSON.parse(readFileSync(pkgFile, "utf8"));
+    pkg.dependencies["@takazudo/zudo-doc"] = "19.3.1";
+    pkg.dependencies["@takazudo/zudo-doc-history-server"] = "19.3.1";
+    pkg.devDependencies["doc-alias"] = "npm:@takazudo/zudo-doc@19.3.1";
+    writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
+    const base = ["--group", "zudo", "--json", "--root", root, "--registry-fixture", reg, "--now", NOW];
+    const planOf = (extra) => {
+      const res = run("deps.mjs", ["plan", ...extra, ...base]);
+      assert.equal(res.status, 0, res.stderr);
+      return JSON.parse(res.stdout);
+    };
+    const names = (p) => [...new Set(p.updates.map((u) => u.name))].sort();
+
+    const byTarget = planOf(["--only", "@takazudo/zudo-doc"]);
+    assert.deepEqual(byTarget.only, ["@takazudo/zudo-doc"]);
+    assert.deepEqual(names(byTarget), ["@takazudo/zudo-doc", "doc-alias"], "history-server is not included");
+    assert.deepEqual(names(planOf(["--only=doc-alias"])), ["doc-alias"], "an installed alias key works");
+    assert.deepEqual(names(planOf(["--only", "@takazudo/zfb,@takazudo/zudo-doc-history-server"])), [
+      "@takazudo/zfb",
+      "@takazudo/zudo-doc-history-server",
+    ]);
+    assert.deepEqual(names(planOf(["@takazudo/zfb"])), ["@takazudo/zfb"], "positional names still work");
+
+    for (const bad of [["--only"], ["--only", "--json"], ["--only="], ["--only", ","]]) {
+      const res = run("deps.mjs", ["plan", ...bad, "--group", "zudo", "--root", root, "--registry-fixture", reg, "--now", NOW]);
+      assert.equal(res.status, 2, `${bad.join(" ")} must be rejected`);
+      assert.match(res.stderr, /--only needs a package name/);
+    }
+
+    const planFile = path.join(root, "only.json");
+    writeFileSync(planFile, JSON.stringify(byTarget));
+    const before = treeHash(root, ["package.json"]);
+    const mixed = run("deps.mjs", ["apply", "--plan", planFile, "--only", "@takazudo/zfb", "--root", root, "--registry-fixture", reg, "--now", NOW]);
+    assert.equal(mixed.status, 2, "apply never widens or changes the reviewed filter");
+    assert.equal(treeHash(root, ["package.json"]), before);
+    const applied = run("deps.mjs", ["apply", "--plan", planFile, "--root", root, "--registry-fixture", reg, "--now", NOW]);
+    assert.equal(applied.status, 0, applied.stderr);
+    const after = JSON.parse(readFileSync(pkgFile, "utf8"));
+    assert.equal(after.dependencies["@takazudo/zudo-doc"], "19.3.3");
+    assert.equal(after.dependencies["@takazudo/zudo-doc-history-server"], "19.3.1");
+  });
+
   test("a resolution failure or a changed resolution writes nothing", async () => {
     const { root, reg, files } = workspace();
     const planFile = path.join(root, "plan.json");
